@@ -5489,5 +5489,171 @@ var _mxtn = renderTN; renderTN = function () {
   }
 })();
 </script>
+<!-- ===== H4: página inicial simples, Múltipla do dia e planos à vista ===== -->
+<style id="h4-css">
+#pg-inicio.h4on > :not(#h4):not(.rg) { display: none !important; }
+#pg-inicio.h4on .rg { margin-top: 18px !important; }
+.h4 { display: grid; gap: 26px; padding-top: 8px; }
+.h4 * { box-sizing: border-box; }
+.h4-hero { display: grid; gap: 14px; padding: 6px 2px 0; }
+.h4-hero h1 { margin: 0; font-size: clamp(27px, 7.4vw, 36px); line-height: 1.06; letter-spacing: -.03em; font-weight: 750; }
+.h4-hero h1 em { font-style: normal; color: var(--acc); }
+.h4-hero p { margin: 0; color: var(--muted); font-size: 15.5px; max-width: 44ch; }
+.h4-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.h4-st { background: var(--s1); border: 1px solid var(--bd); border-radius: 14px; padding: 11px 12px; display: grid; gap: 1px; }
+.h4-st b { font: 700 21px/1.1 var(--mono); letter-spacing: -.02em; }
+.h4-st b.g { color: var(--pos); }
+.h4-st small { color: var(--faint); font-size: 11.5px; }
+.h4-sh { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 2px 11px; }
+.h4-sh h2 { margin: 0; font-size: 19px; letter-spacing: -.02em; font-weight: 700; }
+.h4-sh small { color: var(--faint); font-size: 12.5px; }
+.h4-sh button { background: none; border: 0; padding: 0; color: var(--acc); font-weight: 650; font-size: 13.5px; }
+.h4-how { margin: 0 0 14px; padding: 11px 13px; border-radius: 12px; background: var(--accbg); border: 1px solid rgb(245 190 60 / .22); color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.h4-how b { color: var(--text); }
+.h4-list { display: grid; gap: 11px; }
+.h4-card { position: relative; display: grid; gap: 12px; width: 100%; text-align: left; padding: 15px 15px 14px; border-radius: 18px; background: linear-gradient(180deg, var(--s2), var(--s1)); border: 1px solid var(--bd); transition: transform .18s var(--ease), border-color .18s; }
+.h4-card:active { transform: scale(.985); }
+.h4-card:hover { border-color: var(--bd2); }
+.h4-m { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: 12.5px; }
+.h4-m .flag { flex: none; }
+.h4-m span:last-child { margin-left: auto; font-family: var(--mono); color: var(--muted); }
+.h4-t { font-size: 17.5px; font-weight: 680; letter-spacing: -.015em; line-height: 1.22; }
+.h4-t i { font-style: normal; color: var(--faint); font-weight: 500; padding: 0 5px; }
+.h4-row { display: flex; align-items: center; gap: 14px; }
+.h4-pick { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.h4-pick small { color: var(--faint); font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; font-weight: 600; }
+.h4-pick b { font-size: 16px; font-weight: 700; color: var(--acc2); line-height: 1.25; }
+.h4-pct { flex: none; width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; position: relative; background: conic-gradient(var(--c, var(--pos)) calc(var(--p) * 1%), var(--s3) 0); }
+.h4-pct::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--s1); }
+.h4-pct b { position: relative; font: 750 20px/1 var(--mono); letter-spacing: -.03em; }
+.h4-pct b sup { font-size: 11px; font-weight: 600; margin-left: 1px; color: var(--muted); }
+.h4-foot { display: flex; justify-content: space-between; align-items: center; color: var(--faint); font-size: 12.5px; border-top: 1px solid var(--bd); padding-top: 10px; margin-top: 2px; }
+.h4-foot b { color: var(--text); font-family: var(--mono); font-weight: 650; }
+.h4-foot em { font-style: normal; color: var(--acc); font-weight: 650; }
+.h4-empty { padding: 22px 16px; border-radius: 16px; border: 1px dashed var(--bd2); color: var(--muted); text-align: center; background: var(--s1); }
+/* Múltipla do dia */
+.h4-md { position: relative; overflow: hidden; border-radius: 22px; padding: 18px 16px 16px; background: radial-gradient(120% 90% at 100% 0%, rgb(245 190 60 / .22), transparent 60%), linear-gradient(180deg, #1b170c, #101114 70%); border: 1px solid rgb(245 190 60 / .55); box-shadow: 0 22px 50px -30px rgb(245 190 60 / .75); display: grid; gap: 14px; }
+.h4-md-h { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.h4-tag { font: 800 10.5px/1 var(--sans); letter-spacing: .09em; text-transform: uppercase; padding: 5px 8px; border-radius: 99px; background: linear-gradient(180deg, var(--acc2), var(--acc)); color: #111; }
+.h4-md h3 { margin: 0; font-size: 21px; letter-spacing: -.025em; }
+.h4-md-k { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.h4-k { background: rgb(0 0 0 / .32); border: 1px solid rgb(245 190 60 / .25); border-radius: 14px; padding: 11px 13px; display: grid; gap: 2px; }
+.h4-k small { color: var(--faint); font-size: 11.5px; }
+.h4-k b { font: 750 28px/1.05 var(--mono); letter-spacing: -.03em; color: var(--acc2); }
+.h4-k b.w { color: var(--text); }
+.h4-legs { display: grid; gap: 8px; }
+.h4-leg { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 11px 12px; border-radius: 13px; background: rgb(255 255 255 / .045); border: 1px solid var(--bd); text-align: left; width: 100%; }
+.h4-leg > i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 750 12.5px var(--mono); font-style: normal; background: var(--acc); color: #111; }
+.h4-leg span { display: grid; gap: 1px; min-width: 0; }
+.h4-leg small { color: var(--faint); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h4-leg b { font-size: 14.5px; font-weight: 650; }
+.h4-leg em { font: 700 14px var(--mono); font-style: normal; color: var(--pos); }
+.h4-why { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.h4-lock .h4-legs { filter: blur(6px); opacity: .55; pointer-events: none; user-select: none; }
+.h4-lockw { position: relative; }
+.h4-lockw .h4-cta { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; padding: 10px; }
+.h4-lockw .h4-cta small { color: var(--muted); font-size: 12.5px; }
+.h4-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 0 20px; border: 0; border-radius: 13px; font-weight: 750; font-size: 15px; background: linear-gradient(180deg, var(--acc2), var(--acc)); color: #111; box-shadow: 0 10px 26px -12px rgb(245 190 60 / .9); }
+.h4-btn.o { background: transparent; color: var(--text); border: 1px solid var(--bd2); box-shadow: none; }
+.h4-note { margin: 0; color: var(--faint); font-size: 12px; line-height: 1.45; }
+/* planos */
+.h4-pl { display: grid; gap: 10px; }
+.h4-p { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; width: 100%; padding: 14px 15px; border-radius: 16px; background: var(--s1); border: 1px solid var(--bd); }
+.h4-p b { font-size: 16px; font-weight: 720; display: flex; align-items: center; gap: 8px; }
+.h4-p small { grid-column: 1; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.h4-p em { grid-column: 2; grid-row: 1 / span 2; font: 750 17px var(--mono); font-style: normal; text-align: right; }
+.h4-p em span { display: block; font: 500 11px var(--sans); color: var(--faint); }
+.h4-p.pro { border-color: rgb(245 190 60 / .6); background: linear-gradient(180deg, #1a160c, var(--s1)); }
+.h4-p.pro em { color: var(--acc2); }
+.h4-p.el { border-color: rgb(186 156 255 / .35); }
+.h4-p.el em { color: #cdb8ff; }
+.h4-p .h4-tag { font-size: 9.5px; padding: 4px 7px; }
+/* resultados */
+.h4-res { display: grid; gap: 12px; padding: 15px; border-radius: 18px; background: var(--s1); border: 1px solid var(--bd); }
+.h4-dots { display: flex; flex-wrap: wrap; gap: 5px; }
+.h4-dots i { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font: 800 11px var(--sans); font-style: normal; }
+.h4-dots i.w { background: rgb(34 229 132 / .16); color: var(--pos); }
+.h4-dots i.l { background: rgb(255 93 93 / .15); color: var(--neg); }
+.h4-res p { margin: 0; color: var(--muted); font-size: 13.5px; }
+.h4-res p b { color: var(--text); }
+@media (min-width: 640px) { .h4-list { grid-template-columns: 1fr 1fr; } .h4-list .h4-card:first-child:nth-last-child(odd) { grid-column: 1 / -1; } .h4-pl { grid-template-columns: repeat(3, 1fr); } .h4-p { grid-template-columns: 1fr; } .h4-p em { grid-column: 1; grid-row: auto; text-align: left; margin-top: 6px; } }
+@media (prefers-reduced-motion: reduce) { .h4-card { transition: none; } }
+</style>
+<script id="h4-js">
+(function () {
+  const PRICE = { pro: '4,99 €', elite: '14,99 €' };
+  const ico = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const num = (v) => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
+  const col = (p) => (p >= 0.7 ? 'var(--pos)' : p >= 0.58 ? 'var(--acc)' : 'var(--orange)');
+  const plan = () => { try { return p9Plan(); } catch { return 'free'; } };
+  const ok = (g) => g && g.apostas && !g.aviso && new Date(g.inicio).getTime() > Date.now();
+  const sc = (g) => pickOf(g).prob * (g.qualidade === 'alta' ? 1 : 0.95);
+
+  function picks() {
+    const fut = jogos.filter(ok);
+    const hoje = fut.filter((g) => dayKey(new Date(g.inicio)) === dayKey(new Date()));
+    const pool = hoje.length >= 3 ? hoje : fut.filter((g) => new Date(g.inicio).getTime() - Date.now() < 72 * 3600e3);
+    return pool.slice().sort((a, b) => sc(b) - sc(a)).slice(0, 3);
+  }
+  function card(g) {
+    const a = pickOf(g), p = Math.round(a.prob * 100);
+    return `<button type="button" class="h4-card" data-open="${esc(g.id)}">
+      <div class="h4-m">${flag(g.pais)}<span>${esc(g.liga)}</span><span>${dayLabel(g.inicio)} · ${hm(g.inicio)}</span></div>
+      <div class="h4-t">${esc(g.casa)}<i>vs</i>${esc(g.fora)}</div>
+      <div class="h4-row"><div class="h4-pick"><small>A nossa aposta</small><b>${esc(a.aposta)}</b></div>
+        <div class="h4-pct" style="--p:${p};--c:${col(a.prob)}" aria-label="${p}% de probabilidade"><b>${p}<sup>%</sup></b></div></div>
+      <div class="h4-foot"><span>Odd justa <b>${num(1 / a.prob)}</b></span><em>Ver porquê ›</em></div></button>`;
+  }
+  function results() {
+    const H = (D.historico || []).filter((x) => x.tipo === 'escolha' && !x.teste && (x.resultado === 'won' || x.resultado === 'lost'));
+    const w = H.filter((x) => x.resultado === 'won').length;
+    return { n: H.length, w, acc: H.length ? Math.round((w / H.length) * 100) : null, last: H.slice().sort((a, b) => String(b.inicio || '').localeCompare(String(a.inicio || ''))).slice(0, 14).reverse() };
+  }
+  function multi() {
+    const m = D.multiplaDia;
+    if (!m || (m.data && m.data < dayKey(new Date(Date.now() - 864e5)))) return '';
+    const p = plan(), full = Array.isArray(m.pernas) && m.pernas.length;
+    const odd = m.oddJusta || (m.prob ? 1 / m.prob : 0), pr = Math.round((m.prob || 0) * 100);
+    const n = full ? m.pernas.length : (m.n || 3);
+    const legs = full ? m.pernas.map((l, i) => `<button type="button" class="h4-leg" data-open="${esc(l.jogo)}"><i>${i + 1}</i><span><small>${esc(l.texto)} · ${hm(l.inicio)}</small><b>${esc(l.aposta)}</b></span><em>${Math.round(l.prob * 100)}%</em></button>`).join('')
+      : Array.from({ length: n }, (_, i) => `<div class="h4-leg"><i>${i + 1}</i><span><small>Jogo de hoje · 00:00</small><b>Aposta escondida do plano PRO</b></span><em>8x%</em></div>`).join('');
+    const body = `<div class="h4-md-k"><div class="h4-k"><small>Odd justa total</small><b>${num(odd)}</b></div><div class="h4-k"><small>Probabilidade de sair</small><b class="w">${pr}%</b></div></div>`;
+    const head = `<div class="h4-md-h"><span class="h4-tag">${full ? 'PRO' : 'Plano PRO'}</span><h3>Múltipla do dia</h3></div>`;
+    const why = m.desc ? `<p class="h4-why">${esc(m.desc)}</p>` : '';
+    const note = '<p class="h4-note">Odd justa é a odd mínima que compensa aceitar. Compara com a odd real da tua casa de apostas. Estimativa, não certeza. 18+</p>';
+    if (full && p !== 'free') return `<section class="h4-md">${head}${body}<div class="h4-legs">${legs}</div>${why}${note}</section>`;
+    return `<section class="h4-md h4-lock">${head}${body}<div class="h4-lockw"><div class="h4-legs">${legs}</div><div class="h4-cta"><b>${n} seleções escolhidas por nós</b><button type="button" class="h4-btn" data-p9open="pro">${ico} Desbloquear com PRO</button><small>${!p9ls('p9TrialUsed') ? '7 dias grátis no plano anual' : 'Cancela quando quiseres'}</small></div></div>${note}</section>`;
+  }
+  function plans() {
+    const p = plan(); if (p === 'elite') return '';
+    const rows = [];
+    if (p === 'free') rows.push(`<button type="button" class="h4-p pro" data-p9open="pro"><b>PRO <span class="h4-tag">Mais escolhido</span></b><small>Todas as apostas do dia, Múltipla do dia, ténis e ferramentas.</small><em>${PRICE.pro}<span>por mês</span></em></button>`);
+    rows.push(`<button type="button" class="h4-p el" data-p9open="elite"><b>ELITE</b><small>Tudo do PRO, mais todos os jogos e a Tip Master diária.</small><em>${PRICE.elite}<span>por mês</span></em></button>`);
+    return `<section><div class="h4-sh"><h2>${p === 'free' ? 'Escolhe o teu plano' : 'Vai mais longe'}</h2><button type="button" data-p9open="pro">Comparar</button></div><div class="h4-pl">${rows.join('')}</div></section>`;
+  }
+  window.h4Render = function () {
+    const sec = document.getElementById('pg-inicio'); if (!sec) return;
+    let el = document.getElementById('h4');
+    if (!el) { el = document.createElement('div'); el.id = 'h4'; el.className = 'h4'; sec.prepend(el); }
+    sec.classList.add('h4on');
+    const P = picks(), R = results(), hoje = jogos.filter((g) => dayKey(new Date(g.inicio)) === dayKey(new Date())).length;
+    el.innerHTML = `
+      <div class="h4-hero"><h1>Sabe a <em>probabilidade</em> antes de apostares.</h1><p>Analisamos todos os dias jogos de futebol e ténis e dizemos-te, em percentagem, o que é mais provável acontecer.</p>
+        <div class="h4-stats"><div class="h4-st"><b>${hoje || jogos.filter(ok).length}</b><small>${hoje ? 'jogos hoje' : 'jogos em breve'}</small></div><div class="h4-st"><b class="g">${R.acc == null ? '–' : R.acc + '%'}</b><small>acerto real</small></div><div class="h4-st"><b>${R.n}</b><small>apostas contadas</small></div></div></div>
+      <section><div class="h4-sh"><h2>${P.length && P.every((g) => dayKey(new Date(g.inicio)) === dayKey(new Date())) ? 'Melhores palpites de hoje' : 'Melhores palpites'}</h2><button type="button" data-pg="jogos">Todos os jogos</button></div>
+        <div class="h4-how"><b>Como ler:</b> <b>78%</b> quer dizer que, em 100 jogos parecidos, esta aposta sai cerca de 78 vezes. Quanto maior a percentagem, mais provável.</div>
+        <div class="h4-list">${P.length ? P.map(card).join('') : '<div class="h4-empty">Sem jogos por começar. Volta amanhã às 8h.</div>'}</div></section>
+      ${multi()}
+      ${plans()}
+      <section><div class="h4-sh"><h2>Resultados reais</h2><button type="button" data-pg="res">Ver tudo</button></div>
+        <div class="h4-res"><div class="h4-dots" aria-label="Últimos resultados">${R.last.map((x) => `<i class="${x.resultado === 'won' ? 'w' : 'l'}" title="${esc(x.jogo)}">${x.resultado === 'won' ? '✓' : '✕'}</i>`).join('')}</div>
+        <p>${R.n ? `<b>${R.w} ganhas em ${R.n}</b> apostas já terminadas. Mostramos também as perdidas, sempre.` : 'Os resultados aparecem aqui assim que os jogos terminarem.'}</p></div></section>`;
+  };
+  const _rh = renderHome; renderHome = function () { _rh.apply(this, arguments); try { h4Render(); } catch (e) { console.error('h4', e); } };
+  if (typeof renderInicio === 'function') { const _ri = renderInicio; renderInicio = function () { _ri.apply(this, arguments); try { h4Render(); } catch (e) { console.error('h4', e); } }; }
+  try { h4Render(); } catch (e) { console.error('h4', e); }
+})();
+</script>
+
 </body></html>
 </html>
