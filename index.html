@@ -5762,13 +5762,21 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
   });
 
   // ===== emblemas dos clubes (vão buscar-se uma vez e ficam guardados no aparelho) =====
-  const TBK = 'olTB1'; let TBC = {}; try { TBC = JSON.parse(localStorage.getItem(TBK) || '{}'); } catch {}
+  const TBK = 'olTB2'; let TBC = {}; try { TBC = JSON.parse(localStorage.getItem(TBK) || '{}'); } catch {}
   const TBQ = [], TBP = new Set(); let tbBusy = 0;
   const tbSave = () => { try { localStorage.setItem(TBK, JSON.stringify(TBC)); } catch {} };
   function tbPaint(el, url) { if (!url || el.dataset.ok) return; el.dataset.ok = '1'; const i = new Image(); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.onload = () => { el.textContent = ''; el.appendChild(i); el.classList.add('has'); }; i.src = url; }
+  let TBS = null, TBPm = null;
+  function tbPais(n) {
+    if (!TBPm) { TBPm = {}; try { for (const g of D.jogos || []) { TBPm[g.casa] = g.pais; TBPm[g.fora] = g.pais; } for (const [k, v] of Object.entries(D.ligas || {})) for (const r of v.tabela || []) if (!TBPm[r[0]]) TBPm[r[0]] = k.split('|')[0]; } catch {} }
+    return TBPm[n] || '';
+  }
   async function tbGet(name) {
     let url = null;
-    try { const r = await fetch('/api/emblema?t=' + encodeURIComponent(name)); if (r.ok) { const j = await r.json(); url = j.url || ''; } } catch {}
+    if (!TBS) { TBS = {}; try { const r = await fetch('/data/emblemas.json'); if (r.ok) TBS = await r.json(); } catch {} }
+    if (TBS[name]) url = TBS[name];
+    const pais = tbPais(name);
+    if (url === null) { try { const r = await fetch('/api/emblema?t=' + encodeURIComponent(name) + (pais ? '&p=' + encodeURIComponent(pais) : '')); if (r.ok) { const j = await r.json(); url = j.url || ''; } } catch {} }
     if (url === null) { try { const r = await fetch('https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=' + encodeURIComponent(name)); if (r.ok) { const j = await r.json(); const e = ((j && j.teams) || []).find((x) => x.strSport === 'Soccer' && x.strBadge); url = e ? e.strBadge + '/small' : ''; } } catch {} }
     if (url === null) return;
     TBC[name] = url;
