@@ -1,0 +1,30 @@
+name: OddsLab - gerar emblemas
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oddslab-emblemas
+  cancel-in-progress: false
+
+jobs:
+  emblemas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Procurar emblemas de todas as equipas
+        run: node tools/emblemas.js index.html
+      - name: Guardar data/emblemas.json
+        run: |
+          git config user.name "oddslab-bot"
+          git config user.email "oddslab-bot@users.noreply.github.com"
+          git add data/emblemas.json
+          git diff --cached --quiet || git commit -m "Emblemas: mapa gerado automaticamente"
+          git pull --rebase origin main
+          git push origin HEAD:main
