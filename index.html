@@ -2699,7 +2699,7 @@ function crest(t, cls = '') {
     <path d="M20 2 37 7v15c0 11-8 18-17 22C11 40 3 33 3 22V7Z" fill="none" stroke="${edge}" stroke-width="1.6"/>
     <text x="20" y="31" text-anchor="middle" fill="${txt}" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="${ini(t).length > 1 ? 12 : 15}">${esc(ini(t))}</text></svg>`;
 }
-const mono = () => '';
+const mono = (t, cls = '') => `<span class="tb ${cls}" data-tb="${esc(t)}" aria-hidden="true">${esc(ini(t))}</span>`;
 
 const dayName = (k) => (k === today ? 'Hoje' : k === tomorrow ? 'Amanhã' : cap(new Date(k + 'T12:00:00Z').toLocaleDateString('pt-PT', { weekday: 'short', day: 'numeric' }).replace('.', '')));
 
@@ -5501,7 +5501,7 @@ var _mxtn = renderTN; renderTN = function () {
 :root[data-tema="claro"] .finder { background: rgb(243 245 250 / .97); }
 :root[data-tema="claro"] .card, :root[data-tema="claro"] .row, :root[data-tema="claro"] .dk-c { box-shadow: 0 1px 2px rgb(15 22 40 / .05), 0 10px 24px -18px rgb(15 22 40 / .25); }
 :root[data-tema="claro"] .btn.acc, :root[data-tema="claro"] .p9-hc.pro, :root[data-tema="claro"] .p9-hc.elite { color: #1a1300; }
-:root[data-tema="claro"] :is(.r4-hero, .p9-c.pro, .p9-c.elite, .mx-hero, .spbest, .ic-f, .wl-best, .wt, .r3-h, .r3-ph, .p9-trust, .dk-c) { --bg: #0a0b0d; --s1: #111317; --s2: #16191e; --s3: #1c2026; --bd: #2a2f37; --bd2: #3a404a; --text: #f7f8fa; --muted: #c3c8cf; --faint: #8c929b; --acc: #f5be3c; --acc2: #ffd977; --accbg: rgb(245 190 60 / .1); --pos: #22e584; --neg: #ff5d5d; --warn: #f2b84b; --orange: #ff9a4d; --info: #6fb3ff; color: var(--text); }
+:root[data-tema="claro"] :is(.p9-c.pro, .p9-c.elite, .mx-hero, .spbest, .ic-f, .wl-best, .wt, .r3-h, .r3-ph, .p9-trust, .dk-c) { --bg: #0a0b0d; --s1: #111317; --s2: #16191e; --s3: #1c2026; --bd: #2a2f37; --bd2: #3a404a; --text: #f7f8fa; --muted: #c3c8cf; --faint: #8c929b; --acc: #f5be3c; --acc2: #ffd977; --accbg: rgb(245 190 60 / .1); --pos: #22e584; --neg: #ff5d5d; --warn: #f2b84b; --orange: #ff9a4d; --info: #6fb3ff; color: var(--text); }
 :root[data-tema="claro"] .odd b, :root[data-tema="claro"] .odd.xl b, :root[data-tema="claro"] .pick .odd b { color: var(--acc); }
 :root:not([data-tema]) { --ink: var(--acc2); }
 :root[data-tema="escuro"] { --ink: var(--acc2); }
@@ -5578,6 +5578,63 @@ var _mxtn = renderTN; renderTN = function () {
 @media (min-width: 640px) { .h4-list { grid-template-columns: 1fr 1fr; } .h4-list .h4-card:first-child:nth-last-child(odd) { grid-column: 1 / -1; } .h4-pl { grid-template-columns: repeat(2, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .h4-card { transition: none; } }
 </style>
+<style id="h4-extra">
+/* sem desfoque nem brilho de fundo */
+body { background: var(--bg) !important; background-image: none !important; }
+.mesh, .grain { display: none !important; }
+body::before, body::after { display: none !important; }
+header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root[data-tema="claro"] header { background: var(--bg); }
+:root[data-tema="claro"] .ticker { background: transparent; }
+/* resultados em claro */
+:root[data-tema="claro"] .r4-hero { background: #fff; border-color: var(--bd); box-shadow: 0 1px 2px rgb(15 22 40 / .05), 0 16px 34px -22px rgb(15 22 40 / .3); }
+:root[data-tema="claro"] .r4-k6 div { background: var(--s3); border-color: var(--bd); }
+/* filtros legíveis */
+:root[data-tema="claro"] .chips button, :root[data-tema="claro"] .seg button { background: var(--s1); color: var(--muted); border-color: var(--bd); }
+:root[data-tema="claro"] .chips button[aria-pressed="true"], :root[data-tema="claro"] .seg button[aria-pressed="true"], :root[data-tema="claro"] .h3-tabs button[aria-selected="true"], :root[data-tema="claro"] .gtabs button[aria-pressed="true"] { background: #0e1522; color: #fff; border-color: #0e1522; box-shadow: none; }
+:root[data-tema="claro"] .chips button[aria-pressed="true"] b { color: #ffd977; }
+:root[data-tema="claro"] .chips button[aria-pressed="true"] small { color: #cdd3df; }
+:root[data-tema="escuro"] .chips button[aria-pressed="true"] { color: var(--acc2); }
+/* menu de baixo */
+.dock { left: 12px !important; right: 12px !important; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; max-width: 520px; margin: 0 auto; border: 1px solid var(--bd) !important; border-radius: 28px; padding-bottom: 0 !important; background: var(--s1) !important; box-shadow: 0 18px 44px -18px rgb(15 22 40 / .45), 0 2px 6px rgb(15 22 40 / .06); }
+:root[data-tema="escuro"] .dock { background: #14171c !important; box-shadow: 0 18px 44px -18px #000; }
+.dock .in { height: 64px; max-width: none; }
+.dock .ind { display: none !important; }
+.dock .in button:not(.ctr) { margin: 7px 2px; border-radius: 18px; gap: 3px; font-size: 10.5px; transition: background .2s, color .2s; }
+.dock .in button:not(.ctr)[aria-current="page"] { background: var(--accbg); color: var(--ink, var(--text)); }
+.dock .in button:not(.ctr)[aria-current="page"] svg { color: var(--ink, var(--acc)); }
+.dock .ctr .ctr-b { width: 58px; height: 58px; margin-top: -30px; border-radius: 50%; background: linear-gradient(145deg, #ffd24d, #f0a000); box-shadow: 0 0 0 5px var(--bg), 0 12px 24px -8px rgb(240 160 0 / .75); color: #1a1300; }
+.dock .ctr .ctr-b svg { width: 26px; height: 26px; }
+.dock .ctr[aria-current="page"] .ctr-b { transform: translateY(-2px) scale(1.04); }
+.dock .ctr { color: var(--muted); font-weight: 700; }
+main { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
+/* emblemas */
+.tb { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--s3); color: var(--muted); font: 800 9px var(--sans); letter-spacing: -.02em; overflow: hidden; vertical-align: middle; }
+.tb.xs { width: 18px; height: 18px; font-size: 7.5px; } .tb.sm { width: 22px; height: 22px; } .tb.lg { width: 46px; height: 46px; font-size: 14px; background: var(--s3); }
+.tb img { width: 100%; height: 100%; object-fit: contain; display: block; background: none; }
+.tb.has { background: transparent; }
+.h4-t { display: grid; gap: 7px; }
+.h4-t span { display: flex; align-items: center; gap: 9px; }
+.h4-t b { font-weight: 650; color: var(--text); font-size: 15.5px; }
+.h4-leg .tb { background: rgb(255 255 255 / .14); color: #fff; }
+.h4-leg .tb.has { background: #fff; }
+/* planos */
+.h4-pl2 { display: grid; gap: 12px; }
+.h4-pc { display: grid; gap: 12px; padding: 18px 16px 16px; border-radius: 22px; background: var(--s1); border: 1px solid var(--bd); box-shadow: 0 1px 2px rgb(15 22 40 / .05), 0 16px 34px -24px rgb(15 22 40 / .35); position: relative; }
+.h4-pc.pro { border: 2px solid var(--acc2); background: linear-gradient(180deg, rgb(242 178 0 / .14), var(--s1) 55%); }
+.h4-pc .h4-tag { position: absolute; top: -11px; right: 14px; }
+.h4-pc-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.h4-pc-h b { font-size: 21px; letter-spacing: -.02em; font-weight: 780; }
+.h4-pc-h em { font: 780 24px var(--mono); font-style: normal; letter-spacing: -.03em; }
+.h4-pc-h em span { font: 500 12px var(--sans); color: var(--faint); letter-spacing: 0; }
+.h4-pc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.h4-pc li { display: flex; gap: 9px; align-items: center; font-size: 14.5px; color: var(--text); }
+.h4-pc li::before { content: "✓"; flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: rgb(11 154 91 / .14); color: var(--pos); }
+.h4-pc .h4-btn { width: 100%; min-height: 50px; font-size: 16px; }
+.h4-pc .h4-btn.o { background: var(--s1); border: 1.5px solid var(--bd2); color: var(--text); box-shadow: none; }
+.h4-own { margin: 8px 2px 0; font-size: 12px; color: var(--faint); }
+@media (min-width: 640px) { .h4-pl2 { grid-template-columns: 1fr 1fr; } }
+</style>
 <script id="h4-js">
 (function () {
   const PRICE = { pro: '4,99 €', elite: '14,99 €' };
@@ -5598,7 +5655,7 @@ var _mxtn = renderTN; renderTN = function () {
     const a = pickOf(g), p = Math.round(a.prob * 100);
     return `<button type="button" class="h4-card" data-open="${esc(g.id)}" aria-label="${esc(g.casa)} contra ${esc(g.fora)}: ${esc(a.aposta)}, ${p}% de probabilidade">
       <div class="h4-m">${flag(g.pais)}<span>${esc(g.liga)}</span><span>${dayLabel(g.inicio)} · ${hm(g.inicio)}</span></div>
-      <div class="h4-t">${esc(g.casa)} – ${esc(g.fora)}</div>
+      <div class="h4-t"><span>${mono(g.casa, 'sm')}<b>${esc(g.casa)}</b></span><span>${mono(g.fora, 'sm')}<b>${esc(g.fora)}</b></span></div>
       <div class="h4-pick">${esc(a.aposta)}</div>
       <div class="h4-pct" style="--p:${p};--c:${col(a.prob)}"><b>${p}<sup>%</sup></b></div></button>`;
   }
@@ -5623,11 +5680,17 @@ var _mxtn = renderTN; renderTN = function () {
     return `<section class="h4-md h4-lock">${head}${body}<div class="h4-lockw"><div class="h4-legs">${legs}</div><div class="h4-cta"><b>${n} seleções escolhidas por nós</b><button type="button" class="h4-btn" data-p9open="pro">${ico} Desbloquear com PRO</button></div></div>${note}</section>`;
   }
   function plans() {
-    const p = plan(); if (p === 'elite') return '';
-    const rows = [];
-    if (p === 'free') rows.push(`<button type="button" class="h4-p pro" data-p9open="pro"><b>PRO <span class="h4-tag">Mais escolhido</span></b><small>Todas as apostas, Múltipla do dia e ferramentas</small><em>${PRICE.pro}<span>por mês</span></em></button>`);
-    rows.push(`<button type="button" class="h4-p el" data-p9open="elite"><b>ELITE</b><small>Tudo do PRO, mais Tip Master diária</small><em>${PRICE.elite}<span>por mês</span></em></button>`);
-    return `<section><div class="h4-sh"><h2>${p === 'free' ? 'Escolhe o teu plano' : 'Vai mais longe'}</h2><button type="button" data-p9open="pro">Comparar</button></div><div class="h4-pl">${rows.join('')}</div></section>`;
+    const p = plan(), mine = p === 'elite' ? 'ELITE' : p === 'pro' ? 'PRO' : '';
+    const trial = !p9ls('p9TrialUsed');
+    return `<section id="h4planos"><div class="h4-sh"><h2>Planos</h2>${mine ? `<small>O teu plano: ${mine}</small>` : ''}</div>
+      <div class="h4-pl2">
+        <div class="h4-pc pro"><span class="h4-tag">Mais escolhido</span><div class="h4-pc-h"><b>PRO</b><em>${PRICE.pro}<span> /mês</span></em></div>
+          <ul><li>Todas as apostas do dia</li><li>Múltipla do dia</li><li>Ténis e ferramentas</li></ul>
+          <button type="button" class="h4-btn" data-p9open="pro">${trial ? 'Começar 7 dias grátis' : 'Escolher PRO'}</button></div>
+        <div class="h4-pc"><div class="h4-pc-h"><b>ELITE</b><em>${PRICE.elite}<span> /mês</span></em></div>
+          <ul><li>Tudo do PRO</li><li>Todos os jogos</li><li>Tip Master todos os dias</li></ul>
+          <button type="button" class="h4-btn o" data-p9open="elite">Escolher ELITE</button></div>
+      </div>${p === 'elite' ? '<p class="h4-own">Estás com o acesso de dono, por isso vês tudo desbloqueado. Os visitantes veem esta secção igual.</p>' : ''}</section>`;
   }
   window.h4Render = function () {
     const sec = document.getElementById('pg-inicio'); if (!sec) return;
@@ -5652,6 +5715,26 @@ var _mxtn = renderTN; renderTN = function () {
     const t = e.target.closest('[data-h4tema]'); if (t) { const n = document.documentElement.getAttribute('data-tema') === 'escuro' ? 'claro' : 'escuro'; document.documentElement.setAttribute('data-tema', n); try { localStorage.setItem('olTema', n); const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', n === 'claro' ? '#f3f5fa' : '#0a0b0d'); } catch {} h4Render(); return; }
     if (e.target.closest('[data-h4how]')) { const x = document.getElementById('h4how'); x && x.classList.toggle('on'); }
   });
+
+  // ===== emblemas dos clubes (vão buscar-se uma vez e ficam guardados no aparelho) =====
+  const TBK = 'olTB1'; let TBC = {}; try { TBC = JSON.parse(localStorage.getItem(TBK) || '{}'); } catch {}
+  const TBQ = [], TBP = new Set(); let tbBusy = 0;
+  const tbSave = () => { try { localStorage.setItem(TBK, JSON.stringify(TBC)); } catch {} };
+  function tbPaint(el, url) { if (!url || el.dataset.ok) return; el.dataset.ok = '1'; const i = new Image(); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.onload = () => { el.textContent = ''; el.appendChild(i); el.classList.add('has'); }; i.src = url; }
+  async function tbGet(name) {
+    try { const r = await fetch('/api/emblema?t=' + encodeURIComponent(name)); if (!r.ok) throw 0; const j = await r.json(); TBC[name] = j.url || ''; } catch { return; }
+    tbSave(); document.querySelectorAll('.tb:not([data-ok])').forEach((el) => { if (el.dataset.tb === name) tbPaint(el, TBC[name]); });
+  }
+  function tbPump() { while (tbBusy < 3 && TBQ.length) { const n = TBQ.shift(); tbBusy++; tbGet(n).finally(() => { tbBusy--; tbPump(); }); } }
+  window.h4Badges = function () {
+    document.querySelectorAll('.tb:not([data-ok])').forEach((el) => {
+      const n = el.dataset.tb; if (!n) return;
+      if (TBC[n]) return tbPaint(el, TBC[n]);
+      if (n in TBC || TBP.has(n)) return; TBP.add(n); TBQ.push(n);
+    });
+    tbPump();
+  };
+  let tbT; new MutationObserver(() => { clearTimeout(tbT); tbT = setTimeout(h4Badges, 120); }).observe(document.body, { childList: true, subtree: true });
   const _rh = renderHome; renderHome = function () { _rh.apply(this, arguments); try { h4Render(); } catch (e) { console.error('h4', e); } };
   if (typeof renderInicio === 'function') { const _ri = renderInicio; renderInicio = function () { _ri.apply(this, arguments); try { h4Render(); } catch (e) { console.error('h4', e); } }; }
   try { h4Render(); } catch (e) { console.error('h4', e); }
