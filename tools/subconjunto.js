@@ -8,6 +8,8 @@ const stub = (g) => ({ id: g.id, plano: g.plano, pais: g.pais, liga: g.liga, ini
 const mdTeaser = (m) => (m ? { data: m.data, prob: m.prob, oddJusta: m.oddJusta, n: (m.pernas || []).length || 3, inicio: (m.pernas || [])[0] && m.pernas[0].inicio } : null);
 const tmTeaser = (tm) => (tm ? { data: tm.data, prob: tm.prob, oddMinima: tm.oddMinima, inicio: tm.inicio, preco: tm.preco } : null);
 
+// Escada (so PRO): o publico ve o progresso e os resultados passados; a tip do dia fica trancada.
+const escadaPublica = (e) => (e ? { alvo: e.alvo, passo: e.passo, tentativa: e.tentativa, melhor: e.melhor, completas: e.completas, atualizado: e.atualizado, historico: (e.historico || []).slice(0, 15).map((h) => ({ data: h.data, jogo: h.jogo, aposta: h.aposta, resultado: h.resultado, placar: h.placar, tentativa: h.tentativa, passo: h.passo })), tip: e.tip ? { _lock: true, inicio: e.tip.inicio } : null } : null);
 // Jogos grátis: os de plano "free" e as 3 apostas mais fortes de hoje (ou das próximas 72 h).
 // Lista única de consenso do painel de agentes: [{id, aposta, score, votos, unanime}] por ordem. Quando existe, manda no ranking.
 const rank = (full) => { const m = new Map(); (Array.isArray(full.consenso) ? full.consenso : []).forEach((c, i) => { if (c && c.id && !m.has(c.id)) m.set(c.id, i + 1); }); return m; };
@@ -37,7 +39,7 @@ function publico(full, now) {
     historico: full.historico || [], ligas: full.ligas || {}, cantos: full.cantos || {},
     tenis: { atualizado: ten.atualizado, metodo: ten.metodo, jogos: [], historico: ten.historico || [] },
     tenisN: (ten.jogos || []).filter((m) => T(m.inicio) > now - 3 * 3600e3).length,
-    tipMaster: tmTeaser(full.tipMaster), multiplaDia: mdTeaser(full.multiplaDia),
+    tipMaster: tmTeaser(full.tipMaster), multiplaDia: mdTeaser(full.multiplaDia), escada: escadaPublica(full.escada),
     consenso: consensoVisivel(full, new Set(jogos.map((g) => g.id))),
   };
 }
