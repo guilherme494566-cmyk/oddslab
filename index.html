@@ -2787,7 +2787,7 @@ function renderHome() {
   $('hero').innerHTML = best ? (() => { const { g, a } = best; return `<div class="top card">
     <div class="lab"><b>A mais forte ${day === today ? 'de hoje' : day === tomorrow ? 'de amanhã' : 'do dia'}</b><span>${flag(g.pais)} ${esc(g.liga)} · ${dayLabel(g.inicio)} ${hm(g.inicio)}</span></div>
     <div class="match"><span class="tm">${mono(g.casa)}<b>${esc(g.casa)}</b></span><span class="vs">vs</span><span class="tm">${mono(g.fora)}<b>${esc(g.fora)}</b></span></div>
-    <button type="button" class="pick" data-open="${g.id}"><span><span class="b">${esc(a.aposta)}</span>${sig(a.prob, true, g)}</span><span class="odd xl"><small>odd mín.</small><b>${cu(1 / a.prob)}</b></span></button>
+    <button type="button" class="pick" data-open="${g.id}"><span><span class="b">${esc(a.aposta)}</span>${sig(a.prob, true, g)}</span>${a.oddReal&&a.oddReal.v?`<span class="odd xl"><small>odd real · ${esc(a.oddReal.casa||'casa')}</small><b>${cu(a.oddReal.v)}</b><small>mín. ${cu(1 / a.prob)}</small></span>`:`<span class="odd xl"><small>odd mín.</small><b>${cu(1 / a.prob)}</b></span>`}</button>
     <div class="acts">${bcLink(`data-bc="${g.id}|${esc(a.aposta)}"`)}<button type="button" class="btn ghost" data-open="${g.id}">Ver análise</button></div>
   </div>`; })() : '<div class="empty card">Sem jogos por começar.</div>';
   countUp($('hero')); countUp($('kpis'));
@@ -2825,7 +2825,7 @@ function gameHtml(g) {
   <div data-gpanel="res" class="gpanel">
   <div class="top card">
     <div class="lab"><b>A nossa aposta${g.aviso ? ' (com aviso)' : ''}</b><span>${esc(mk(a))}</span></div>
-    <div class="pick"><span><span class="b">${esc(a.aposta)}</span>${sig(a.prob, true, g)}</span><span class="odd xl"><small>odd mín.</small><b>${cu(1 / a.prob)}</b></span></div>
+    <div class="pick"><span><span class="b">${esc(a.aposta)}</span>${sig(a.prob, true, g)}</span>${a.oddReal&&a.oddReal.v?`<span class="odd xl"><small>odd real · ${esc(a.oddReal.casa||'casa')}</small><b>${cu(a.oddReal.v)}</b><small>mín. ${cu(1 / a.prob)}</small></span>`:`<span class="odd xl"><small>odd mín.</small><b>${cu(1 / a.prob)}</b></span>`}</div>
     <p class="vd-why"><b>${verd(g, a).t}</b> · ${esc(verd(g, a).why)}</p>
     <p class="winif"><b>Ganhas se</b> ${esc(explainBet(a.aposta, g))}</p>
     <div class="acts">${bcLink(`data-bc="${g.id}|${esc(a.aposta)}"`)}</div>
@@ -6877,13 +6877,13 @@ header{border-bottom:1px solid var(--bd)}
   // ===== Apostas em prova (Futebol e Ténis) =====
   var pvF='all', pvMore=false;
   function row(i,g,a,v,kind){
-    var isT=kind==='t';
+    var isT=kind==='t',pk;
     var cs=isT?mono(g.a.nome,'xs')+mono(g.b.nome,'xs'):mono(g.casa,'xs')+mono(g.fora,'xs');
     var nm=isT?esc(g.a.nome)+' – '+esc(g.b.nome):esc(g.casa)+' – '+esc(g.fora);
     var when=isT?(g.horaConfirmada?hm(g.inicio):'hora a confirmar'):hm(g.inicio)+' · '+esc(dayName(dayKey(new Date(g.inicio))));
     return '<button type="button" class="bt-r" '+(isT?'data-tnpg="1"':'data-open="'+esc(g.id)+'"')+'><span class="bt-n">'+String(i+1).padStart(2,'0')+'</span><span class="bt-cs">'+cs+'</span>'
       +'<span class="bt-rt"><b>'+nm+'</b><small>'+esc(a)+' · '+Math.round(v.p*100)+'%</small><small class="w">'+when+'</small></span>'
-      +'<span class="bt-rv"><span class="sig t'+v.l+'"><i aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></i>'+v.t+'</span><small><b class="m">'+fm(1/Math.max(.05,v.p))+'</b> odd mín.</small></span></button>';
+      +'<span class="bt-rv"><span class="sig t'+v.l+'"><i aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></i>'+v.t+'</span>'+((!isT&&(pk=pickOf(g)).oddReal&&pk.oddReal.v)?'<small><b class="m">'+pk.oddReal.v.toFixed(2).replace('.',',')+'</b> odd real · '+esc(pk.oddReal.casa||'casa')+'</small>':'<small><b class="m">'+fm(1/Math.max(.05,v.p))+'</b> odd mín.</small>')+'</span></button>';
   }
   function listHtml(items,total,kind){
     var show=pvMore?items:items.slice(0,5);
