@@ -16,7 +16,10 @@ async function ligas() {
   for (const c of ['Portugal', 'England', 'Scotland', 'Netherlands', 'Belgium', 'Turkey', 'Spain', 'Italy', 'Germany', 'France', 'Brazil', 'Argentina', 'Greece', 'Denmark', 'Sweden', 'Japan']) {
     try { await new Promise((r) => setTimeout(r, 2200)); const r = await fetch('https://www.thesportsdb.com/api/v1/json/123/search_all_leagues.php?c=' + c + '&s=Soccer'); const j = await r.json(); for (const x of j.countries || []) { const u = x.strBadge || x.strLogo; if (u) raw[x.strLeague] = u + '/small'; } } catch (e) { console.log('liga ' + c + ' ' + e.message); }
   }
-  const m = {}; for (const [k, ns] of Object.entries(LMAP)) { const n = ns.find((x) => raw[x]); if (n) m[k] = raw[n]; }
+  const LID = { 'Liga Portugal': 4344, 'Premier League': 4328, 'Championship': 4329, 'Scottish Premiership': 4330, 'Bundesliga': 4331, 'Serie A': 4332, 'Ligue 1': 4334, 'La Liga': 4335, 'Super League': 4336, 'Eredivisie': 4337, 'Pro League': 4338, 'Süper Lig': 4339, 'Superliga': 4340, 'Allsvenskan': 4347, 'Brasileirão': 4351 };
+  const porId = {};
+  for (const [k, id] of Object.entries(LID)) { try { await new Promise((r) => setTimeout(r, 2300)); const r = await fetch('https://www.thesportsdb.com/api/v1/json/123/lookupleague.php?id=' + id); const j = await r.json(); const x = (j.leagues || [])[0]; if (x && x.strSport === 'Soccer' && (x.strBadge || x.strLogo)) { porId[k] = (x.strBadge || x.strLogo) + '/small'; console.log('liga id', id, '->', x.strLeague); } } catch (e) { console.log('liga id ' + id + ' ' + e.message); } }
+  const m = { ...porId }; for (const [k, ns] of Object.entries(LMAP)) if (!m[k]) { const n = ns.find((x) => raw[x]); if (n) m[k] = raw[n]; }
   fs.writeFileSync(out, JSON.stringify({ ...m, _raw: raw }));
   console.log(Object.keys(m).length + ' ligas ligadas; ' + Object.keys(raw).length + ' ligas no total');
 }
