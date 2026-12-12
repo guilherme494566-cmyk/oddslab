@@ -5899,5 +5899,105 @@ async function procurar(nome, pais, fetchFn = fetch) {
   try { const it = document.getElementById('intro'); if (it && !it.hidden) openSplash(); } catch {}
 })();
 </script>
+<style id="h4-escada-css">
+.es { display: grid; gap: 14px; }
+.es-card { padding: 16px; border-radius: 22px; background: var(--s1); border: 1px solid var(--bd); display: grid; gap: 14px; }
+.es-in { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.es-f { display: grid; gap: 5px; }
+.es-f label { font-size: 12px; font-weight: 650; color: var(--muted); }
+.es-f input { width: 100%; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--bd2); background: var(--s3); color: var(--text); font: 750 19px var(--mono); }
+.es-f input:focus { outline: 0; border-color: var(--acc2); }
+.es-rg { grid-column: 1 / -1; display: grid; gap: 6px; }
+.es-rg label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 650; color: var(--muted); }
+.es-rg label b { color: var(--text); font: 800 14px var(--mono); }
+.es-rg input[type=range] { width: 100%; accent-color: #f5b700; height: 28px; }
+.es-seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 14px; background: var(--s3); gap: 4px; }
+.es-seg button { min-height: 42px; border: 0; border-radius: 11px; background: none; color: var(--muted); font: 700 14px var(--sans); cursor: pointer; }
+.es-seg button[aria-pressed=true] { background: #0e1522; color: #fff; }
+.es-res { display: grid; gap: 4px; padding: 16px; border-radius: 20px; background: var(--s3); }
+.es-res small { font-size: 12.5px; color: var(--muted); }
+.es-res .big { font: 800 40px/1.05 var(--mono); letter-spacing: -.05em; }
+.es-res .big.p { color: var(--pos); } .es-res .big.n { color: var(--neg); }
+.es-res p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+.es-chart { width: 100%; height: auto; display: block; }
+.es-chart .ax { stroke: var(--bd2); stroke-width: 1; stroke-dasharray: 3 4; }
+.es-chart .ln { fill: none; stroke: #f5b700; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.es-chart .ar { fill: rgb(245 183 0 / .14); }
+.es-chart text { font: 600 10px var(--sans); fill: var(--faint); }
+.es-tb { display: grid; gap: 0; border: 1px solid var(--bd); border-radius: 16px; overflow: hidden; }
+.es-tb div { display: grid; grid-template-columns: 1.1fr 1fr 1fr; padding: 10px 14px; font-size: 14px; align-items: center; }
+.es-tb div + div { border-top: 1px solid var(--bd); }
+.es-tb .h { background: var(--s3); font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.es-tb b { font-family: var(--mono); } .es-tb .p { color: var(--pos); } .es-tb .n { color: var(--neg); }
+.es-note { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.es-note b { color: var(--text); }
+.es-use { border: 1px solid var(--bd2); background: none; color: var(--text); border-radius: 99px; padding: 6px 12px; font: 650 12.5px var(--sans); cursor: pointer; justify-self: start; }
+</style>
+<script id="h4-escada">
+(function () {
+  const S = { banca: 5, odd: 1.5, n: 30, acc: 70, modo: 'fixa', pct: 10 };
+  const eur = (v) => { const a = Math.abs(v); const s = a >= 1e6 ? a.toLocaleString('pt-PT', { maximumFractionDigits: 0 }) : a >= 100 ? a.toLocaleString('pt-PT', { maximumFractionDigits: 0 }) : a.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return (v < 0 ? '−' : '') + s + ' €'; };
+  // simula: 'w' acertos espalhados ao longo de n apostas. fixa -> lucro acumulado; pct -> saldo; esc -> saldo (tudo reinvestido)
+  function sim(w) {
+    const { banca, odd, n, modo, pct } = S; let b = modo === 'fixa' ? 0 : banca; const pts = [b]; let dead = false;
+    for (let i = 0; i < n; i++) {
+      const win = Math.floor((i + 1) * w / n) > Math.floor(i * w / n);
+      if (modo === 'fixa') b += win ? banca * (odd - 1) : -banca;
+      else if (modo === 'pct') { const st = b * pct / 100; b += win ? st * (odd - 1) : -st; }
+      else { if (!win) dead = true; b = dead ? 0 : b * odd; }
+      pts.push(b);
+    }
+    return pts;
+  }
+  function chart(pts) {
+    const W = 340, H = 150, P = 10, mx = Math.max(...pts, pts[0]), mn = Math.min(...pts, S.modo === 'fixa' ? pts[0] : 0), rg = (mx - mn) || 1;
+    const X = (i) => P + i * (W - 2 * P) / (pts.length - 1), Y = (v) => H - P - (v - mn) * (H - 2 * P) / rg;
+    const d = pts.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
+    return `<svg class="es-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução do saldo"><line class="ax" x1="${P}" x2="${W - P}" y1="${Y(pts[0])}" y2="${Y(pts[0])}"/><path class="ar" d="${d}L${X(pts.length - 1)} ${H - P}L${P} ${H - P}Z"/><path class="ln" d="${d}"/><text x="${P}" y="${Math.max(12, Y(pts[0]) - 5)}">${S.modo === 'fixa' ? 'zero' : 'início ' + eur(pts[0])}</text></svg>`;
+  }
+  function render() {
+    const el = document.getElementById('esBody'); if (!el) return;
+    const { banca, odd, n, acc, modo } = S, be = 100 / odd;
+    const w = Math.round(n * acc / 100), esc = modo === 'esc', fx = modo === 'fixa', pts = esc ? Array.from({ length: n + 1 }, (_, i) => banca * Math.pow(odd, i)) : sim(w), fim = pts[pts.length - 1], base = fx ? 0 : banca, luc = fim - base;
+    const pAll = Math.pow(acc / 100, n) * 100;
+    const rows = esc
+      ? [5, 10, 15, 20, 25, 30, n].filter((k, i, a2) => k <= n && a2.indexOf(k) === i).sort((x, y) => x - y).map((k) => `<div><span>${k} seguidas</span><b>${eur(banca * Math.pow(odd, k))}</b><b>${(Math.pow(acc / 100, k) * 100) < 0.1 ? '<0,1' : (Math.pow(acc / 100, k) * 100).toFixed(1).replace('.', ',')}%</b></div>`).join('')
+      : [n, Math.round(n * .9), Math.round(n * .8), Math.round(n * .7), Math.round(n * .6), Math.round(n * .5)].filter((x, i, a2) => a2.indexOf(x) === i).map((k) => { const f = sim(k).pop(), l = f - base; return `<div><span>${k} de ${n}</span><b>${eur(f)}</b><b class="${l >= 0 ? 'p' : 'n'}">${l >= 0 ? '+' : ''}${eur(l)}</b></div>`; }).join('');
+    let hs = null; try { hs = histStats(); } catch {} const real = hs && hs.n ? Math.round(hs.rate * 100) : null;
+    el.innerHTML = `<div class="es-card"><div class="es-seg"><button type="button" data-es-m="fixa" aria-pressed="${modo === 'fixa'}">Valor fixo</button><button type="button" data-es-m="pct" aria-pressed="${modo === 'pct'}">% da banca</button><button type="button" data-es-m="esc" aria-pressed="${modo === 'esc'}">Escada</button></div>
+      <div class="es-in">
+        <div class="es-f"><label for="esB">${fx ? 'Valor por aposta (€)' : 'Começas com (€)'}</label><input id="esB" data-es="banca" type="number" inputmode="decimal" min="1" step="1" value="${banca}"></div>
+        <div class="es-f"><label for="esO">Odd de cada aposta</label><input id="esO" data-es="odd" type="number" inputmode="decimal" min="1.05" step="0.05" value="${odd}"></div>
+        <div class="es-rg"><label>Número de apostas <b>${n}</b></label><input type="range" data-es="n" min="5" max="100" step="1" value="${n}"></div>
+        <div class="es-rg"><label>Quantas acertas <b>${acc}%</b></label><input type="range" data-es="acc" min="30" max="95" step="1" value="${acc}">${real ? `<button type="button" class="es-use" data-es-real="${real}">Usar o acerto real do ODDSLAB (${real}%)</button>` : ''}</div>
+        ${modo === 'pct' ? `<div class="es-rg"><label>Quanto apostas da banca <b>${S.pct}%</b></label><input type="range" data-es="pct" min="1" max="50" step="1" value="${S.pct}"></div>` : ''}
+      </div></div>
+      <div class="es-res"><small>${esc ? `Se ganhares as ${n} seguidas a ${String(odd).replace('.', ',')}` : `Depois de ${n} apostas a ${String(odd).replace('.', ',')}, com ${w} certas`}</small><div class="big ${luc >= 0 ? 'p' : 'n'}">${fx ? (luc >= 0 ? '+' : '') + eur(luc) : eur(fim)}</div><p>${esc ? `Começas com <b>${eur(banca)}</b> e reinvestes tudo depois de cada vitória.` : fx ? `${luc >= 0 ? 'Lucro' : 'Perda'} total · apostaste ${eur(banca * n)} ao todo` : `${luc >= 0 ? 'Lucro' : 'Perda'} de <b>${eur(Math.abs(luc))}</b> sobre ${eur(banca)}`}</p></div>
+      <div class="es-card">${chart(pts)}
+        <div class="es-tb"><div class="h">${esc ? '<span>Acertas</span><span>Ficas com</span><span>Probab.</span>' : '<span>Se acertares</span><span>Ficas com</span><span>Resultado</span>'}</div>${rows}</div></div>
+      <div class="es-card"><p class="es-note">Com odd <b>${String(odd).replace('.', ',')}</b> só ganhas dinheiro a longo prazo se acertares mais de <b>${be.toFixed(1).replace('.', ',')}%</b> das apostas.</p>
+      <p class="es-note">${esc ? `Na escada, <b>uma só derrota e perdes tudo</b>. Ganhar as ${n} seguidas com ${acc}% em cada uma só acontece <b>${pAll < 0.01 ? 'menos de 0,01' : pAll.toFixed(2).replace('.', ',')}%</b> das vezes. Por isso é uma ideia para pequenos valores, nunca para dinheiro que precisas.` : `Acertar <b>todas as ${n}</b> seguidas só acontece <b>${pAll < 0.01 ? 'menos de 0,01' : pAll.toFixed(2).replace('.', ',')}%</b> das vezes com ${acc}% em cada uma. Perder faz parte do jogo.`}</p>
+      <p class="es-note">${modo === 'pct' ? 'Apostar uma parte fixa da banca faz o saldo crescer quando ganhas e protege-te quando perdes.' : fx ? 'Apostar sempre o mesmo valor é o mais simples e o mais seguro para começar.' : 'Uma escada mais curta (por exemplo 3 a 5 apostas) é muito mais realista do que 30.'} As perdas estão espalhadas pela série. Estimativas, não certezas. 18+</p></div>`;
+  }
+  const MODEL = '<div class="ph"><div><button type="button" class="lnk" data-pg="ferr">← Ferramentas</button><h1>Escada de apostas</h1></div></div><p class="lead">Vê quanto terias depois de várias apostas seguidas com a mesma odd.</p><div class="es" id="esBody"></div>';
+  const m = document.querySelector('main'), ref = document.getElementById('pg-mult');
+  if (m && ref && !document.getElementById('pg-escada')) { const s = document.createElement('section'); s.id = 'pg-escada'; s.hidden = true; s.innerHTML = MODEL; ref.after(s); }
+  if (typeof PAGES !== 'undefined' && !PAGES.includes('escada')) PAGES.push('escada');
+  const _go = go; go = function (pg) { if (pg === 'escada') render(); return _go.apply(this, arguments); };
+  if (typeof MXT !== 'undefined' && !MXT.some((x) => x[0] === 'escada')) MXT.splice(1, 0, ['escada', 'Escada de apostas', 'Simula 30 apostas com a mesma odd e vê o resultado.', '<path d="M4 20h4v-5h4v-5h4V5h4"/>']);
+  const fixLk = (fn) => function () { const r = fn.apply(this, arguments); document.querySelectorAll('[data-pg="escada"] .mx-lk').forEach((e) => e.remove()); return r; };
+  if (typeof mxHome === 'function') mxHome = fixLk(mxHome); if (typeof mxFerr === 'function') mxFerr = fixLk(mxFerr);
+  try { mxHome(); mxFerr(); } catch {}
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-es-m]'); if (b) { S.modo = b.dataset.esM; render(); return; }
+    const r = e.target.closest('[data-es-real]'); if (r) { S.acc = Number(r.dataset.esReal); render(); }
+  });
+  document.addEventListener('input', (e) => {
+    const t = e.target.closest('[data-es]'); if (!t) return; let v = parseFloat(String(t.value).replace(',', '.')); if (!isFinite(v)) return;
+    const k = t.dataset.es; if (k === 'banca') v = Math.max(.5, v); if (k === 'odd') v = Math.max(1.01, v);
+    S[k] = v; if (t.type === 'range') render(); else { const keep = t.id; render(); const n = document.getElementById(keep); if (n) { n.focus(); const l = n.value.length; try { n.setSelectionRange(l, l); } catch {} } }
+  });
+})();
+</script>
 </body></html>
 </html>
