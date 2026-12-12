@@ -2644,7 +2644,7 @@ function verd(g, a) {
   let s = a.prob * 100, w = [];
   if (r.confianca === 'alta') s += 4; else if (r.confianca === 'baixa') s -= 8;
   if (g.aviso) s -= 8; if (g.qualidade === 'media') s -= 3;
-  if (pn && pn.votos != null) { const v = pn.votos; s += v >= 14 ? 6 : v >= 12 ? 3 : -8; if (pn.discordancia > 0.14) s -= 4; if (pn.unanime) s += 2; w.push(`${v} de ${pn.de || 15} agentes de acordo${pn.unanime ? ', por unanimidade' : ''}`); }
+  if (pn && pn.votos != null) { const v = pn.votos; const rt = v / (pn.de || 15); s += rt >= 0.9 ? 6 : rt >= 0.8 ? 3 : -8; if (pn.discordancia > 0.14) s -= 4; if (pn.unanime) s += 2; w.push(`${v} de ${pn.de || 15} agentes de acordo${pn.unanime ? ', por unanimidade' : ''}`); }
   else w.push(r.confianca === 'alta' ? 'Modelo e mercado de acordo' : r.confianca === 'baixa' ? 'Modelo e mercado discordam' : r.mercado ? 'Modelo e mercado com pequena diferença' : 'Estimado pelo nosso modelo, sem odds para confirmar');
   if (typeof ev === 'number') { if (ev >= 0) { s += 2; w.push('Odd real acima da justa'); } else if (ev < -0.03) s -= 5; }
   const bx = (r.baixasChave || []).filter((x) => x.estado === 'confirmada').length; if (bx) w.push(`${bx} ${bx > 1 ? 'baixas importantes' : 'baixa importante'}`);
