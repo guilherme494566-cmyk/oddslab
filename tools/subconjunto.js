@@ -9,15 +9,21 @@ const mdTeaser = (m) => (m ? { data: m.data, prob: m.prob, oddJusta: m.oddJusta,
 const tmTeaser = (tm) => (tm ? { data: tm.data, prob: tm.prob, oddMinima: tm.oddMinima, inicio: tm.inicio, preco: tm.preco } : null);
 
 // Jogos grátis: os de plano "free" e as 3 apostas mais fortes de hoje (ou das próximas 72 h).
+// Lista única de consenso do painel de agentes: [{id, aposta, score, votos, unanime}] por ordem. Quando existe, manda no ranking.
+const rank = (full) => { const m = new Map(); (Array.isArray(full.consenso) ? full.consenso : []).forEach((c, i) => { if (c && c.id && !m.has(c.id)) m.set(c.id, i + 1); }); return m; };
 function gratis(full, now) {
   const ids = new Set(full.jogos.filter((g) => g.plano === 'free').map((g) => g.id));
   const fut = full.jogos.filter((g) => !g.aviso && g.apostas && T(g.inicio) > now);
+  const R = rank(full);
+  if (R.size) fut.filter((g) => R.has(g.id)).sort((a, b) => R.get(a.id) - R.get(b.id)).slice(0, 3).forEach((g) => ids.add(g.id));
   const hoje = dia(new Date(now).toISOString());
   const tod = fut.filter((g) => dia(g.inicio) === hoje);
   const pool = tod.length >= 3 ? tod : fut.filter((g) => T(g.inicio) - now < 72 * 3600e3);
-  pool.slice().sort((a, b) => score(b) - score(a)).slice(0, 3).forEach((g) => ids.add(g.id));
+  if (!R.size) pool.slice().sort((a, b) => score(b) - score(a)).slice(0, 3).forEach((g) => ids.add(g.id));
   return ids;
 }
+// So expoe a posicao (e nunca a aposta nem os votos) dos jogos que o utilizador ja pode ver.
+const consensoVisivel = (full, ok) => (Array.isArray(full.consenso) ? full.consenso.map((c, i) => ({ id: c.id, rank: i + 1 })).filter((c) => ok.has(c.id)) : []);
 function base(full, now, podeVer) {
   const jogos = [], bloqueados = [];
   full.jogos.forEach((g) => { if (T(g.inicio) <= now || podeVer(g)) jogos.push(g); else bloqueados.push(stub(g)); });
@@ -32,6 +38,7 @@ function publico(full, now) {
     tenis: { atualizado: ten.atualizado, metodo: ten.metodo, jogos: [], historico: ten.historico || [] },
     tenisN: (ten.jogos || []).filter((m) => T(m.inicio) > now - 3 * 3600e3).length,
     tipMaster: tmTeaser(full.tipMaster), multiplaDia: mdTeaser(full.multiplaDia),
+    consenso: consensoVisivel(full, new Set(jogos.map((g) => g.id))),
   };
 }
 function paraPlano(full, plano, now) {
@@ -44,6 +51,7 @@ function paraPlano(full, plano, now) {
   const { valor, multiplas, multiplasPendentes, tipMaster, multiplaDia, ...rest } = full;
   const mDia = multiplaDia && (multiplaDia.pernas || []).every((p) => ok.has(p.jogo)) ? multiplaDia : mdTeaser(multiplaDia);
   const vOk = valor && { ...valor, itens: (valor.itens || []).filter((v) => ok.has(v.jogo) || !full.jogos.some((g) => g.id === v.jogo)) };
-  return { ...rest, acesso: 'pro', jogos, bloqueados, multiplasApp: mApp, valor: vOk, tipMaster: tmTeaser(tipMaster), multiplaDia: mDia };
+  const { consenso, ...rest2 } = rest;
+  return { ...rest2, acesso: 'pro', jogos, bloqueados, multiplasApp: mApp, valor: vOk, tipMaster: tmTeaser(tipMaster), multiplaDia: mDia, consenso: consensoVisivel(full, ok) };
 }
 module.exports = { publico, paraPlano, gratis };

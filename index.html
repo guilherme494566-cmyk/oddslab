@@ -6224,5 +6224,21 @@ async function procurar(nome, pais, fetchFn = fetch) {
 })();
 </script>
 
+
+<script id="h4-consenso">
+(function(){
+  // A lista única de consenso (painel de agentes) manda na ordem das melhores do dia.
+  if (typeof bestOf !== 'function') return;
+  var o = bestOf;
+  bestOf = function (list) {
+    try {
+      var C = (D.consenso || []); if (!C.length) return o(list);
+      var R = {}; C.forEach(function (c) { R[c.id] = c.rank; });
+      var ok = list.filter(function (g) { return R[g.id] && !live(g) && !g.aviso && new Date(g.inicio).getTime() > now; }).sort(function (a, b) { return R[a.id] - R[b.id]; })[0];
+      return ok ? { g: ok, a: pickOf(ok), s: pickOf(ok).prob } : o(list);
+    } catch (e) { return o(list); }
+  };
+})();
+</script>
 </body></html>
 </html>
