@@ -12,10 +12,10 @@ module.exports = async (req, res) => {
   const key = process.env.FOOTBALL_DATA_KEY;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   if (!key) { res.statusCode = 500; return res.end(JSON.stringify({ erro: 'Falta a chave FOOTBALL_DATA_KEY na Vercel.' })); }
-  const de = new Date(Date.now() - 2 * 864e5), ate = new Date(Date.now() + 7 * 864e5);
+  const de = new Date(Date.now() - 1 * 864e5), ate = new Date(Date.now() + 2 * 864e5);
   try {
-    const r = await fetch(`https://api.football-data.org/v4/matches?dateFrom=${ymd(de)}&dateTo=${ymd(ate)}`, { headers: { 'X-Auth-Token': key } });
-    if (!r.ok) { res.statusCode = 502; return res.end(JSON.stringify({ erro: 'football-data respondeu ' + r.status })); }
+    const r = await fetch(`https://api.football-data.org/v4/matches?dateFrom=${ymd(de)}&dateTo=${ymd(ate)}`, { headers: { 'X-Auth-Token': String(key).trim() } });
+    if (!r.ok) { let msg = ''; try { const e = await r.json(); msg = e.message || e.error || ''; } catch (_) {} res.statusCode = 502; return res.end(JSON.stringify({ erro: 'football-data respondeu ' + r.status, detalhe: String(msg).slice(0, 160) })); }
     const j = await r.json();
     const jogos = (j.matches || []).filter((m) => LIGAS[m.competition && m.competition.code]).map((m) => ({
       id: m.id,
