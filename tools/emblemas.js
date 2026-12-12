@@ -1,7 +1,8 @@
 // Gera data/emblemas.json (nome do clube -> URL do emblema) para TODAS as equipas dos dados.
 // Uso (num computador com internet):  node tools/emblemas.js /tmp/full.json
 // Lê jogos e "ligas" do JSON completo, procura cada clube na TheSportsDB e lista os que não encontrou.
-const fs = require('fs'); const path = require('path'); const { procurar } = require('./emblemas-lib.js');
+const fs = require('fs'); const path = require('path'); const { procurar, escolher } = require('./emblemas-lib.js');
+const T0 = Date.now(), LIMITE = 95 * 60 * 1000; const pool = [];
 const src = fs.readFileSync(process.argv[2] || '/tmp/full.json', 'utf8');
 const full = JSON.parse(process.argv[2] && process.argv[2].endsWith('.html') ? src.match(/<script type="application\/json" id="app-data">([\s\S]*?)<\/script>/)[1].replace(/<\\\//g, '</') : src);
 const out = path.join(__dirname, '..', 'data', 'emblemas.json');
@@ -26,10 +27,15 @@ async function ligas() {
 for (const n of JSON.parse(fs.readFileSync(path.join(__dirname, 'emblemas-extra.json'), 'utf8'))) if (!eq.has(n)) eq.set(n, null);
 (async () => {
   await ligas();
+  for (const id of [4344, 4329, 4328, 4337, 4339, 4338, 4330, 4335, 4332, 4331, 4334, 4351, 4336, 4340, 4347]) {
+    try { await new Promise((r) => setTimeout(r, 2300)); const r = await fetch('https://www.thesportsdb.com/api/v1/json/123/lookup_all_teams.php?id=' + id); const j = await r.json(); for (const x of j.teams || []) pool.push(x); console.log('liga', id, (j.teams || []).length, 'equipas'); } catch (e) { console.log('pool ' + id + ' ' + e.message); }
+  }
   const falta = []; let n = 0;
   for (const [nome, pais] of eq) {
     if (mapa[nome]) continue;
-    const lento = async (u, o) => { for (let k = 0; k < 4; k++) { await new Promise((r) => setTimeout(r, 2300 + k * 15000)); const r = await fetch(u, o); if (r.status !== 429 && r.status < 500) return r; } return fetch(u, o); }; // a chave pública limita os pedidos
+    if (Date.now() - T0 > LIMITE) { falta.push(nome + ' (tempo)'); continue; }
+    { const e = escolher(pool, nome, pais); if (e) { mapa[nome] = e.strBadge + '/small'; continue; } }
+    const lento = async (u, o) => { for (let k = 0; k < 3; k++) { await new Promise((r) => setTimeout(r, 2300 + k * 10000)); const r = await fetch(u, o); if (r.status !== 429 && r.status < 500) return r; } return fetch(u, o); }; // a chave pública limita os pedidos
     try { const u = await procurar(nome, pais, lento); if (u) mapa[nome] = u; else falta.push(nome); } catch (e) { { falta.push(nome + ' (erro ' + e.message + ')'); console.log('erro', nome, e.message); }; }
     if (++n % 25 === 0) fs.writeFileSync(out, JSON.stringify(mapa));
   }
