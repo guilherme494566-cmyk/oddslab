@@ -6365,19 +6365,28 @@ header{border-bottom:1px solid var(--bd)}
   function stats() {
     var H = (D.historico || []).filter(function (x) { return x.tipo === 'escolha' && !x.teste && (x.resultado === 'won' || x.resultado === 'lost'); });
     var w = H.filter(function (x) { return x.resultado === 'won'; }).length;
-    var last = H.slice().sort(function (a, b) { return String(b.inicio || '').localeCompare(String(a.inicio || '')); }).slice(0, 14).reverse();
+    var last = H.slice().sort(function (a, b) { return String(b.inicio || '').localeCompare(String(a.inicio || '')); }).slice(0, 24).reverse();
     return { n: H.length, w: w, l: H.length - w, acc: H.length ? Math.round(w / H.length * 100) : null, last: last };
   }
   function upd() { try { var d = new Date(D.atualizado); var hoje = d.toDateString() === new Date().toDateString(); return (hoje ? 'Atualizado hoje' : 'Atualizado ' + d.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' })) + ' · ' + d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return 'Registo público'; } }
+  function radar(S) {
+    var C = 90, R = 80, n = S.last.length, g = '', i;
+    [0.25, 0.5, 0.75, 1].forEach(function (k) { g += '<circle cx="90" cy="90" r="' + (R * k) + '" class="rg"/>'; });
+    for (i = 0; i < 12; i++) { var a = i * Math.PI / 6; g += '<line x1="' + (C + Math.sin(a) * R * 0.18).toFixed(1) + '" y1="' + (C - Math.cos(a) * R * 0.18).toFixed(1) + '" x2="' + (C + Math.sin(a) * R).toFixed(1) + '" y2="' + (C - Math.cos(a) * R).toFixed(1) + '" class="rs"/>'; }
+    var pts = S.last.map(function (x, j) {
+      var a = (j / n) * 2 * Math.PI, r = R * (0.52 + 0.42 * Math.max(0, Math.min(1, ((x.prob || 0.6) - 0.5) / 0.4)));
+      return '<circle cx="' + (C + Math.sin(a) * r).toFixed(1) + '" cy="' + (C - Math.cos(a) * r).toFixed(1) + '" r="4" class="' + (x.resultado === 'won' ? 'pw' : 'pl') + '"/>';
+    }).join('');
+    return '<div class="lb-radar" role="img" aria-label="Radar das últimas ' + n + ' apostas: ' + S.w + ' ganhas, ' + S.l + ' perdidas no total"><div class="lb-sweep"></div><svg viewBox="0 0 180 180" width="100%" height="100%" aria-hidden="true">' + g + pts + '</svg><div class="lb-c"><b>' + S.acc + '<sup>%</sup></b><small>acerto real</small></div></div>';
+  }
   function enhance() {
     var el = $('h4'); if (!el) return;
     var S = stats(), h = el.querySelector('.h4-hero2');
     if (h && S.n) {
       var hero = document.createElement('section'); hero.className = 'pm-hero';
-      hero.innerHTML = '<div class="pm-top"><span><i class="pm-live"></i>Registo real e público</span><em>' + upd() + '</em></div>' +
-        '<div class="pm-big"><b>' + S.acc + '<sup>%</sup></b><span><strong>de acerto real</strong>nas apostas já resolvidas</span></div>' +
-        '<div class="pm-row"><div class="w"><b>' + S.w + '</b><small>ganhas</small></div><div class="l"><b>' + S.l + '</b><small>perdidas</small></div><div><b>' + S.n + '</b><small>apostas</small></div></div>' +
-        '<div class="pm-dots" aria-label="Últimos resultados">' + S.last.map(function (x) { return '<i class="' + (x.resultado === 'won' ? 'w' : 'l') + '">' + (x.resultado === 'won' ? '✓' : '✕') + '</i>'; }).join('') + '</div>' +
+      hero.innerHTML = '<div class="pm-top"><span><i class="pm-live"></i>Laboratório ao vivo</span><em>' + upd() + '</em></div>' +
+        '<div class="lb-wrap">' + radar(S) + '<div class="lb-side"><div class="w"><b>' + S.w + '</b><small>ganhas</small></div><div class="l"><b>' + S.l + '</b><small>perdidas</small></div><div><b>' + S.n + '</b><small>ensaios</small></div></div></div>' +
+        '<div class="lb-leg"><span><i class="w"></i>ganha</span><span><i class="l"></i>perdida</span><span class="m">cada ponto = 1 aposta · mais longe = maior probabilidade</span></div>' +
         '<p>Cada aposta fica registada antes do jogo. Contamos as ganhas e as perdidas, sem apagar nada.</p><button type="button" class="pm-more" data-pg="res">Ver todos os resultados →</button>';
       h.replaceWith(hero);
     }
@@ -6407,5 +6416,31 @@ header{border-bottom:1px solid var(--bd)}
 })();
 </script>
 
+<style id="h4-lab-css">
+/* Paleta simplificada: tinta + dourado como destaque; verde/vermelho so para ganha/perdida */
+:root,:root[data-tema="claro"],:root[data-tema="escuro"]{--lime:var(--pos);--orange:var(--acc);--info:var(--muted);--warn:var(--acc)}
+.r4-pp.dn{color:var(--neg);background:rgb(229 72 77/.1)}
+.r4-seg.v,.r4-bar i.v,.r4-leg .v i,.r4-lg i.v{background:var(--faint)!important}
+.pm-hero{background:radial-gradient(circle at 24% 52%,rgb(60 100 180/.22),transparent 55%),linear-gradient(160deg,var(--pm-navy),var(--pm-navy2))}
+.lb-wrap{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:14px;align-items:center}
+.lb-radar{position:relative;aspect-ratio:1;width:100%;max-width:210px;justify-self:center}
+.lb-radar svg{position:absolute;inset:0;overflow:visible}
+.lb-radar .rg{fill:none;stroke:rgb(255 255 255/.16);stroke-width:1}.lb-radar .rg:last-of-type{stroke:rgb(255 255 255/.3)}
+.lb-radar .rs{stroke:rgb(255 255 255/.1);stroke-width:1}
+.lb-radar .pw{fill:#2bd17e;stroke:#0c1b3a;stroke-width:1.5}.lb-radar .pl{fill:#ff6b6f;stroke:#0c1b3a;stroke-width:1.5}
+.lb-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgb(245 190 60/0) 0deg,rgb(245 190 60/0) 300deg,rgb(245 190 60/.22) 360deg);animation:lbspin 9s linear infinite;will-change:transform}
+@keyframes lbspin{to{transform:rotate(360deg)}}
+.lb-c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.lb-c b{font:800 30px/1 var(--sans);letter-spacing:-.03em;color:#fff}.lb-c b sup{font-size:15px;color:#f5be3c;margin-left:1px}
+.lb-c small{font:600 8.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#9fb0cf;margin-top:4px}
+.lb-side{display:grid;gap:8px}
+.lb-side div{border:1px solid rgb(255 255 255/.12);background:rgb(255 255 255/.05);border-radius:14px;padding:9px 12px;display:grid}
+.lb-side b{font:800 22px/1.1 var(--mono);color:#fff}.lb-side .w b{color:#2bd17e}.lb-side .l b{color:#ff6b6f}
+.lb-side small{font-size:11.5px;color:#9fb0cf}
+.lb-leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;color:#c4d0e6;align-items:center}
+.lb-leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.lb-leg i.w{background:#2bd17e}.lb-leg i.l{background:#ff6b6f}
+.lb-leg .m{flex-basis:100%;font:500 10.5px var(--mono);color:#8196bd;letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){.lb-sweep{animation:none}}
+</style>
 </body></html>
 </html>
