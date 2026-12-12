@@ -5787,7 +5787,7 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
   });
 
   // ===== emblemas dos clubes (vão buscar-se uma vez e ficam guardados no aparelho) =====
-  const TBK = 'olTB4'; let TBC = {}; try { TBC = JSON.parse(localStorage.getItem(TBK) || '{}'); } catch {}
+  const TBK = 'olTB5'; let TBC = {}; try { TBC = JSON.parse(localStorage.getItem(TBK) || '{}'); } catch {}
   const TBQ = [], TBP = new Set(); let tbBusy = 0;
   const tbSave = () => { try { localStorage.setItem(TBK, JSON.stringify(TBC)); } catch {} };
   function tbPaint(el, url) { if (!url || el.dataset.ok) return; el.dataset.ok = '1'; const i = new Image(); i.alt = ''; i.decoding = 'async'; i.onload = () => { el.textContent = ''; el.appendChild(i); el.classList.add('has'); }; i.src = url; }
@@ -5815,6 +5815,7 @@ const ALIAS = { 'Wolves': 'Wolverhampton Wanderers', 'West Brom': 'West Bromwich
   'Bolívar': 'Bolivar', 'Always Ready': 'Always Ready', 'The Strongest': 'The Strongest', 'Universitario de Vinto': 'Universitario de Vinto', 'Gualberto Villarroel SJ': 'Gualberto Villarroel', 'San Antonio Bulo Bulo': 'San Antonio Bulo Bulo', 'Nacional Potosí': 'Nacional Potosi', 'Real Potosí': 'Real Potosi',
   'Delfin SC': 'Delfin', 'Tecnico Universitario': 'Tecnico Universitario', 'Mushuc Runa SC': 'Mushuc Runa', 'Orense SC': 'Orense', 'Manta FC': 'Manta',
   'Yokohama F. Marinos': 'Yokohama F Marinos', 'JEF United Chiba': 'JEF United', 'V-Varen Nagasaki': 'V-Varen Nagasaki', 'Mito HollyHock': 'Mito Hollyhock', 'Tokyo Verdy': 'Tokyo Verdy', 'FC Tokyo': 'FC Tokyo', 'Cerezo Osaka': 'Cerezo Osaka' };
+Object.assign(ALIAS, { 'Man City': 'Manchester City', 'Barça': 'FC Barcelona', 'PSG': 'Paris SG', 'Frankfurt': 'Eintracht Frankfurt', "M'gladbach": 'Borussia Monchengladbach', 'Dortmund': 'Borussia Dortmund', 'Newcastle': 'Newcastle United', 'Sheffield Utd': 'Sheffield United', 'Wolverhampton': 'Wolverhampton Wanderers', 'Preston NE': 'Preston North End', 'Preston': 'Preston North End', 'Estoril': 'Estoril Praia', 'Santander': 'Racing Santander', 'Como 1907': 'Como', '1. FC Köln': 'FC Koln', 'Stuttgart': 'VfB Stuttgart', 'Augsburg': 'FC Augsburg', 'Elversberg': 'SV Elversberg', 'SC Paderborn': 'Paderborn', 'Brest': 'Stade Brestois', 'Nice': 'OGC Nice', 'RC Lens': 'Lens', 'Angers SCO': 'Angers', 'Utrecht': 'FC Utrecht', 'Heerenveen': 'SC Heerenveen', 'Sittard': 'Fortuna Sittard', 'Go Ahead': 'Go Ahead Eagles', 'Zwolle': 'PEC Zwolle', 'Kasımpaşa': 'Kasimpasa', 'La Louvière': 'Olympic Charleroi', 'Sporting CP': 'Sporting CP', 'Gil Vicente': 'Gil Vicente', 'Rio Ave': 'Rio Ave', 'Santa Clara': 'Santa Clara', 'Burnley': 'Burnley' });
 const fold = (s) => String(s).replace(/ø/gi, 'o').replace(/æ/gi, 'ae').replace(/ß/g, 'ss').replace(/ł/gi, 'l').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '');
 const norm = (s) => fold(s).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\b(fc|cf|sc|cd|ac|afc|club|de|da|do|the)\b/g, ' ').replace(/\s+/g, ' ').trim();
 function variantes(nome) {
@@ -5863,7 +5864,7 @@ async function procurar(nome, pais, fetchFn = fetch) {
     TBC[name] = url;
     tbSave(); document.querySelectorAll('.tb:not([data-ok])').forEach((el) => { if (el.dataset.tb === name) tbPaint(el, TBC[name]); });
   }
-  function tbPump() { while (tbBusy < 3 && TBQ.length) { const n = TBQ.shift(); tbBusy++; tbGet(n).finally(() => { tbBusy--; tbPump(); }); } }
+  function tbPump() { while (tbBusy < 1 && TBQ.length) { const n = TBQ.shift(); tbBusy++; tbGet(n).finally(() => { setTimeout(() => { tbBusy--; tbPump(); }, 2200); }); } }
   window.h4Badges = function () {
     document.querySelectorAll('.tb:not([data-ok])').forEach((el) => {
       const n = el.dataset.tb; if (!n) return;

@@ -26,8 +26,8 @@ for (const n of JSON.parse(fs.readFileSync(path.join(__dirname, 'emblemas-extra.
   const falta = []; let n = 0;
   for (const [nome, pais] of eq) {
     if (mapa[nome]) continue;
-    const lento = async (u, o) => { await new Promise((r) => setTimeout(r, 2200)); return fetch(u, o); }; // a chave pública limita os pedidos
-    try { const u = await procurar(nome, pais, lento); if (u) mapa[nome] = u; else falta.push(nome); } catch (e) { falta.push(nome + ' (erro ' + e.message + ')'); }
+    const lento = async (u, o) => { for (let k = 0; k < 4; k++) { await new Promise((r) => setTimeout(r, 2300 + k * 15000)); const r = await fetch(u, o); if (r.status !== 429 && r.status < 500) return r; } return fetch(u, o); }; // a chave pública limita os pedidos
+    try { const u = await procurar(nome, pais, lento); if (u) mapa[nome] = u; else falta.push(nome); } catch (e) { { falta.push(nome + ' (erro ' + e.message + ')'); console.log('erro', nome, e.message); }; }
     if (++n % 25 === 0) fs.writeFileSync(out, JSON.stringify(mapa));
   }
   fs.writeFileSync(out, JSON.stringify(mapa, null, 0));
