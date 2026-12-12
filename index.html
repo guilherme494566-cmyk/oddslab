@@ -6733,6 +6733,8 @@ header{border-bottom:1px solid var(--bd)}
 .bt-sc{display:block;font:800 17px/1 var(--m,inherit);letter-spacing:.02em;margin-bottom:3px;color:var(--tx)}
 .bt-nw{font-style:normal;font-weight:700;font-size:11px;margin-left:4px;padding:1px 7px;border-radius:99px;background:var(--s3);white-space:nowrap}
 .bt-nw.won{color:#37d67a}.bt-nw.lost{color:var(--bt-r,#e2383f)}.bt-nw.void{color:var(--tx2,#9aa3c0)}
+
+.bt-tn{padding:18px;margin:12px 0;position:relative}.bt-tn h2{margin:6px 0 6px;font-size:22px;letter-spacing:-.02em}.bt-tn p{color:var(--tx2,#9aa3c0);margin:0 0 14px;line-height:1.45}.bt-tl{display:inline-block;font:800 11px var(--m,inherit);color:#1a1300;background:var(--bt-y,#f6d84c);border-radius:99px;padding:3px 9px}
 </style>
 <script id="h4-bt">
 (function(){
@@ -6955,6 +6957,10 @@ header{border-bottom:1px solid var(--bd)}
       if(r){var e={data:ddmm(g.inicio),jogo:g.casa+' – '+g.fora,aposta:a.aposta,oddMinima:a.oddMinima||+(1/a.prob).toFixed(2),resultado:r,tipo:'escolha',prob:a.prob,placar:lv.g[0]+'-'+lv.g[1],id:g.id,liga:g.liga,pais:g.pais,inicio:g.inicio,apostas:g.apostas,mercado:a.mercado||'Resultado final',provisorio:true};if(provAdd(e)){provSave(e);got.push(e)}}
       jogos.splice(i,1);ch++}
     if(ch){afterChange();got.forEach(function(e){toast((e.resultado==='won'?'Ganhou: ':e.resultado==='void'?'Reembolso: ':'Perdeu: ')+e.jogo+' ('+e.placar+')')})}}
+  function nowLab(a,g,s){if(!s)return null;var h=s[0],f=s[1],t=String(a.aposta),m;
+    if(m=t.match(/^(Mais|Menos) de ([\d,\.]+) golos$/)){if(m[1]!=='Mais')return null;var need=Math.floor(parseFloat(m[2].replace(',','.')))+1-(h+f);return need<=0?{c:'won',t:'já ganha'}:{c:'void',t:'faltam '+need+(need===1?' golo':' golos')}}
+    var d=null,ex=t.match(/^(.+) \(empate anula\)$/),vi=t.match(/^Vitória (.+)$/),nm=ex?ex[1]:vi?vi[1]:null;if(!nm)return null;var c=sameT(nm,g.casa),o=sameT(nm,g.fora);if(c===o)return null;d=c?h-f:f-h;
+    if(d>0)return {c:'won',t:'a ganhar'};if(d<0)return {c:'lost',t:'a perder'};return ex?{c:'void',t:'empatado: reembolso se acabar assim'}:{c:'void',t:'empatado: ainda não ganha'}}
   function lvFetch(){if(location.protocol==='file:')return Promise.resolve();return fetch('/api/jogos',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.jogos)return;var nl={};j.jogos.forEach(function(m){if(['IN_PLAY','LIVE','PAUSED','FINISHED'].indexOf(m.estado)<0)return;var g=findOurs(m);if(g)nl[g.id]={e:m.estado,g:m.golos,min:m.minuto}});LV=nl;window.__LV=nl;settle();try{putLive()}catch(e){}}).catch(function(e){console.error('lv',e)})}
   function lvNeed(){var n=Date.now();return jogos.some(function(g){var t=new Date(g.inicio).getTime();return t<=n&&t>n-4*36e5})}
   if(provLoad())setTimeout(afterChange,0);
@@ -6982,7 +6988,7 @@ header{border-bottom:1px solid var(--bd)}
   function liveHtml(){
     var n=Date.now(),L=(typeof jogos!=="undefined"?jogos:[]).filter(function(g){var t=new Date(g.inicio).getTime();return g.apostas&&t<=n&&t>n-3*36e5&&!(LV[g.id]&&LV[g.id].e==='FINISHED')&&(t>n-2*36e5||LV[g.id])});
     if(!L.length) return '';
-    var tot=L.length,all=window.__btLA;if(!all)L=L.slice(0,4);return '<div class="bt-live"><div class="bt-lh"><span class="bt-dot"></span><h2>A decorrer</h2><span class="ct" style="margin-left:auto;font:800 13px var(--m,inherit);background:var(--s3);border-radius:99px;padding:4px 10px">'+tot+'</span></div><div class="bt-lc">'+L.map(function(g){var m=minEst(g),a=pickOf(g),lv=LV[g.id],sc='',tag='';if(lv){if(lv.g)sc=lv.g[0]+' – '+lv.g[1];if(lv.e==='PAUSED'){m={t:'Intervalo',p:.5}}else if(lv.min){m={t:lv.min+"'",p:Math.min(lv.min/95,1)}}else{m={t:m.t,p:m.p}}var r0=a.escolha?evalPick(a,g,lv.g):null;if(r0)tag=' <em class="bt-nw '+r0+'">'+(r0==='won'?'a ganhar agora':r0==='void'?'reembolso agora':'a perder agora')+'</em>'}
+    var tot=L.length,all=window.__btLA;if(!all)L=L.slice(0,4);return '<div class="bt-live"><div class="bt-lh"><span class="bt-dot"></span><h2>A decorrer</h2><span class="ct" style="margin-left:auto;font:800 13px var(--m,inherit);background:var(--s3);border-radius:99px;padding:4px 10px">'+tot+'</span></div><div class="bt-lc">'+L.map(function(g){var m=minEst(g),a=pickOf(g),lv=LV[g.id],sc='',tag='';if(lv){if(lv.g)sc=lv.g[0]+' – '+lv.g[1];if(lv.e==='PAUSED'){m={t:'Intervalo',p:.5}}else if(lv.min){m={t:lv.min+"'",p:Math.min(lv.min/95,1)}}else{m={t:m.t,p:m.p}}var nl=a.escolha?nowLab(a,g,lv.g):null;if(nl)tag=' <em class="bt-nw '+nl.c+'">'+nl.t+'</em>'}
       return '<div class="bt-l"><span class="bt-cs">'+mono(g.casa,'xs')+mono(g.fora,'xs')+'</span><span class="bt-lt"><b>'+esc(g.casa)+' – '+esc(g.fora)+'</b><small>Aposta feita antes do jogo: '+esc(a.aposta)+tag+'</small></span><span class="bt-lm">'+(sc?'<strong class="bt-sc">'+sc+'</strong>':'')+'<b>'+m.t+'</b><i><u style="width:'+Math.round(m.p*100)+'%"></u></i></span></div>'}).join('')+(tot>4?'<button type="button" class="bt-more" data-btla="1">'+(all?'Ver menos':'Ver os '+tot+' jogos')+'</button>':'')+'</div><p class="bt-ln">'+(Object.keys(LV).length?'Resultado e estado vêm da football-data.org e atualizam a cada minuto (podem ter alguns minutos de atraso). Quando o jogo acaba, sai daqui e a aposta entra no registo e nas estatísticas. Nos jogos sem cobertura o minuto é estimado.':'Minuto estimado pela hora de início, não é em direto. As apostas fecham quando o jogo começa; o resultado entra no registo no dia seguinte.')+'</p></div>';
   }
   function putLive(){var sec=$('pg-jogos');if(!sec)return;var el=$('btLive');if(!el){el=document.createElement('div');el.id='btLive';var ph=sec.querySelector('.ph');ph?ph.after(el):sec.prepend(el)}if(!$('btLive').dataset.o){var pv=$('btProva_jogos');if(pv)pv.before(el);$('btLive').dataset.o=1}el.innerHTML=liveHtml();
@@ -6990,6 +6996,14 @@ header{border-bottom:1px solid var(--bd)}
   var _rh=renderHome;renderHome=function(){var r=_rh.apply(this,arguments);try{putLive()}catch(e){console.error(e)}return r};
   document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-btla]')){window.__btLA=!window.__btLA;putLive()}});
   setInterval(function(){if($('pg-jogos')&&!$('pg-jogos').hidden)try{putLive()}catch(e){}},60000);
+  // ===== Ténis: abre para todos; sem PRO mostra pré-visualização =====
+  try{delete P9PG.tenis}catch(e){}
+  var _rt=renderTenis;renderTenis=function(){
+    if(typeof p9Rank==='function'&&p9Rank()<1){var el=$('tenisView');if(!el)return;var H=(D.tenis&&D.tenis.historico)||[],dec=H.filter(function(x){return x.resultado!=='void'}),w=dec.filter(function(x){return x.resultado==='won'}).length,n=D.tenisN||0;
+      el.innerHTML='<div class="bt-tn card"><span class="bt-tl">PRO</span><h2>Apostas de ténis</h2><p>'+(n?n+(n===1?' encontro analisado':' encontros analisados')+' hoje. ':'')+'Cada encontro vem com a probabilidade por Elo do piso, o veredito da análise e a odd mínima. As apostas são do plano PRO.</p><button type="button" class="btn acc" data-p9open="pro">Ver planos</button></div>'
+       +(dec.length?'<div class="bt-pl" style="padding-top:14px"><div class="bt-sh" style="padding:0 14px"><h2 style="font-size:20px">Resultados do ténis</h2></div><p class="bt-fine" style="padding:0 14px">'+w+' ganhas em '+dec.length+' apostas ('+Math.round(w/dec.length*100)+'%), todas registadas, ganhas e perdidas.</p>'+H.filter(function(x){return x.resultado!=='void'}).slice(-5).reverse().map(function(x){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--bd,#232a45)"><span style="min-width:0"><b style="display:block">'+esc(x.jogo)+'</b><small style="color:var(--tx2,#9aa3c0)">'+esc(x.torneio||'')+' · '+esc(x.data||'')+' · '+esc(x.placar||'')+'</small></span><span class="bt-nw '+(x.resultado==='won'?'won':'lost')+'" style="margin:0">'+(x.resultado==='won'?'ganha':'perdida')+'</span></div>'}).join('')+'</div>':'');
+      return}
+    return _rt.apply(this,arguments)};
   try{putLive()}catch(e){}
 })();
 </script>
