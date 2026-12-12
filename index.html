@@ -4498,7 +4498,7 @@ function renderRes() {
     if (k !== lastK) { lastK = k; const s = r4Stat(list.filter((y) => (r4Day(y) || y.data) === k)); hist += `<div class="r4-hd"><b>${wk(k)} ${esc(x.data)}</b><span class="m">${s.w} de ${s.d} certas</span></div>`; }
     const tm = /^Tip Master/.test(x.aposta);
     hist += `<button type="button" class="r4-row ${x.resultado}" data-rrow="${x._i}">
-      <span class="r4-rg"><b>${esc(x.jogo)}</b><small>${x.pais ? flag(x.pais) : ''}${x.tipo === 'teste' ? '<i class="tt2">TESTE</i> ' : ''}${tm ? '★ ' : ''}${esc(x.aposta.replace(/^Tip Master: /, ''))}</small></span>
+      <span class="r4-rg">${(() => { const [c, f] = String(x.jogo).split(' – '); return f ? `<span class="r4-tm">${mono(c, 'md')}<b>${esc(c)}</b></span><span class="r4-tm">${mono(f, 'md')}<b>${esc(f)}</b></span>` : `<b>${esc(x.jogo)}</b>`; })()}<small>${x.pais ? flag(x.pais) : ''}${x.tipo === 'teste' ? '<i class="tt2">TESTE</i> ' : ''}${tm ? '★ ' : ''}${esc(x.aposta.replace(/^Tip Master: /, ''))}</small></span>
       <span class="r4-rs m">${x.placar ? esc(x.placar) : '–'}</span>
       <span class="r4-rr"><em>${RT[x.resultado] || ''}</em><small class="m">odd ${odd(x.oddMinima)} · ${pct(x.prob)}</small></span>
     </button>`;
@@ -6057,5 +6057,17 @@ async function procurar(nome, pais, fetchFn = fetch) {
   load();
 })();
 </script>
+<style id="h4-resultados-nomes">
+.r4-rg { gap: 6px !important; }
+.r4-rg .r4-tm { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.r4-rg .r4-tm b { font-size: 16px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r4-rg > small { font-size: 13px; margin-top: 2px; }
+.r4-row .tb.md { width: 30px; height: 30px; }
+.r4-rs { font-size: 17px; min-width: 52px; padding: 7px 10px; }
+.row .tt span { font-size: 15.5px; gap: 9px; } .row .tt .tb.xs { width: 26px; height: 26px; font-size: 9px; }
+.rc-g { font-size: 14px; } .rc-g .tb.xs { width: 24px; height: 24px; }
+.ag-tm { font-size: 15px; gap: 9px; } .ag-tm .tb.xs { width: 26px; height: 26px; }
+.h4-card .tn, .h4-tm { font-size: 16px; }
+</style>
 </body></html>
 </html>
