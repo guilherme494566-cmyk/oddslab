@@ -70,4 +70,4 @@ module.exports = async (req, res) => {
     return send(res, 200, { ...v, dados: paraPlano(dados(), v.plano, Date.now()) });
   } catch (e) { return send(res, 500, { erro: 'Erro no servidor.' }); }
 };
-module.exports._make = make; module.exports._check = check; module.exports._setPK = (k) => { PK = k || ''; };
+module.exports._dados = dados; module.exports._make = make; module.exports._check = check; module.exports._setPK = (k) => { PK = k || ''; };

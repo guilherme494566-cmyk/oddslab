@@ -26,6 +26,9 @@
     },
     "api/pagar.js": {
       "includeFiles": "{data/**,tools/**}"
+    },
+    "api/push.js": {
+      "includeFiles": "{data/**,tools/**}"
     }
   }
 }

@@ -5772,6 +5772,7 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
       <div class="h4-hero2"><span class="dot"></span><p><b>${R.acc == null ? '–' : R.acc}% de acerto real</b> · ${R.w} em ${R.n} apostas, contando as perdidas</p></div>
       <section><div class="h4-sh"><h2>${lbl}</h2><button type="button" data-pg="jogos">Ver todos</button></div>
         <div class="h4-list">${P.length ? P.map(card).join('') : '<div class="h4-empty">Sem jogos por começar. Volta amanhã às 8h.</div>'}</div></section>
+      ${window.avHomeHtml ? window.avHomeHtml() : ''}
       ${multi()}
       ${window.esHomeHtml ? window.esHomeHtml() : ''}
       ${plans()}
@@ -6214,6 +6215,67 @@ async function procurar(nome, pais, fetchFn = fetch) {
   var _go = go; go = function (pg) { if (pg === 'escada') render(); return _go.apply(this, arguments); };
   window.esRender = render;
   if (typeof h4Render === 'function') { var _h = window.h4Render; try { h4Render(); } catch (e) {} }
+})();
+</script>
+
+<style id="h4-avisos-css">
+.av-card{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:12px 0;border-radius:20px;border:1px solid var(--bd);background:var(--s1)}
+.av-card svg{flex:none;width:34px;height:34px;padding:7px;border-radius:12px;background:var(--s3);stroke:var(--acc2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.av-card>span{flex:1;min-width:0}.av-card b{display:block;font-size:15px}.av-card small{color:var(--muted);font-size:12.5px;line-height:1.4;display:block}
+.av-b{flex:none;min-height:42px;padding:0 14px;border-radius:13px;border:0;background:var(--acc2);color:#1a1400;font:800 14px system-ui;cursor:pointer}.av-b.g{background:var(--s3);color:var(--text);border:1px solid var(--bd2)}
+.av-x{flex:none;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px}
+</style>
+<script id="h4-avisos">
+(function () {
+  var KEY = null, AV = { sup: false, on: false, perm: 'default', ios: false, std: false, ocupado: false };
+  var ls = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
+  AV.sup = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  AV.ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  AV.std = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var inside = function () { return !document.querySelector('link[rel="manifest"]'); };
+  var code = function () { try { var a = JSON.parse(localStorage.getItem('olAcc') || 'null'); return a && a.exp > Date.now() ? a.c : ''; } catch (e) { return ''; } };
+  var BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+  var u8 = function (s) { var p = '='.repeat((4 - s.length % 4) % 4), b = (s + p).replace(/-/g, '+').replace(/_/g, '/'), r = atob(b), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; };
+  function api(acao, body) { return fetch('/api/push?acao=' + acao, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._s = r.status; return j; }); }); }
+  async function estado() {
+    if (!AV.sup || inside()) return;
+    AV.perm = Notification.permission;
+    try { var reg = await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready; var s = await reg.pushManager.getSubscription(); AV.on = !!s && AV.perm === 'granted'; if (AV.on && ls('olAvSync') !== new Date().toDateString()) { ls('olAvSync', new Date().toDateString()); api('sub', { sub: s.toJSON(), c: code() }); } } catch (e) {}
+    refresh();
+  }
+  function refresh() { try { h4Render(); } catch (e) {} try { ajuda(); } catch (e) {} }
+  async function ativar() {
+    if (AV.ocupado) return; AV.ocupado = true;
+    try {
+      if (AV.ios && !AV.std) { toast('No iPhone, instala primeiro a app: Partilhar → Adicionar ao ecrã principal.'); return; }
+      var p = await Notification.requestPermission(); AV.perm = p;
+      if (p !== 'granted') { toast(p === 'denied' ? 'Avisos bloqueados. Ativa-os nas definições do aparelho.' : 'Avisos não ativados.'); return; }
+      var k = await api('chave'); if (!k.chave) { toast('Os avisos ainda não estão disponíveis.'); return; }
+      var reg = await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
+      var s = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(k.chave) });
+      var r = await api('sub', { sub: s.toJSON(), c: code() });
+      if (r.ok) { AV.on = true; ls('olAvOff', ''); toast('Avisos ativados. Vais saber quando saírem as apostas.'); } else toast('Não foi possível ativar os avisos.');
+    } catch (e) { toast('Não foi possível ativar os avisos.'); } finally { AV.ocupado = false; refresh(); }
+  }
+  async function desativar() {
+    try { var reg = await navigator.serviceWorker.getRegistration(); var s = reg && await reg.pushManager.getSubscription(); if (s) { await api('del', { endpoint: s.endpoint }); await s.unsubscribe(); } AV.on = false; toast('Avisos desligados.'); } catch (e) {}
+    refresh();
+  }
+  window.avHomeHtml = function () {
+    if (!AV.sup || inside() || AV.on || AV.perm === 'denied' || ls('olAvNo') === '1') return '';
+    var hint = AV.ios && !AV.std ? 'No iPhone, primeiro instala a app: Partilhar → Adicionar ao ecrã principal.' : 'Um aviso por dia quando saem as apostas. Desligas quando quiseres.';
+    return '<div class="av-card">' + BELL + '<span><b>Avisa-me quando saírem as apostas</b><small>' + hint + '</small></span>' + (AV.ios && !AV.std ? '' : '<button type="button" class="av-b" data-av="on">Ativar</button>') + '<button type="button" class="av-x" data-av="no" aria-label="Agora não">×</button></div>';
+  };
+  function ajuda() {
+    var pg = document.getElementById('pg-ajuda'); if (!pg || !AV.sup || inside()) { var o = document.getElementById('avAjuda'); if (o) o.remove(); return; }
+    var el = document.getElementById('avAjuda'); if (!el) { el = document.createElement('div'); el.id = 'avAjuda'; pg.appendChild(el); }
+    el.innerHTML = '<div class="av-card">' + BELL + '<span><b>Avisos no telemóvel</b><small>' + (AV.on ? 'Ativos. Recebes um aviso quando saem as apostas do dia.' : AV.perm === 'denied' ? 'Estão bloqueados nas definições do aparelho.' : AV.ios && !AV.std ? 'No iPhone, instala primeiro a app (Partilhar → Adicionar ao ecrã principal).' : 'Recebe um aviso quando saem as apostas do dia.') + '</small></span>' + (AV.on ? '<button type="button" class="av-b g" data-av="off">Desligar</button>' : AV.perm === 'denied' || (AV.ios && !AV.std) ? '' : '<button type="button" class="av-b" data-av="on">Ativar</button>') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-av]'); if (!b) return; var a = b.dataset.av;
+    if (a === 'on') ativar(); else if (a === 'off') desativar(); else if (a === 'no') { ls('olAvNo', '1'); refresh(); }
+  });
+  estado();
 })();
 </script>
 

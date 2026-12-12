@@ -1,0 +1,21 @@
+name: Avisos push diários
+# Depois da atualização diária, pede ao site para enviar (uma só vez por dia) o aviso "Saíram as apostas de hoje".
+# O endpoint é idempotente e não precisa de segredos.
+on:
+  push:
+    branches: [main]
+    paths: ['data/pago.enc']
+  workflow_dispatch:
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Esperar pelo deploy e enviar
+        run: |
+          for i in 1 2 3 4 5 6 7 8; do
+            sleep 75
+            R=$(curl -s --max-time 60 "https://oddslab-weld.vercel.app/api/push?acao=cron" || true)
+            echo "tentativa $i: $R"
+            case "$R" in *'"enviado"'*|*'"ja-enviado"'*|*'"sem-jogos"'*) exit 0;; esac
+          done
+          exit 0
