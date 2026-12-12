@@ -13,7 +13,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%2316191e' stroke='%232e333b'/%3E%3Cpath d='M8 21 13 15l4 3.5L24.5 10' fill='none' stroke='%23c9a75a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%230e1522' stroke='%230e1522'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f5b700' stroke-width='3' stroke-dasharray='44 56.5' stroke-linecap='round' transform='rotate(-100 16 16)'/%3E%3C/svg%3E">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>ODDSLAB Pessoal</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1288,7 +1288,7 @@ button.ag-r { cursor: pointer; } button.ag-r:hover { background: var(--s2); }
 #allG .src { display: block; margin-top: 8px; }
 /* t17: logotipo, dock centrado, destaque, computador */
 .logo { gap: 10px; letter-spacing: 0; }
-.lgm { width: 32px; height: 32px; flex: none; filter: drop-shadow(0 4px 14px rgb(245 190 60 / .35)); }
+.lgm { width: 32px; height: 32px; flex: none; filter: none; border-radius: 10px; box-shadow: 0 2px 8px -2px rgb(14 21 34 / .45); }
 .logo .lgm path { stroke-dasharray: 26; stroke-dashoffset: 26; animation: lgArr .9s .3s cubic-bezier(.2,.8,.2,1) forwards; }
 @keyframes lgArr { to { stroke-dashoffset: 0; } }
 .wm { font: 900 18px/1 var(--sans); letter-spacing: .02em; color: var(--text); }
@@ -2410,7 +2410,7 @@ body.i7-on .lg-bar { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
 <header>
   <div class="wrap">
     <div class="bar">
-      <div class="logo" id="logoBtn" role="button" tabindex="0" aria-label="ODDSLAB, abrir ecrã inicial"><svg class="lgm" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="url(#lgA)"/><rect x="1" y="1" width="38" height="38" rx="11" fill="url(#shine)"/><circle cx="20" cy="20" r="11.5" fill="none" stroke="#0b0c0f" stroke-width="3"/><path d="M12.5 24.5 17 19.5l4 3 6.5-7.5" fill="none" stroke="#0b0c0f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27.5" cy="15" r="2.4" fill="#0b0c0f"/></svg><span class="wm">ODDS<b>LAB</b></span></div>
+      <div class="logo" id="logoBtn" role="button" tabindex="0" aria-label="ODDSLAB, abrir ecrã inicial"><svg class="lgm" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0e1522"/><circle cx="20" cy="20" r="11.2" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="3.4"/><circle cx="20" cy="20" r="11.2" fill="none" stroke="#f5b700" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="55 70.4" transform="rotate(-100 20 20)"/><path d="M14.6 23 18.4 19.2l3 2.4 5-5.8" fill="none" stroke="#ffd24d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wm">ODDS<b>LAB</b></span></div>
       <div class="hd-r"><div class="upd" id="upd"></div><button type="button" class="lnk" id="contaAuth" hidden>Entrar</button><button type="button" class="hlp" data-pg="ajuda" aria-label="Como apostar">?</button></div>
     </div>
     <button type="button" class="search" id="searchBox" aria-label="Abrir pesquisa"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="ph2" id="phRot">Procurar equipa, liga ou aposta</span><span class="kb m">⌘K</span></button><input id="q" type="hidden"><button type="button" id="qClear" hidden></button>
@@ -5656,6 +5656,7 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
 :root[data-tema="claro"] .r4-k6 div { background: #f7f9fc; }
 :root[data-tema="claro"] .rvw button[aria-pressed="true"] { background: #fff8e1; border-color: #f5b700; }
 :root[data-tema="claro"] .rvw button[aria-pressed="true"] > :first-child, :root[data-tema="claro"] .rvw button[aria-pressed="true"] b:first-child { color: #6b4a00; }
+:root[data-tema="claro"] .wm b { color: #e29a00; }
 /* emblemas */
 .tb { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--s3); color: var(--muted); font: 800 9px var(--sans); letter-spacing: -.02em; overflow: hidden; vertical-align: middle; }
 .tb.md { width: 34px; height: 34px; font-size: 11px; } .tb.xs { width: 18px; height: 18px; font-size: 7.5px; } .tb.sm { width: 22px; height: 22px; } .tb.lg { width: 46px; height: 46px; font-size: 14px; background: var(--s3); }
@@ -5679,103 +5680,6 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
 .h4-pc .h4-btn.o { background: var(--s1); border: 1.5px solid var(--bd2); color: var(--text); box-shadow: none; }
 .h4-own { margin: 8px 2px 0; font-size: 12px; color: var(--faint); }
 @media (min-width: 640px) { .h4-pl2 { grid-template-columns: 1fr 1fr; } }
-
-/* ===== Início premium (h5) ===== */
-.h4 { gap: 28px; padding-top: 6px; --gold1: #ffe08a; --gold2: #f2b200; --navy1: #0b1220; --navy2: #172238; }
-.h4 > * { animation: h5up .6s var(--ease) both; }
-.h4 > *:nth-child(2) { animation-delay: .06s; } .h4 > *:nth-child(3) { animation-delay: .12s; } .h4 > *:nth-child(4) { animation-delay: .18s; } .h4 > *:nth-child(5) { animation-delay: .24s; } .h4 > *:nth-child(6) { animation-delay: .3s; }
-@keyframes h5up { from { opacity: 0; transform: translateY(14px); } }
-.h4-top { align-items: flex-start; gap: 14px; }
-.h4-kick { display: inline-flex; align-items: center; gap: 8px; font: 700 11px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--ink, var(--acc)); margin-bottom: 12px; }
-.h4-kick::before { content: ""; width: 22px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--gold2), transparent); }
-.h4-top h1 { font-size: clamp(30px, 8.4vw, 42px); line-height: 1.02; letter-spacing: -.045em; font-weight: 800; }
-.h4-top h1 em { background: linear-gradient(100deg, #b57600 0%, #f2b200 45%, #ffd977 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-:root[data-tema="escuro"] .h4-top h1 em { background: linear-gradient(100deg, #f2b200, #ffe08a); -webkit-background-clip: text; background-clip: text; }
-.h4-tg { width: 44px; height: 44px; border-radius: 50%; background: var(--s1); border: 1px solid var(--bd); box-shadow: 0 8px 20px -12px rgb(15 22 40 / .45); transition: transform .2s var(--ease); }
-.h4-tg:active { transform: scale(.92) rotate(20deg); }
-/* painel de acerto */
-.h4-hero2 { position: relative; overflow: hidden; isolation: isolate; grid-template-columns: auto 1fr; gap: 18px; padding: 20px 20px; border-radius: 28px; color: #f4f6fb; border: 1px solid rgb(255 224 138 / .22);
-  background: radial-gradient(90% 140% at 100% -20%, rgb(242 178 0 / .38), transparent 55%), radial-gradient(70% 90% at 0% 120%, rgb(80 120 255 / .22), transparent 60%), linear-gradient(145deg, var(--navy2), var(--navy1));
-  box-shadow: 0 28px 54px -30px rgb(11 18 32 / .85), inset 0 1px 0 rgb(255 255 255 / .08); }
-.h4-hero2::after { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(115deg, rgb(255 255 255 / .025) 0 1px, transparent 1px 14px); }
-.h4-ring { position: relative; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; flex: none;
-  background: conic-gradient(from -90deg, #ffe08a, #f2b200 calc(var(--p) * 1%), rgb(255 255 255 / .1) 0); box-shadow: 0 0 34px -6px rgb(242 178 0 / .55); }
-.h4-ring::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: linear-gradient(160deg, #101a2d, #0b1220); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06); }
-.h4-ring b { position: relative; font: 800 34px/1 var(--mono); letter-spacing: -.06em; color: #fff; }
-.h4-ring b sup { font-size: 15px; margin-left: 1px; color: var(--gold1); }
-.h4-hero2 p { color: #aeb8cb; font-size: 13.5px; line-height: 1.45; }
-.h4-hero2 p span { display: block; font: 700 10.5px/1 var(--sans); letter-spacing: .15em; text-transform: uppercase; color: var(--gold1); margin-bottom: 8px; }
-.h4-hero2 p b { color: #fff; font-size: 19px; letter-spacing: -.02em; font-weight: 750; margin-bottom: 4px; }
-/* secções */
-.h4-sh { margin: 0 2px 14px; align-items: center; }
-.h4-sh h2 { font-size: 22px; font-weight: 800; letter-spacing: -.035em; display: flex; align-items: center; gap: 10px; }
-.h4-sh h2::before { content: ""; width: 4px; height: 20px; border-radius: 4px; background: linear-gradient(180deg, var(--gold1), var(--gold2)); }
-.h4-sh button { padding: 7px 13px; border-radius: 99px; background: var(--s1); border: 1px solid var(--bd); font-size: 13px; color: var(--text); transition: border-color .2s, transform .2s var(--ease); }
-.h4-sh button:hover { border-color: var(--gold2); }
-.h4-sh button:active { transform: scale(.95); }
-/* cartões dos melhores jogos */
-.h4-list { gap: 12px; }
-.h4-card { grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; padding: 16px 16px 18px; border-radius: 24px; border: 1px solid var(--bd);
-  background: linear-gradient(180deg, rgb(255 255 255 / .6), transparent 45%), var(--s1); box-shadow: 0 1px 0 rgb(255 255 255 / .8) inset, 0 20px 40px -28px rgb(15 22 40 / .5); transition: transform .25s var(--ease), box-shadow .25s, border-color .25s; }
-:root[data-tema="escuro"] .h4-card { background: linear-gradient(180deg, rgb(255 255 255 / .045), transparent 50%), var(--s1); box-shadow: 0 1px 0 rgb(255 255 255 / .05) inset, 0 20px 40px -28px #000; }
-.h4-card::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 0 3px 3px 0; background: var(--c); box-shadow: 0 0 14px var(--c); }
-@media (hover: hover) { .h4-card:hover { transform: translateY(-3px); border-color: rgb(242 178 0 / .5); } }
-.h4-crs .tb { width: 42px; height: 42px; box-shadow: 0 0 0 3px var(--s1), 0 6px 14px -6px rgb(15 22 40 / .5); background: var(--s3); }
-.h4-crs .tb.has { background: #fff; padding: 4px; }
-.h4-crs .tb + .tb { margin-left: -12px; }
-.h4-mid { gap: 3px; }
-.h4-mid small { font-size: 11.5px; letter-spacing: .01em; }
-.h4-mid > b { font-size: 16.5px; font-weight: 780; letter-spacing: -.025em; }
-.h4-pick { margin-top: 6px; padding: 5px 11px; border-radius: 99px; background: linear-gradient(180deg, rgb(255 224 138 / .45), rgb(242 178 0 / .2)); border: 1px solid rgb(242 178 0 / .5); font-weight: 760; font-size: 12.5px; }
-.h4-pn { position: relative; width: 62px; height: 62px; border-radius: 50%; place-items: center; align-content: center; background: conic-gradient(from -90deg, var(--c) calc(var(--p) * 1%), var(--s3) 0); }
-.h4-pn::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--s1); }
-.h4-pn b { position: relative; font-size: 19px; letter-spacing: -.06em; }
-.h4-pn b sup { font-size: 10px; }
-.h4-pn small { display: none; }
-.h4-bar { display: none; }
-/* múltipla do dia */
-.h4-md { border-radius: 30px; padding: 22px 18px 18px; gap: 16px; border: 1px solid rgb(255 224 138 / .35);
-  background: radial-gradient(100% 80% at 100% -10%, rgb(242 178 0 / .42), transparent 55%), radial-gradient(70% 70% at 0% 110%, rgb(80 120 255 / .18), transparent 60%), linear-gradient(160deg, #19223a, #090d17 80%);
-  box-shadow: 0 34px 60px -32px rgb(11 18 32 / .9), inset 0 1px 0 rgb(255 255 255 / .1); }
-.h4-md::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / .07), transparent); transform: skewX(-18deg); animation: h5sheen 7s ease-in-out infinite; pointer-events: none; }
-@keyframes h5sheen { 0%, 60% { left: -60%; } 100% { left: 130%; } }
-.h4-md h3 { font-size: 24px; font-weight: 800; letter-spacing: -.035em; }
-.h4-tag { padding: 6px 10px; letter-spacing: .12em; box-shadow: 0 6px 16px -6px rgb(242 178 0 / .8); }
-.h4-k { border-radius: 18px; background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .12); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); padding: 13px 15px; }
-.h4-k small { text-transform: uppercase; letter-spacing: .1em; font-size: 10px; font-weight: 700; }
-.h4-k b { font-size: 32px; background: linear-gradient(180deg, #fff2c2, #f2b200); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.h4-k b.w { background: none; color: #fff; }
-.h4-leg { border-radius: 16px; background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .1); padding: 12px 13px; transition: background .2s, transform .2s var(--ease); }
-.h4-leg:active { transform: scale(.985); }
-.h4-leg > i { background: linear-gradient(180deg, #ffe08a, #f2b200); box-shadow: 0 4px 12px -4px rgb(242 178 0 / .8); }
-.h4-leg b { font-size: 15px; letter-spacing: -.01em; }
-.h4-leg em { padding: 4px 8px; border-radius: 99px; background: rgb(74 222 154 / .12); font-size: 13px; }
-.h4-leg .tb { display: none; }
-.h4-btn { min-height: 50px; border-radius: 16px; padding: 0 24px; background: linear-gradient(180deg, #ffe08a, #f2b200); box-shadow: 0 14px 28px -14px rgb(242 178 0 / .95), inset 0 1px 0 rgb(255 255 255 / .6); transition: transform .2s var(--ease), filter .2s; }
-.h4-btn:hover { filter: brightness(1.05); } .h4-btn:active { transform: scale(.97); }
-/* planos */
-.h4-pc { border-radius: 26px; padding: 22px 18px 18px; gap: 14px; box-shadow: 0 24px 44px -32px rgb(15 22 40 / .55); }
-.h4-pc.pro { border: 1px solid rgb(255 224 138 / .35); color: #f4f6fb; background: radial-gradient(90% 70% at 100% 0%, rgb(242 178 0 / .35), transparent 60%), linear-gradient(160deg, #19223a, #0a0f1b 85%); box-shadow: 0 30px 54px -30px rgb(11 18 32 / .9); }
-.h4-pc.pro .h4-pc-h em span, .h4-pc.pro li { color: #cbd3e2; }
-.h4-pc.pro .h4-pc-h b { color: #fff; }
-.h4-pc.pro li::before { background: rgb(242 178 0 / .2); color: var(--gold1); }
-.h4-pc-h b { font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
-.h4-pc-h em { font-size: 26px; }
-.h4-pc .h4-btn.o { border-radius: 16px; min-height: 50px; }
-/* resultados */
-.h4-res2 { border-radius: 26px; padding: 18px; box-shadow: 0 24px 44px -32px rgb(15 22 40 / .5); background: var(--s1); border: 1px solid var(--bd); }
-:root[data-tema="escuro"] .h4-res2 { background: linear-gradient(160deg, rgb(34 229 132 / .08), var(--s1) 60%); }
-.h4-rn div { border-radius: 18px; padding: 13px 14px; background: var(--s3); border: 0; }
-.h4-rn b { font-size: 32px; }
-.h4-rn small { text-transform: uppercase; letter-spacing: .1em; font-size: 10px; font-weight: 700; }
-.h4-rbar { height: 10px; background: var(--s3); }
-.h4-rbar i { background: linear-gradient(90deg, #19c070, #7ee8b0); }
-.h4-dots2 i { width: 26px; height: 26px; border-radius: 50%; font-size: 12px; box-shadow: none; }
-.h4-crs .tb { width: 36px; height: 36px; } .h4-crs .tb + .tb { margin-left: -14px; }
-.h4-pn { width: 54px; height: 54px; } .h4-pn::before { inset: 4px; } .h4-pn b { font-size: 17px; }
-.h4-card { gap: 4px 12px; }
-.h4-mid > b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; font-size: 16px; }
-@media (prefers-reduced-motion: reduce) { .h4 > *, .h4-md::after { animation: none !important; } }
 </style>
 <script id="h4-js">
 (function () {
@@ -5842,8 +5746,8 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
     const lbl = P.length && P.every((g) => dayKey(new Date(g.inicio)) === dayKey(new Date())) ? 'Os 3 melhores de hoje' : 'Os 3 melhores para já';
     const th = document.documentElement.getAttribute('data-tema') === 'escuro';
     el.innerHTML = `
-      <div class="h4-top"><div><span class="h4-kick">ODDSLAB · ${hoje} ${hoje === 1 ? 'jogo hoje' : 'jogos hoje'}</span><h1>Aposta com <em>números</em>, não com palpites</h1></div><button type="button" class="h4-tg" data-h4tema aria-label="${th ? 'Tema claro' : 'Tema escuro'}">${th ? '☀️' : '🌙'}</button></div>
-      <div class="h4-hero2"><div class="h4-ring" style="--p:${R.acc || 0}"><b>${R.acc == null ? '–' : R.acc}<sup>%</sup></b></div><p><span>Acerto real</span><b>${R.w} certas em ${R.n} apostas</b>Contamos todas, também as perdidas.</p></div>
+      <div class="h4-top"><h1>Aposta com <em>números</em>, não com palpites</h1><button type="button" class="h4-tg" data-h4tema aria-label="${th ? 'Tema claro' : 'Tema escuro'}">${th ? '☀️' : '🌙'}</button></div>
+      <div class="h4-hero2"><div class="big">${R.acc == null ? '–' : R.acc}<sup>%</sup></div><p><b>Acerto real</b>${R.w} certas em ${R.n} apostas. Contamos todas, também as perdidas.</p></div>
       <section><div class="h4-sh"><h2>${lbl}</h2><button type="button" data-pg="jogos">Ver todos</button></div>
         <div class="h4-list">${P.length ? P.map(card).join('') : '<div class="h4-empty">Sem jogos por começar. Volta amanhã às 8h.</div>'}</div></section>
       ${multi()}
@@ -5859,78 +5763,14 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
   });
 
   // ===== emblemas dos clubes (vão buscar-se uma vez e ficam guardados no aparelho) =====
-  const TBK = 'olTB3'; let TBC = {}; try { TBC = JSON.parse(localStorage.getItem(TBK) || '{}'); } catch {}
+  const TBK = 'olTB1'; let TBC = {}; try { TBC = JSON.parse(localStorage.getItem(TBK) || '{}'); } catch {}
   const TBQ = [], TBP = new Set(); let tbBusy = 0;
   const tbSave = () => { try { localStorage.setItem(TBK, JSON.stringify(TBC)); } catch {} };
   function tbPaint(el, url) { if (!url || el.dataset.ok) return; el.dataset.ok = '1'; const i = new Image(); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.onload = () => { el.textContent = ''; el.appendChild(i); el.classList.add('has'); }; i.src = url; }
-  const TBL = (() => {
-// (cópia embebida de tools/emblemas-lib.js) Procura de emblemas na TheSportsDB (chave pública gratuita). Usado por api/emblema.js e tools/emblemas.js.
-const PAIS = { 'Portugal': ['Portugal'], 'Inglaterra': ['England', 'Wales'], 'Escócia': ['Scotland'], 'Países Baixos': ['Netherlands'], 'Bélgica': ['Belgium'], 'Turquia': ['Turkey'], 'Grécia': ['Greece'], 'Espanha': ['Spain'], 'Itália': ['Italy'], 'Alemanha': ['Germany'], 'França': ['France'], 'Brasil': ['Brazil'], 'Argentina': ['Argentina'], 'Chile': ['Chile'], 'Colômbia': ['Colombia'], 'Peru': ['Peru'], 'Bolívia': ['Bolivia'], 'Equador': ['Ecuador'], 'Japão': ['Japan'], 'Suécia': ['Sweden'], 'Dinamarca': ['Denmark'], 'Finlândia': ['Finland'], 'Noruega': ['Norway'], 'Áustria': ['Austria'], 'Suíça': ['Switzerland'], 'Islândia': ['Iceland'], 'Estónia': ['Estonia'], 'Letónia': ['Latvia'], 'Lituânia': ['Lithuania'], 'Paraguai': ['Paraguay'], 'Coreia do Sul': ['South Korea'], 'Austrália': ['Australia'], 'Estados Unidos': ['United States', 'USA'] };
-// nome na app -> nome com que o clube costuma aparecer na TheSportsDB
-const ALIAS = { 'Wolves': 'Wolverhampton Wanderers', 'West Brom': 'West Bromwich Albion', 'QPR': 'Queens Park Rangers', 'Hearts': 'Heart of Midlothian', 'Stoke': 'Stoke City', 'Norwich': 'Norwich City', 'Swansea': 'Swansea City', 'Cardiff': 'Cardiff City', 'Preston': 'Preston North End', 'Derby': 'Derby County', 'Hull City': 'Hull City', 'Blackburn': 'Blackburn Rovers', 'Bolton': 'Bolton Wanderers', 'Charlton': 'Charlton Athletic', 'Birmingham': 'Birmingham City', 'Leeds United': 'Leeds United', 'Dundee': 'Dundee FC', 'Falkirk': 'Falkirk', 'Hibernian': 'Hibernian', 'Kilmarnock': 'Kilmarnock', 'Motherwell': 'Motherwell', 'St Mirren': 'St Mirren', 'Aberdeen': 'Aberdeen',
-  'Bayern München': 'Bayern Munich', 'Köln': 'FC Koln', 'Mainz 05': 'Mainz', 'Hamburger SV': 'Hamburger', 'Mönchengladbach': 'Borussia Monchengladbach', 'Leverkusen': 'Bayer Leverkusen', 'Freiburg': 'SC Freiburg', 'Augsburg': 'FC Augsburg', 'Hoffenheim': 'TSG Hoffenheim', 'Union Berlin': 'Union Berlin', 'Elversberg': 'SV Elversberg', 'Paderborn': 'SC Paderborn', 'Schalke 04': 'Schalke',
-  'Athletic Club': 'Athletic Bilbao', 'Alavés': 'Deportivo Alaves', 'Deportivo': 'Deportivo La Coruna', 'Málaga': 'Malaga', 'Racing Santander': 'Racing Santander', 'Celta Vigo': 'Celta Vigo', 'Rayo Vallecano': 'Rayo Vallecano',
-  'Inter': 'Inter Milan', 'Roma': 'AS Roma', 'Lazio': 'Lazio', 'Venezia': 'Venezia', 'AC Milan': 'AC Milan', 'Paris Saint-Germain': 'Paris SG', 'Lyon': 'Olympique Lyonnais', 'Marseille': 'Marseille', 'Monaco': 'AS Monaco', 'Lille': 'Lille', 'Nice': 'Nice', 'Paris FC': 'Paris FC',
-  'Sporting': 'Sporting CP', 'Braga': 'SC Braga', 'Santa Clara': 'Santa Clara', 'Estrela Amadora': 'Estrela da Amadora', 'Marítimo': 'Maritimo', 'Nacional': 'CD Nacional', 'Vitória SC': 'Vitoria Guimaraes', 'Casa Pia': 'Casa Pia', 'Famalicão': 'Famalicao', 'Académico Viseu': 'Academico de Viseu', 'Alverca': 'Alverca', 'Arouca': 'Arouca', 'Moreirense': 'Moreirense', 'Gil Vicente': 'Gil Vicente', 'Rio Ave': 'Rio Ave', 'Estoril': 'Estoril',
-  'Sparta Roterdão': 'Sparta Rotterdam', 'AZ': 'AZ Alkmaar', 'PSV': 'PSV Eindhoven', 'NEC': 'NEC Nijmegen', 'Utrecht': 'FC Utrecht', 'Twente': 'FC Twente', 'Groningen': 'FC Groningen', 'Heerenveen': 'SC Heerenveen', 'Telstar': 'Telstar', 'Cambuur': 'SC Cambuur', 'Willem II': 'Willem II', 'ADO Den Haag': 'ADO Den Haag', 'Excelsior': 'Excelsior Rotterdam', 'PEC Zwolle': 'PEC Zwolle', 'Go Ahead Eagles': 'Go Ahead Eagles', 'Fortuna Sittard': 'Fortuna Sittard',
-  'Standard Liège': 'Standard Liege', 'Union SG': 'Union Saint-Gilloise', 'OH Leuven': 'Oud-Heverlee Leuven', 'Antwerp': 'Royal Antwerp', 'Mechelen': 'KV Mechelen', 'Gent': 'KAA Gent', 'Genk': 'KRC Genk', 'Beveren': 'Beveren', 'La Louvière': 'La Louviere', 'Zulte Waregem': 'Zulte Waregem', 'Kortrijk': 'KV Kortrijk', 'Sint-Truiden': 'Sint-Truidense', 'Westerlo': 'Westerlo', 'Charleroi': 'Charleroi', 'Lommel': 'Lommel',
-  'AEK Atenas': 'AEK Athens', 'Aris': 'Aris Thessaloniki', 'Volos': 'Volos', 'Iraklis': 'Iraklis', 'OFI': 'OFI Crete', 'PAOK': 'PAOK', 'Panathinaikos': 'Panathinaikos', 'Olympiacos': 'Olympiacos', 'Atromitos': 'Atromitos', 'Levadiakos': 'Levadiakos', 'Asteras Tripolis': 'Asteras Tripolis', 'Kifisia': 'Kifisia', 'Kalamata': 'Kalamata', 'Panetolikos': 'Panetolikos',
-  'Başakşehir': 'Istanbul Basaksehir', 'Eyüpspor': 'Eyupspor', 'Gaziantep': 'Gaziantep', 'Rizespor': 'Caykur Rizespor', 'Çorum FK': 'Corum', 'Amedspor': 'Amed', 'Gençlerbirliği': 'Genclerbirligi', 'Göztepe': 'Goztepe', 'Kasımpaşa': 'Kasimpasa', 'Kocaelispor': 'Kocaelispor', 'Erzurumspor': 'Erzurumspor', 'Samsunspor': 'Samsunspor', 'Alanyaspor': 'Alanyaspor', 'Konyaspor': 'Konyaspor', 'Trabzonspor': 'Trabzonspor', 'Fenerbahçe': 'Fenerbahce', 'Beşiktaş': 'Besiktas',
-  'AGF': 'Aarhus', 'FC København': 'FC Copenhagen', 'OB': 'Odense', 'Brøndby': 'Brondby', 'SønderjyskE': 'Sonderjyske', 'Nordsjælland': 'Nordsjaelland', 'Randers': 'Randers FC', 'Viborg': 'Viborg', 'Silkeborg': 'Silkeborg', 'Lyngby': 'Lyngby',
-  'Häcken': 'Hacken', 'Malmö FF': 'Malmo FF', 'Örgryte': 'Orgryte', 'Djurgården': 'Djurgarden', 'Västerås': 'Vasteras', 'Mjällby': 'Mjallby', 'Brommapojkarna': 'Brommapojkarna', 'Elfsborg': 'Elfsborg', 'Sirius': 'Sirius', 'GAIS': 'GAIS', 'Degerfors': 'Degerfors', 'Halmstad': 'Halmstad', 'Kalmar': 'Kalmar', 'Hammarby': 'Hammarby', 'AIK': 'AIK', 'IFK Göteborg': 'IFK Goteborg',
-  'HJK': 'HJK Helsinki', 'Gnistan': 'Gnistan', 'KuPS': 'KuPS', 'VPS': 'VPS Vaasa', 'AC Oulu': 'AC Oulu', 'Inter Turku': 'Inter Turku',
-  'Atlético-MG': 'Atletico Mineiro', 'Athletico-PR': 'Athletico Paranaense', 'Grêmio': 'Gremio', 'São Paulo': 'Sao Paulo', 'Vitória': 'Vitoria', 'Internacional': 'Internacional', 'RB Bragantino': 'Red Bull Bragantino', 'Remo': 'Clube do Remo', 'Vasco da Gama': 'Vasco da Gama', 'Mirassol': 'Mirassol', 'Chapecoense': 'Chapecoense',
-  'Racing Club': 'Racing Club', 'Unión': 'Union Santa Fe', 'Tigre': 'Tigre', 'Instituto': 'Instituto', 'Estudiantes de La Plata': 'Estudiantes La Plata', 'Estudiantes de Río Cuarto': 'Estudiantes Rio Cuarto', 'Central Córdoba (SdE)': 'Central Cordoba', 'Gimnasia y Esgrima (Mendoza)': 'Gimnasia Mendoza', 'Gimnasia y Esgrima La Plata': 'Gimnasia La Plata', 'Vélez Sarsfield': 'Velez Sarsfield', "Newell's Old Boys": "Newells Old Boys", 'Independiente Rivadavia': 'Independiente Rivadavia', 'Huracán': 'Huracan', 'Lanús': 'Lanus', 'Deportivo Riestra': 'Deportivo Riestra', 'Barracas Central': 'Barracas Central',
-  'Ñublense': 'Nublense', 'Universidad Católica': 'Universidad Catolica', 'Unión La Calera': 'Union La Calera', "O'Higgins": "O'Higgins", 'Deportes Limache': 'Limache',
-  'Junior': 'Atletico Junior', 'Santa Fe': 'Independiente Santa Fe', 'Alianza': 'Alianza Petrolera', 'Fortaleza': 'Fortaleza CEIF', 'América de Cali': 'America de Cali', 'Atlético Nacional': 'Atletico Nacional', 'Boyacá Chicó': 'Boyaca Chico', 'Águilas Doradas': 'Aguilas Doradas', 'Cúcuta Deportivo': 'Cucuta Deportivo', 'Internacional de Bogotá': 'Internacional de Bogota', 'Jaguares': 'Jaguares de Cordoba',
-  'FBC Melgar': 'Melgar', 'Universitario de Deportes': 'Universitario', 'Alianza Atlético': 'Alianza Atletico', 'Atlético Grau': 'Atletico Grau', 'Cusco FC': 'Cusco', 'Sport Boys': 'Sport Boys', 'Los Chankas': 'Los Chankas', 'Juan Pablo II College': 'Juan Pablo II', 'ADT Tarma': 'ADT',
-  'Bolívar': 'Bolivar', 'Always Ready': 'Always Ready', 'The Strongest': 'The Strongest', 'Universitario de Vinto': 'Universitario de Vinto', 'Gualberto Villarroel SJ': 'Gualberto Villarroel', 'San Antonio Bulo Bulo': 'San Antonio Bulo Bulo', 'Nacional Potosí': 'Nacional Potosi', 'Real Potosí': 'Real Potosi',
-  'Delfin SC': 'Delfin', 'Tecnico Universitario': 'Tecnico Universitario', 'Mushuc Runa SC': 'Mushuc Runa', 'Orense SC': 'Orense', 'Manta FC': 'Manta',
-  'Yokohama F. Marinos': 'Yokohama F Marinos', 'JEF United Chiba': 'JEF United', 'V-Varen Nagasaki': 'V-Varen Nagasaki', 'Mito HollyHock': 'Mito Hollyhock', 'Tokyo Verdy': 'Tokyo Verdy', 'FC Tokyo': 'FC Tokyo', 'Cerezo Osaka': 'Cerezo Osaka' };
-const fold = (s) => String(s).replace(/ø/gi, 'o').replace(/æ/gi, 'ae').replace(/ß/g, 'ss').replace(/ł/gi, 'l').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '');
-const norm = (s) => fold(s).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\b(fc|cf|sc|cd|ac|afc|club|de|da|do|the)\b/g, ' ').replace(/\s+/g, ' ').trim();
-function variantes(nome) {
-  const base = ALIAS[nome] || nome;
-  const v = [base, fold(base), nome, fold(nome), fold(nome).replace(/^(FC|AC|SC|CD|AFC)\s+/i, '')];
-  const seen = new Set(); return v.map((x) => x.trim()).filter((x) => x.length > 1 && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).slice(0, 4);
-}
-// escolhe a melhor equipa de futebol da lista; devolve null se não houver correspondência segura
-function escolher(lista, nome, pais) {
-  const q = new Set(variantes(nome).map(norm)); const cs = PAIS[pais] || []; let best = null, bs = 0;
-  for (const x of lista || []) {
-    if (x.strSport !== 'Soccer' || !x.strBadge) continue;
-    const n = norm(x.strTeam || ''), alts = String(x.strTeamAlternate || '').split(',').map(norm);
-    let s = 0;
-    if (q.has(n)) s += 5; else if ([...q].some((k) => k && (n.includes(k) || k.includes(n)) && Math.min(n.length, k.length) >= 4)) s += 2; else if (alts.some((a) => q.has(a))) s += 4;
-    if (cs.length && cs.includes(x.strCountry)) s += 3; else if (cs.length && x.strCountry) s -= 3;
-    if (s > bs) { bs = s; best = x; }
-  }
-  return bs >= 5 ? best : null;
-}
-async function procurar(nome, pais, fetchFn = fetch) {
-  let ok = false;
-  for (const t of variantes(nome)) {
-    const r = await fetchFn('https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=' + encodeURIComponent(t), { headers: { accept: 'application/json' } });
-    if (!r.ok) throw new Error('http ' + r.status);
-    ok = true; const j = await r.json(); const e = escolher((j && j.teams) || [], nome, pais);
-    if (e) return e.strBadge + '/small';
-  }
-  return ok ? '' : null;
-}
-  return { procurar };
-  })();
-  let TBS = null, TBPm = null;
-  function tbPais(n) {
-    if (!TBPm) { TBPm = {}; try { for (const g of D.jogos || []) { TBPm[g.casa] = g.pais; TBPm[g.fora] = g.pais; } for (const [k, v] of Object.entries(D.ligas || {})) for (const r of v.tabela || []) if (!TBPm[r[0]]) TBPm[r[0]] = k.split('|')[0]; } catch {} }
-    return TBPm[n] || '';
-  }
   async function tbGet(name) {
     let url = null;
-    if (!TBS) { TBS = {}; try { const r = await fetch('/data/emblemas.json'); if (r.ok) TBS = await r.json(); } catch {} }
-    if (TBS[name]) url = TBS[name];
-    const pais = tbPais(name);
-    if (url === null) { try { const u = await TBL.procurar(name, pais); if (u !== null) url = u; } catch {} }
-    if (url === null) { try { const r = await fetch('/api/emblema?t=' + encodeURIComponent(name) + (pais ? '&p=' + encodeURIComponent(pais) : '')); if (r.ok) { const j = await r.json(); url = j.url || ''; } } catch {} }
+    try { const r = await fetch('/api/emblema?t=' + encodeURIComponent(name)); if (r.ok) { const j = await r.json(); url = j.url || ''; } } catch {}
+    if (url === null) { try { const r = await fetch('https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=' + encodeURIComponent(name)); if (r.ok) { const j = await r.json(); const e = ((j && j.teams) || []).find((x) => x.strSport === 'Soccer' && x.strBadge); url = e ? e.strBadge + '/small' : ''; } } catch {} }
     if (url === null) return;
     TBC[name] = url;
     tbSave(); document.querySelectorAll('.tb:not([data-ok])').forEach((el) => { if (el.dataset.tb === name) tbPaint(el, TBC[name]); });
@@ -5951,45 +5791,67 @@ async function procurar(nome, pais, fetchFn = fetch) {
 })();
 </script>
 <style id="h4-welcome-css">
-.intro.h4w { background: var(--bg); overflow-y: auto; display: block; animation: none; }
+.intro.h4w { background: #0a0e17; color: #f4f6fa; overflow-y: auto; display: block; animation: none; --text: #f4f6fa; --muted: #b6bfce; --faint: #7d889b; }
 .intro.h4w.out { opacity: 0; transition: opacity .3s; }
-.h4w-in { min-height: 100%; max-width: 480px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top, 0px)) 22px calc(26px + env(safe-area-inset-bottom, 0px)); display: grid; align-content: center; gap: 22px; }
-.h4w-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .12em; font-size: 15px; }
-.h4w-logo .lgm { width: 38px; height: 38px; }
-.h4w-logo em { font-style: normal; color: var(--ink, var(--acc)); }
-.h4w-in h1 { margin: 0; font-size: clamp(34px, 10.5vw, 46px); line-height: 1.02; letter-spacing: -.04em; font-weight: 800; }
-.h4w-in h1 em { font-style: normal; background: linear-gradient(180deg, transparent 62%, rgb(242 178 0 / .55) 62%); }
-.h4w-stat { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; padding: 16px; border-radius: 22px; background: linear-gradient(135deg, #e6f8ee, #f8fdfa 75%); border: 1px solid rgb(15 157 88 / .25); }
-:root[data-tema="escuro"] .h4w-stat { background: linear-gradient(135deg, rgb(34 229 132 / .14), var(--s1) 75%); border-color: rgb(34 229 132 / .3); }
-.h4w-stat .big { font: 800 54px/1 var(--mono); letter-spacing: -.06em; color: var(--pos); }
-.h4w-stat .big sup { font-size: 24px; }
-.h4w-stat p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.35; }
-.h4w-stat p b { display: block; color: var(--text); font-size: 16px; }
-.h4w-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.h4w-ul li { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; background: var(--s1); border: 1px solid var(--bd); font-size: 15px; font-weight: 600; box-shadow: 0 1px 2px rgb(15 22 40 / .04); }
-.h4w-ul li i { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-style: normal; font-size: 17px; background: var(--accbg); }
+.h4w-bg { position: fixed; inset: 0; pointer-events: none; opacity: .9; }
+.h4w-in { position: relative; min-height: 100%; max-width: 460px; margin: 0 auto; padding: calc(22px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-rows: auto 1fr auto; gap: 18px; }
+.h4w-top { display: flex; align-items: center; justify-content: space-between; }
+.h4w-logo { display: flex; align-items: center; gap: 10px; font: 900 17px/1 var(--sans); letter-spacing: .03em; }
+.h4w-logo .lgm { width: 36px; height: 36px; box-shadow: 0 0 0 1px rgb(255 255 255 / .12); }
+.h4w-logo b { color: #f5b700; font-weight: 900; }
+.h4w-18 { font: 700 11.5px var(--sans); letter-spacing: .06em; padding: 6px 10px; border-radius: 99px; border: 1px solid rgb(255 255 255 / .22); color: #d3d9e4; }
+.h4w-mid { display: grid; align-content: center; justify-items: center; gap: 22px; text-align: center; }
+.h4w-gauge { position: relative; width: min(64vw, 250px); aspect-ratio: 1; }
+.h4w-gauge svg { width: 100%; height: 100%; display: block; }
+.h4w-gauge .trk { fill: none; stroke: rgb(255 255 255 / .1); stroke-width: 10; }
+.h4w-gauge .arc { fill: none; stroke: url(#h4wg); stroke-width: 10; stroke-linecap: round; stroke-dasharray: var(--C); stroke-dashoffset: var(--C); transition: stroke-dashoffset 1.5s .25s cubic-bezier(.2, .8, .2, 1); }
+.h4w.on .h4w-gauge .arc { stroke-dashoffset: var(--O); }
+.h4w-gauge .tk { stroke: rgb(255 255 255 / .22); stroke-width: 1.4; }
+.h4w-gauge .tk.m { stroke: rgb(255 255 255 / .42); stroke-width: 2; }
+.h4w-c { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2px; }
+.h4w-c b { font: 800 clamp(46px, 14vw, 64px)/1 var(--mono); letter-spacing: -.06em; }
+.h4w-c b sup { font-size: .42em; color: #f5b700; margin-left: 2px; }
+.h4w-c small { font: 600 12px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: #9fa9bb; }
+.h4w-mid h1 { margin: 0; font-size: clamp(30px, 9vw, 40px); line-height: 1.04; letter-spacing: -.04em; font-weight: 800; }
+.h4w-mid h1 em { font-style: normal; color: #ffc933; }
+.h4w-mid p { margin: 0; color: #b6bfce; font-size: 15.5px; line-height: 1.45; max-width: 32ch; }
+.h4w-row { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; border: 1px solid rgb(255 255 255 / .12); border-radius: 16px; overflow: hidden; }
+.h4w-row div { display: grid; gap: 1px; padding: 11px 6px; }
+.h4w-row div + div { border-left: 1px solid rgb(255 255 255 / .12); }
+.h4w-row b { font: 750 20px var(--mono); letter-spacing: -.03em; }
+.h4w-row small { font-size: 11.5px; color: #8e99ad; }
 .h4w-btns { display: grid; gap: 10px; }
-.h4w-btns .h4-btn { width: 100%; min-height: 54px; font-size: 16.5px; }
-.h4w-btns .h4-btn.o { background: var(--s1); color: var(--text); border: 1.5px solid var(--bd2); box-shadow: none; }
-.h4w-fine { margin: 0; text-align: center; font-size: 12px; color: var(--faint); }
+.h4w-btns .h4-btn { width: 100%; min-height: 56px; font-size: 16.5px; border-radius: 16px; }
+.h4w-btns .h4-btn.o { background: transparent; color: #f4f6fa; border: 1.5px solid rgb(255 255 255 / .28); box-shadow: none; }
+.h4w-fine { margin: 2px 0 0; text-align: center; font-size: 11.5px; color: #7d889b; }
+@media (max-height: 700px) { .h4w-gauge { width: 150px; } .h4w-mid { gap: 14px; } }
 </style>
 <script id="h4-welcome">
 (function () {
   window.h4Welcome = function () {
     let hs = { n: 0, rate: 0 }; try { hs = histStats(); } catch {}
-    const acc = hs.n ? Math.round(hs.rate * 100) : null;
-    return `<div class="h4w-in">
-      <div class="h4w-logo">${typeof I5L === 'function' ? I5L() : ''}<span>ODDS<em>LAB</em></span></div>
-      <h1>Aposta com <em>números</em>, não com palpites</h1>
-      ${acc == null ? '' : `<div class="h4w-stat"><div class="big">${acc}<sup>%</sup></div><p><b>Acerto real</b>Contamos todas as apostas, também as perdidas.</p></div>`}
-      <ul class="h4w-ul"><li><i>📊</i>A probabilidade de cada jogo, em %</li><li><i>🎯</i>Só as apostas mais prováveis do dia</li><li><i>✅</i>Resultados reais, ganhas e perdidas</li></ul>
-      <div class="h4w-btns"><button type="button" class="h4-btn" data-h4go>Ver os palpites de hoje</button>${typeof i6Can === 'function' && i6Can() ? '<button type="button" class="h4-btn o" data-h4inst>Instalar a app</button>' : ''}</div>
-      <p class="h4w-fine">18+ · Estimativas, não certezas · Joga com responsabilidade</p></div>`;
+    const acc = hs.n ? Math.round(hs.rate * 100) : 0, R = 92, C = 2 * Math.PI * R;
+    const nj = (typeof jogos !== 'undefined' ? jogos : []).filter((g) => new Date(g.inicio).getTime() > Date.now()).length;
+    const lg = new Set((typeof jogos !== 'undefined' ? jogos : []).map((g) => g.liga)).size;
+    const ticks = Array.from({ length: 60 }, (_, i) => `<line class="tk${i % 5 === 0 ? ' m' : ''}" x1="110" y1="${i % 5 === 0 ? 3 : 5}" x2="110" y2="${i % 5 === 0 ? 11 : 9}" transform="rotate(${i * 6} 110 110)"/>`).join('');
+    return `<svg class="h4w-bg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#ffffff" stroke-opacity=".05"><circle cx="200" cy="330" r="120"/><circle cx="200" cy="330" r="200"/><circle cx="200" cy="330" r="290"/><circle cx="200" cy="330" r="390"/></g></svg>
+    <div class="h4w-in">
+      <div class="h4w-top"><div class="h4w-logo">${typeof I5L === 'function' ? I5L() : ''}<span>ODDS<b>LAB</b></span></div><span class="h4w-18">18+</span></div>
+      <div class="h4w-mid">
+        <div class="h4w-gauge"><svg viewBox="0 0 220 220" aria-hidden="true"><defs><linearGradient id="h4wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd24d"/><stop offset="1" stop-color="#f5a300"/></linearGradient></defs>${ticks}<circle class="trk" cx="110" cy="110" r="${R}"/><circle class="arc" cx="110" cy="110" r="${R}" transform="rotate(-90 110 110)" style="--C:${C};--O:${C * (1 - acc / 100)}"/></svg>
+          <div class="h4w-c"><b>${acc || '–'}<sup>%</sup></b><small>acerto real</small></div></div>
+        <h1>Aposta com <em>números</em>, não com palpites</h1>
+        <p>Probabilidades de futebol e ténis, calculadas todos os dias. Mostramos também as apostas perdidas.</p>
+        <div class="h4w-row"><div><b>${nj}</b><small>jogos em breve</small></div><div><b>${hs.n || '–'}</b><small>apostas contadas</small></div><div><b>${lg || '–'}</b><small>ligas</small></div></div>
+      </div>
+      <div class="h4w-btns"><button type="button" class="h4-btn" data-h4go>Ver os palpites de hoje</button>${typeof i6Can === 'function' && i6Can() ? '<button type="button" class="h4-btn o" data-h4inst>Instalar a app</button>' : ''}<p class="h4w-fine">Estimativas, não certezas · Joga com responsabilidade</p></div>
+    </div>`;
   };
   openSplash = function () {
     const el = document.getElementById('intro'); if (!el) return;
     document.getElementById('wl').innerHTML = h4Welcome();
     el.className = 'intro h4w'; el.hidden = false; document.body.style.overflow = 'hidden'; el.scrollTop = 0;
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
   };
   closeSplash = function (then) {
     const el = document.getElementById('intro'); if (!el || el.hidden) { if (then) then(); return; }
