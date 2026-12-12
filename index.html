@@ -6030,15 +6030,29 @@ async function procurar(nome, pais, fetchFn = fetch) {
 </style>
 <script id="h4-ligas">
 (function () {
-  let M = null, busy = false;
+  // liga -> [id na TheSportsDB, texto que o nome devolvido tem de conter]; só se usa o símbolo se o nome bater
+  const LID = { 'Liga Portugal': [4344, /primeira|portug/i], 'Premier League': [4328, /premier/i], 'Championship': [4329, /championship/i], 'Scottish Premiership': [4330, /scot/i], 'Premiership': [4330, /scot/i], 'Bundesliga': [4331, /bundesliga/i], 'Serie A': [4332, /serie a|italian/i], 'Ligue 1': [4334, /ligue 1|french/i], 'La Liga': [4335, /la liga|spanish/i], 'Eredivisie': [4337, /eredivisie|dutch/i], 'Pro League': [4338, /belgian|pro league|first division/i], 'Süper Lig': [4339, /super lig|turkish/i], 'Superliga': [4340, /superliga|danish/i], 'Allsvenskan': [4347, /allsvenskan|swedish/i], 'Brasileirão': [4351, /brazil/i] };
+  const KEY = 'olLG1'; let M = null, C = {}, busy = false; const Q = [], P = new Set();
+  try { C = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(C)); } catch {} };
   function paint() {
-    if (!M) return;
     document.querySelectorAll('.h4-lgw:not([data-ok])').forEach((el) => {
-      const u = M[el.dataset.lg]; if (!u) return; el.dataset.ok = '1';
-      const i = new Image(); i.alt = ''; i.onload = () => { el.textContent = ''; el.appendChild(i); }; i.src = u;
+      const n = el.dataset.lg, u = (M && M[n]) || C[n];
+      if (u) { el.dataset.ok = '1'; const i = new Image(); i.alt = ''; i.onload = () => { el.textContent = ''; el.appendChild(i); }; i.src = u; return; }
+      if (LID[n] && !(n in C) && !P.has(n)) { P.add(n); Q.push(n); }
     });
+    pump();
   }
-  async function load() { if (M || busy) return paint(); busy = true; try { const r = await fetch('/data/ligas.json'); if (r.ok) M = await r.json(); } catch {} busy = false; paint(); }
+  async function pump() {
+    if (busy || !Q.length) return; busy = true;
+    while (Q.length) {
+      const n = Q.shift(), [id, re] = LID[n];
+      try { const r = await fetch('https://www.thesportsdb.com/api/v1/json/123/lookupleague.php?id=' + id); if (r.ok) { const j = await r.json(), x = (j.leagues || [])[0]; C[n] = x && re.test(x.strLeague || '') && (x.strBadge || x.strLogo) ? (x.strBadge || x.strLogo) + '/small' : ''; save(); } } catch {}
+      await new Promise((r) => setTimeout(r, 2200)); paint();
+    }
+    busy = false;
+  }
+  async function load() { if (!M) { try { const r = await fetch('/data/ligas.json'); if (r.ok) M = await r.json(); } catch { M = {}; } } paint(); }
   let tm; new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(load, 150); }).observe(document.body, { childList: true, subtree: true });
   load();
 })();
