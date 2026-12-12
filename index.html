@@ -6758,12 +6758,17 @@ header{border-bottom:1px solid var(--bd)}
   var BASE=[
     {k:'teste',tag:'Ativo agora',t:'7 dias de PRO grátis',d:'Todas as apostas do dia, Múltipla do dia e Escada, sem pagar nada. Sem cartão.',big:'7',sub:'dias PRO',btn:'trial'},
     {k:'cod',tag:'Ativo agora',t:'Tens um código de acesso?',d:'Recebeste um código ODDSLAB de um amigo ou do dono? Ativa-o aqui e o plano abre logo.',big:'🔑',sub:'código',btn:'open'},
+    {k:'av',tag:'Ativo agora',t:'Avisos das apostas do dia',d:'Recebe um aviso no telemóvel quando as apostas saem, para não perderes nenhuma.',big:'🔔',sub:'grátis',btn:'av'},
+    {k:'anual',tag:'Ativo agora',t:'Plano anual com 33% de desconto',d:'Escolhe o plano anual e paga menos do que 12 meses seguidos. Inclui 7 dias grátis.',big:'−33%',sub:'no anual',btn:'open'},
+    {k:'free',tag:'Sempre grátis',t:'3 apostas e 2 múltiplas por dia',d:'Todos os dias há apostas e múltiplas grátis, com o veredito da análise. Sem registo.',big:'3+2',sub:'todos os dias',btn:'pg'},
     {k:'conv',tag:'Em breve',soon:1,t:'Convida um amigo',d:'Quando o teu amigo ativar o PRO, os dois ganham 7 dias extra.',big:'+7',sub:'dias para os 2'},
     {k:'streak',tag:'Em breve',soon:1,t:'Sequência de 7 dias',d:'Abre a ODDSLAB 7 dias seguidos e ganhas 1 dia de PRO.',big:'7×',sub:'dia seguidos'}
   ];
   function tk(p){
     var right;
     if(p.btn==='trial') right=used()?'<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" disabled>Já usado</button>':'<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" data-p9trial>Ativar</button>';
+    else if(p.btn==='av') right='<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" data-av="on">Ativar</button>';
+    else if(p.btn==='pg') right='<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" data-pg="jogos">Ver</button>';
     else if(p.btn==='open') right='<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" data-p9open="pro">Inserir</button>';
     else right='<b>'+esc(p.big)+'</b><small>'+esc(p.sub)+'</small><button type="button" disabled>Em breve</button>';
     return '<div class="bt-tk'+(p.soon?' soon':'')+'"><div class="bt-tl"><span class="tg'+(p.soon?' sb':'')+'">'+esc(p.tag)+'</span><h3>'+esc(p.t)+'</h3><p>'+esc(p.d)+'</p>'+(p.codigo?'<span class="cd" data-btcopy="'+esc(p.codigo)+'">'+esc(p.codigo)+' <small>copiar</small></span>':'')+'</div><div class="bt-tr">'+right+'</div></div>';
