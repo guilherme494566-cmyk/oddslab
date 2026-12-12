@@ -5680,6 +5680,12 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
 .h4-pc .h4-btn.o { background: var(--s1); border: 1.5px solid var(--bd2); color: var(--text); box-shadow: none; }
 .h4-own { margin: 8px 2px 0; font-size: 12px; color: var(--faint); }
 @media (min-width: 640px) { .h4-pl2 { grid-template-columns: 1fr 1fr; } }
+.h4-cc { display: grid; gap: 10px; padding: 14px; border-radius: 18px; background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .12); }
+.h4-cc label { display: grid; gap: 6px; font-size: 12px; color: #aeb8cb; } .h4-cc label span { font-weight: 700; letter-spacing: .04em; }
+.h4-cc input { width: 100%; min-height: 46px; border-radius: 14px; border: 1px solid rgb(255 255 255 / .18); background: rgb(0 0 0 / .3); color: #fff; padding: 0 14px; font: 700 20px var(--mono); }
+.h4-cc input:focus { outline: 0; border-color: #f2b200; }
+.h4-cp { min-height: 44px; border-radius: 14px; border: 1px solid rgb(255 224 138 / .45); background: transparent; color: #ffe08a; font-weight: 750; }
+.h4-cv { margin: 0; font-size: 13px; line-height: 1.4; color: #cbd3e2; } .h4-cv:empty { display: none; } .h4-cv.no { color: #ffb4a8; } .h4-cv.ok { color: #7ee8b0; }
 </style>
 <script id="h4-js">
 (function () {
@@ -5709,6 +5715,20 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
     const w = H.filter((x) => x.resultado === 'won').length;
     return { n: H.length, w, acc: H.length ? Math.round((w / H.length) * 100) : null, last: H.slice().sort((a, b) => String(b.inicio || '').localeCompare(String(a.inicio || ''))).slice(0, 14).reverse() };
   }
+  // compara a odd que a casa de apostas pagou com a odd justa da múltipla (cálculo local, nada é enviado)
+  function cmpCasa(m, odd) {
+    let v = ''; try { v = localStorage.getItem('olOddCasa' + (m.data || '')) || ''; } catch {}
+    if (!v && m.oddCasa) v = String(m.oddCasa).replace('.', ',');
+    return `<div class="h4-cc" data-h4cc data-p="${m.prob || 0}" data-j="${odd}"><label><span>Odd que ${esc(m.casa || 'a tua casa')} te deu</span><input inputmode="decimal" autocomplete="off" placeholder="ex.: 1,64" value="${esc(v)}" data-h4odd></label><button type="button" class="h4-cp" data-h4copy>Copiar seleções</button><p class="h4-cv" data-h4v></p></div>`;
+  }
+  function h4Cmp(box) {
+    const inp = box.querySelector('[data-h4odd]'), out = box.querySelector('[data-h4v]'); if (!inp || !out) return;
+    const o = parseFloat(String(inp.value).replace(',', '.')), p = +box.dataset.p, j = +box.dataset.j;
+    if (!(o > 1)) { out.textContent = ''; out.className = 'h4-cv'; return; }
+    const ev = Math.round((p * o - 1) * 100), f = (x) => x.toFixed(2).replace('.', ',');
+    if (o + 0.005 < j) { out.className = 'h4-cv no'; out.textContent = `Abaixo da odd justa (${f(j)}): pela nossa estimativa de ${Math.round(p * 100)}%, esta odd não compensa (valor estimado ${ev}%). A casa já desconta a sua margem.`; }
+    else { out.className = 'h4-cv ok'; out.textContent = `Igual ou acima da odd justa (${f(j)}): valor estimado +${ev}% se a nossa probabilidade estiver certa. É uma estimativa, não uma certeza.`; }
+  }
   function multi() {
     const m = D.multiplaDia;
     if (!m || (m.data && m.data < dayKey(new Date(Date.now() - 864e5)))) return '';
@@ -5721,7 +5741,7 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
     const head = `<div class="h4-md-h"><span class="h4-tag">${full ? 'PRO' : 'Plano PRO'}</span><h3>Múltipla do dia</h3></div>`;
     const why = '';
     const note = '<p class="h4-note">Odd justa: só compensa se a tua casa pagar igual ou mais. Estimativa, não certeza. 18+</p>';
-    if (full && p !== 'free') return `<section class="h4-md">${head}${body}<div class="h4-legs">${legs}</div>${why}${note}</section>`;
+    if (full && p !== 'free') return `<section class="h4-md">${head}${body}<div class="h4-legs">${legs}</div>${why}${cmpCasa(m, odd)}${note}</section>`;
     return `<section class="h4-md h4-lock">${head}${body}<div class="h4-lockw"><div class="h4-legs">${legs}</div><div class="h4-cta"><b>${n} seleções escolhidas por nós</b><button type="button" class="h4-btn" data-p9open="pro">${ico} Desbloquear com PRO</button></div></div>${note}</section>`;
   }
   function plans() {
@@ -5742,6 +5762,7 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
     let el = document.getElementById('h4');
     if (!el) { el = document.createElement('div'); el.id = 'h4'; el.className = 'h4'; sec.prepend(el); }
     sec.classList.add('h4on');
+    setTimeout(() => document.querySelectorAll('[data-h4cc]').forEach(h4Cmp), 0);
     const P = picks(), R = results(), hoje = jogos.filter((g) => dayKey(new Date(g.inicio)) === dayKey(new Date())).length;
     const lbl = P.length && P.every((g) => dayKey(new Date(g.inicio)) === dayKey(new Date())) ? 'Os 3 melhores de hoje' : 'Os 3 melhores para já';
     const th = document.documentElement.getAttribute('data-tema') === 'escuro';
@@ -5757,7 +5778,10 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
         <div class="h4-rbar" aria-hidden="true"><i style="width:${R.acc || 0}%"></i></div>
         <div class="h4-dots2" aria-label="Últimos resultados">${R.last.map((x) => `<i class="${x.resultado === 'won' ? 'w' : 'l'}" title="${esc(x.jogo)}">${x.resultado === 'won' ? '✓' : '✕'}</i>`).join('')}</div></div></section>`;
   };
+  document.addEventListener('input', function (e) { const i = e.target.closest('[data-h4odd]'); if (!i) return; try { localStorage.setItem('olOddCasa' + ((D.multiplaDia && D.multiplaDia.data) || ''), i.value); } catch {} h4Cmp(i.closest('[data-h4cc]')); });
   document.addEventListener('click', function (e) {
+    const c = e.target.closest('[data-h4copy]');
+    if (c) { const m = D.multiplaDia || {}; const txt = 'Múltipla do dia ODDSLAB\n' + (m.pernas || []).map((l, i) => `${i + 1}. ${l.texto} — ${l.aposta} (${l.mercado || ''})`).join('\n'); const ok = () => { c.textContent = 'Copiado'; setTimeout(() => { c.textContent = 'Copiar seleções'; }, 1600); }; try { navigator.clipboard.writeText(txt).then(ok, () => {}); } catch {} return; }
     const t = e.target.closest('[data-h4tema]'); if (t) { const n = document.documentElement.getAttribute('data-tema') === 'escuro' ? 'claro' : 'escuro'; document.documentElement.setAttribute('data-tema', n); try { localStorage.setItem('olTema', n); const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', n === 'claro' ? '#f6f8fc' : '#0a0b0d'); } catch {} h4Render(); return; }
     if (e.target.closest('[data-h4how]')) { const x = document.getElementById('h4how'); x && x.classList.toggle('on'); }
   });
