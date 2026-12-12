@@ -6,6 +6,10 @@ const pickOf = (g) => (g.apostas || []).find((a) => a.escolha) || (g.apostas || 
 const score = (g) => pickOf(g).prob * (g.qualidade === 'alta' ? 1 : 0.95) * (g.pais === 'Bolívia' ? 0.9 : 1);
 const stub = (g) => ({ id: g.id, plano: g.plano, pais: g.pais, liga: g.liga, inicio: g.inicio, casa: g.casa, fora: g.fora, p: Math.round(pickOf(g).prob * 100) / 100, _lock: true });
 const mdTeaser = (m) => (m ? { data: m.data, prob: m.prob, oddJusta: m.oddJusta, n: (m.pernas || []).length || 3, inicio: (m.pernas || [])[0] && m.pernas[0].inicio } : null);
+// Multiplas da app: 2 gratis (risco muito baixo e baixo), 2 PRO (medio e alto) e 1 ELITE (muito alto).
+const planoMult = (m) => { const t = String((m && m.titulo) || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return t.includes('muito alto') ? 'elite' : t.includes('baixo') ? 'free' : 'pro'; };
+const mTeaser = (m) => ({ id: m.id, titulo: m.titulo, plano: planoMult(m), prob: m.prob, n: (m.pernas || []).length, _lock: true });
+const multsPara = (full, nivel) => (full.multiplasApp || []).map((m) => { const pl = planoMult(m); const rank = { free: 0, pro: 1, elite: 2 }; return rank[pl] <= nivel ? { ...m, plano: pl } : mTeaser(m); });
 const tmTeaser = (tm) => (tm ? { data: tm.data, prob: tm.prob, oddMinima: tm.oddMinima, inicio: tm.inicio, preco: tm.preco } : null);
 
 // Escada (so PRO): o publico ve o progresso e os resultados passados; a tip do dia fica trancada.
@@ -39,7 +43,7 @@ function publico(full, now) {
     historico: full.historico || [], ligas: full.ligas || {}, cantos: full.cantos || {},
     tenis: { atualizado: ten.atualizado, metodo: ten.metodo, jogos: [], historico: ten.historico || [] },
     tenisN: (ten.jogos || []).filter((m) => T(m.inicio) > now - 3 * 3600e3).length,
-    tipMaster: tmTeaser(full.tipMaster), multiplaDia: mdTeaser(full.multiplaDia), escada: escadaPublica(full.escada),
+    tipMaster: tmTeaser(full.tipMaster), multiplaDia: mdTeaser(full.multiplaDia), multiplasApp: multsPara(full, 0), escada: escadaPublica(full.escada),
     consenso: consensoVisivel(full, new Set(jogos.map((g) => g.id))),
   };
 }
@@ -49,7 +53,7 @@ function paraPlano(full, plano, now) {
   // PRO: tudo menos os jogos ELITE e a Tip Master (as ferramentas, incluindo comparar odds, são PRO)
   const { jogos, bloqueados } = base(full, now, (g) => g.plano !== 'elite');
   const ok = new Set(jogos.map((g) => g.id));
-  const mApp = (full.multiplasApp || []).filter((m) => (m.pernas || []).every((p) => ok.has(p.jogo) || !full.jogos.some((g) => g.id === p.jogo)));
+  const mApp = multsPara(full, 1);
   const { valor, multiplas, multiplasPendentes, tipMaster, multiplaDia, ...rest } = full;
   const mDia = multiplaDia && (multiplaDia.pernas || []).every((p) => ok.has(p.jogo)) ? multiplaDia : mdTeaser(multiplaDia);
   const vOk = valor && { ...valor, itens: (valor.itens || []).filter((v) => ok.has(v.jogo) || !full.jogos.some((g) => g.id === v.jogo)) };

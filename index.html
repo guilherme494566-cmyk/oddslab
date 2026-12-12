@@ -2975,7 +2975,7 @@ function renderTN() {
 }
 function renderMult() {
   renderTN();
-  MULTS = (D.multiplasApp || []).filter((m) => m.id !== 'valor' && m.pernas.every((x) => new Date(x.inicio).getTime() > now));
+  MULTS = (D.multiplasApp || []).filter((m) => m.id !== 'valor' && !m._lock && (m.pernas || []).length && m.pernas.every((x) => new Date(x.inicio).getTime() > now));
   $('multCnt').textContent = MULTS.length + ' prontas';
   $('multis').className = 'rows' + A();
   $('multis').innerHTML = MULTS.length ? MULTS.map((m, i) => multiCard(m, i, i, false)).join('') : '<div class="empty card">Sem múltiplas para os próximos jogos.</div>';
@@ -6390,6 +6390,28 @@ header{border-bottom:1px solid var(--bd)}
       '<line x1="0" x2="' + W + '" y1="' + ey.toFixed(1) + '" y2="' + ey.toFixed(1) + '" class="cvm"/><path d="' + d + '" class="cvl" pathLength="1"/></svg>' +
       '<span class="cvd" style="left:' + (last[0] / W * 100).toFixed(2) + '%;top:' + (last[1] / Hh * 100).toFixed(2) + '%"></span><span class="cvt" style="top:' + (ey / Hh * 100).toFixed(2) + '%">modelo ' + Math.round(P[P.length - 1].e * 100) + '%</span></div>' + lab;
   }
+
+  // ===== MULTIPLAS PARA ESCOLHER (carrossel na pagina inicial) =====
+  function mlRisk(t) { t = String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return t.indexOf('muito alto') >= 0 ? 5 : t.indexOf('muito baixo') >= 0 ? 1 : t.indexOf('baixo') >= 0 ? 2 : t.indexOf('alto') >= 0 ? 4 : 3; }
+  var ML_LBL = { 1: 'Risco muito baixo', 2: 'Risco baixo', 3: 'Risco médio', 4: 'Risco alto', 5: 'Risco muito alto' };
+  function mlCards() {
+    var L = (D.multiplasApp || []).filter(function (m) { return m && m.id !== 'valor' && (m._lock || (m.pernas || []).every(function (x) { return new Date(x.inicio).getTime() > Date.now(); })); });
+    L = L.map(function (m) { return { m: m, r: mlRisk(m.titulo) }; }).sort(function (a, b) { return a.r - b.r; }).slice(0, 5);
+    return L.map(function (o) {
+      var m = o.m, r = o.r, lock = !!m._lock, pl = m.plano || (r === 5 ? 'elite' : r >= 3 ? 'pro' : 'free'), pr = Number(m.prob) || 0, n = lock ? m.n : (m.pernas || []).length;
+      var meter = '<span class="ml-m" aria-hidden="true">' + [1, 2, 3, 4, 5].map(function (k) { return '<i' + (k <= r ? ' class="on"' : '') + '></i>'; }).join('') + '</span>';
+      var legs = lock ? '<div class="ml-lk"><b>' + n + ' seleções</b><button type="button" data-p9open="' + (pl === 'elite' ? 'elite' : 'pro') + '">Desbloquear com ' + (pl === 'elite' ? 'ELITE' : 'PRO') + '</button></div>'
+        : '<ul class="ml-l">' + m.pernas.map(function (x) { return '<li><b>' + esc(x.texto || '') + '</b><span>' + esc(x.aposta || '') + '</span></li>'; }).join('') + '</ul>';
+      return '<article class="ml-c ' + (lock ? 'lk' : '') + '"><div class="ml-h"><span class="ml-pl ' + pl + '">' + (pl === 'free' ? 'Grátis' : pl.toUpperCase()) + '</span>' + meter + '</div><h3>' + ML_LBL[r] + '</h3>' +
+        '<div class="ml-n"><div><b>' + (pr ? Math.round(pr * 100) + '%' : '–') + '</b><small>probabilidade</small></div><div><b>' + (pr ? (1 / pr).toFixed(2).replace('.', ',') : '–') + '</b><small>odd mínima</small></div><div><b>' + n + '</b><small>seleções</small></div></div>' + legs + '</article>';
+    }).join('');
+  }
+  function mlSection() {
+    var c = mlCards(); if (!c) return null;
+    var s = document.createElement('section'); s.className = 'ml-s';
+    s.innerHTML = '<div class="h4-sh"><h2>Múltiplas para escolher</h2></div><div class="ml-row" tabindex="0" aria-label="Múltiplas por nível de risco">' + c + '</div><p class="ml-f">Quanto maior o risco, menor a probabilidade e maior a odd. Estimativas, não certezas. 18+</p>';
+    return s;
+  }
   function enhance() {
     var el = $('h4'); if (!el) return;
     var S = stats(), h = el.querySelector('.h4-hero2');
@@ -6412,6 +6434,7 @@ header{border-bottom:1px solid var(--bd)}
         [['Vê as apostas do dia', 'Escolhas analisadas, com probabilidade e odd mínima.'], ['Confirma a odd', 'Só compensa se a tua casa pagar igual ou mais.'], ['Acompanha o resultado', 'Tudo fica registado, ganhas e perdidas.']].map(function (s, i) { return '<div class="pm-s"><i>' + (i + 1) + '</i><div><b>' + s[0] + '</b><small>' + s[1] + '</small></div></div>'; }).join('') + '</div>';
       pl.before(st); st.before(tr);
     }
+    if (!el.querySelector('.ml-s')) { var ms = mlSection(), md = el.querySelector('.h4-md'); if (ms) { if (md) md.after(ms); else if ($('h4planos')) $('h4planos').before(ms); } }
     var hero2 = el.querySelector('.pm-hero'), pl2 = $('h4planos'); if (hero2 && pl2) hero2.after(pl2);
     var dup = el.querySelector('.h4-res2'); if (dup && dup.parentElement && dup.parentElement.tagName === 'SECTION') dup.parentElement.remove();
   }
@@ -6449,6 +6472,17 @@ header{border-bottom:1px solid var(--bd)}
 .cvt{position:absolute;left:2px;transform:translateY(25%);font:600 10.5px var(--sans);color:#8ea3c9}
 .pm-lnk{border:0;background:none;color:#f5be3c;font:700 12.5px var(--sans);padding:6px 0 0 8px;cursor:pointer}.cvx{display:flex;justify-content:space-between;align-items:center;font:500 11px var(--sans);color:#7f93b8;margin-top:-4px}
 @media (prefers-reduced-motion:reduce){.cvl{animation:none;stroke-dashoffset:0}.cvd{animation:none;opacity:1}}
+/* multiplas para escolher */
+.ml-s{min-width:0;max-width:100%}.ml-row{width:calc(100% + 32px);max-width:calc(100% + 32px);display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.ml-row::-webkit-scrollbar{display:none}
+.ml-c{flex:0 0 78%;max-width:300px;scroll-snap-align:start;scroll-margin-left:16px;background:var(--s1);border:1px solid var(--bd);border-radius:20px;padding:14px;display:grid;gap:10px;align-content:start;box-shadow:var(--pm-sh1)}
+.ml-c h3{margin:0;font:800 18px/1.1 var(--sans);letter-spacing:-.02em;color:var(--text)}
+.ml-h{display:flex;justify-content:space-between;align-items:center}
+.ml-pl{font:800 10.5px var(--sans);letter-spacing:.04em;padding:4px 9px;border-radius:99px;background:var(--s3);color:var(--muted)}.ml-pl.pro{background:var(--accbg);color:var(--acc)}.ml-pl.elite{background:#0b1f4b;color:#ffd977}.ml-pl.free{background:rgb(15 157 88/.12);color:var(--pos)}
+.ml-m{display:flex;gap:3px}.ml-m i{width:16px;height:6px;border-radius:3px;background:var(--bd2)}.ml-m i.on{background:var(--acc2)}
+.ml-n{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ml-n div{background:var(--s3);border-radius:12px;padding:8px;display:grid;gap:1px}.ml-n b{font:800 17px var(--mono);color:var(--text)}.ml-n small{font-size:11px;color:var(--muted)}
+.ml-l{list-style:none;margin:0;padding:0;display:grid;gap:7px}.ml-l li{display:grid;gap:1px;padding-top:7px;border-top:1px solid var(--bd)}.ml-l b{font:700 13.5px var(--sans);color:var(--text)}.ml-l span{font-size:12.5px;color:var(--muted)}
+.ml-lk{display:grid;gap:8px;padding-top:4px}.ml-lk b{font-size:13px;color:var(--muted)}.ml-lk button{border:0;border-radius:12px;padding:11px;font:800 13.5px var(--sans);background:linear-gradient(180deg,#ffd24d,#f5b700);color:#1a1300;cursor:pointer}
+.ml-f{margin:2px 0 0;font-size:11.5px;color:var(--faint)}
 /* planos a vista logo apos o topo */
 #h4planos{margin-top:-6px}.h4-top h1{font-size:24px!important;line-height:1.12!important;text-wrap:balance}
 #h4planos .h4-pl2{grid-template-columns:1fr 1fr!important}
