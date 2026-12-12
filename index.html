@@ -6294,5 +6294,118 @@ async function procurar(nome, pais, fetchFn = fetch) {
 })();
 </script>
 
+<style id="h4-premium-css">
+/* ===== Camada visual premium (só estética) ===== */
+:root{--pm-navy:#0b1426;--pm-navy2:#14233f;--pm-r:20px;--pm-sh1:0 1px 2px rgb(15 22 40/.05),0 8px 22px -14px rgb(15 22 40/.22);--pm-sh2:0 1px 2px rgb(15 22 40/.06),0 22px 44px -24px rgb(15 22 40/.38)}
+/* Resultados: sem aba "Teste" */
+.r4-mode,.r4-note,.tnote{display:none!important}.tt2:not(.real){display:none!important}
+/* tipografia base */
+body{font-feature-settings:"ss01","cv11";text-rendering:optimizeLegibility}
+.ph h1,#pg-jogos h1,#pg-res h1,#pg-tenis h1{letter-spacing:-.04em;font-weight:800;font-size:clamp(28px,8vw,34px)}
+h2{letter-spacing:-.025em}
+/* superfícies */
+.card,.row{border-radius:var(--pm-r)}
+:root[data-tema="claro"] .card,:root[data-tema="claro"] .row{border-color:#e4e9f2;box-shadow:var(--pm-sh1)}
+.h4-card{border-radius:20px;border-color:var(--bd);box-shadow:var(--pm-sh1);transition:transform .15s ease,box-shadow .2s ease,border-color .2s ease}
+@media (hover:hover){.h4-card:hover{box-shadow:var(--pm-sh2);border-color:var(--bd2)}}
+.h4-pick{border-radius:10px;font-size:14.5px}
+.h4-pn b{font-size:29px}
+.h4-sh h2{font-size:21px;letter-spacing:-.03em}
+.h4-sh button{display:inline-flex;align-items:center;gap:4px}.h4-sh button::after{content:"→";font-weight:800}
+/* botões */
+.h4-btn,.btn.acc,.e2-btn{box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 8px 18px -10px rgb(232 168 0/.8);transition:transform .12s ease,filter .2s}
+.h4-btn:active,.btn.acc:active,.e2-btn:active{transform:translateY(1px) scale(.99)}
+:is(button,a,summary):focus-visible{outline:2px solid var(--acc2);outline-offset:2px;border-radius:10px}
+/* cabeçalho e menu */
+header{border-bottom:1px solid var(--bd)}
+.logo{letter-spacing:-.03em}
+/* hero de confiança */
+.pm-hero{position:relative;overflow:hidden;border-radius:26px;padding:20px 18px 18px;color:#f4f7fc;background:radial-gradient(rgb(255 255 255/.05) 1px,transparent 1.5px) 0 0/16px 16px,linear-gradient(160deg,var(--pm-navy),var(--pm-navy2));border:1px solid #22345a;box-shadow:var(--pm-sh2);display:grid;gap:14px}
+.pm-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#9fb0cf;letter-spacing:.02em}
+.pm-top span{display:inline-flex;align-items:center;gap:7px}.pm-live{width:8px;height:8px;border-radius:50%;background:#22e584;box-shadow:0 0 0 4px rgb(34 229 132/.18)}
+.pm-top em{font-style:normal;padding:4px 9px;border-radius:99px;border:1px solid #2c4170;color:#c9d6ef;font-weight:650}
+.pm-big{display:flex;align-items:flex-end;gap:14px}.pm-big b{font:800 64px/.9 var(--mono);letter-spacing:-.07em;color:#fff}.pm-big b sup{font-size:28px;color:#22e584;letter-spacing:0;margin-left:2px}
+.pm-big span{font-size:14.5px;line-height:1.3;color:#c9d6ef;padding-bottom:4px}.pm-big span strong{color:#fff;display:block;font-size:15.5px}
+.pm-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pm-row div{padding:10px 12px;border-radius:14px;background:rgb(255 255 255/.06);border:1px solid rgb(255 255 255/.09);display:grid;gap:2px}
+.pm-row b{font:780 24px/1 var(--mono);letter-spacing:-.04em}.pm-row small{font-size:11.5px;color:#9fb0cf}.pm-row .w b{color:#22e584}.pm-row .l b{color:#ff7a7a}
+.pm-dots{display:flex;gap:5px;flex-wrap:wrap}.pm-dots i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font:800 11px var(--sans);font-style:normal;color:#fff}.pm-dots i.w{background:#12a366}.pm-dots i.l{background:#e5484d}
+.pm-hero p{margin:0;font-size:12.5px;line-height:1.45;color:#9fb0cf}.pm-more{justify-self:start;border:0;background:rgb(255 255 255/.1);color:#fff;font:700 13.5px var(--sans);padding:10px 14px;border-radius:12px;cursor:pointer}.pm-more:active{transform:scale(.98)}
+/* confiança e como funciona */
+.pm-trust{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pm-t{display:grid;align-content:start;gap:6px;padding:14px;border-radius:18px;background:var(--s1);border:1px solid var(--bd);box-shadow:var(--pm-sh1)}
+.pm-t svg{width:30px;height:30px;padding:6px;border-radius:10px;background:var(--accbg);stroke:var(--acc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pm-t b{font-size:14px;letter-spacing:-.01em}.pm-t small{font-size:12.5px;line-height:1.4;color:var(--muted)}
+.pm-steps{display:grid;gap:0;border-radius:20px;background:var(--s1);border:1px solid var(--bd);box-shadow:var(--pm-sh1);overflow:hidden}
+.pm-s{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;padding:14px 16px}.pm-s+.pm-s{border-top:1px solid var(--bd)}
+.pm-s i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--mono);font-style:normal;background:linear-gradient(180deg,#ffd977,#f2b200);color:#1a1300}
+.pm-s b{display:block;font-size:15px;letter-spacing:-.01em}.pm-s small{color:var(--muted);font-size:13px;line-height:1.4}
+/* planos */
+.h4-pc{border-radius:24px}.h4-pc.pro{box-shadow:0 0 0 4px rgb(232 168 0/.12),var(--pm-sh2)}
+.h4-pc li::before{background:rgb(15 157 88/.14);color:var(--pos)}
+.h4-pc-h em{font-size:26px}
+/* resultados finais da home */
+.h4-res2{border-radius:24px}
+/* seletores e filtros */
+.seg,.rvw button{border-radius:14px}
+.rvw button{box-shadow:var(--pm-sh1)}
+/* dock */
+@media (max-width:1023px){.dock{box-shadow:0 14px 38px -16px rgb(15 22 40/.45)!important}}
+@media (prefers-reduced-motion:reduce){.h4-card,.h4-btn{transition:none}}
+</style>
+<script id="h4-premium">
+(function () {
+  try { rMode = 'reais'; } catch (e) {}
+  var $ = function (i) { return document.getElementById(i); };
+  var ICO = {
+    shield: '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg>',
+    clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    target: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
+    eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'
+  };
+  function stats() {
+    var H = (D.historico || []).filter(function (x) { return x.tipo === 'escolha' && !x.teste && (x.resultado === 'won' || x.resultado === 'lost'); });
+    var w = H.filter(function (x) { return x.resultado === 'won'; }).length;
+    var last = H.slice().sort(function (a, b) { return String(b.inicio || '').localeCompare(String(a.inicio || '')); }).slice(0, 14).reverse();
+    return { n: H.length, w: w, l: H.length - w, acc: H.length ? Math.round(w / H.length * 100) : null, last: last };
+  }
+  function upd() { try { var d = new Date(D.atualizado); var hoje = d.toDateString() === new Date().toDateString(); return (hoje ? 'Atualizado hoje' : 'Atualizado ' + d.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' })) + ' · ' + d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return 'Registo público'; } }
+  function enhance() {
+    var el = $('h4'); if (!el) return;
+    var S = stats(), h = el.querySelector('.h4-hero2');
+    if (h && S.n) {
+      var hero = document.createElement('section'); hero.className = 'pm-hero';
+      hero.innerHTML = '<div class="pm-top"><span><i class="pm-live"></i>Registo real e público</span><em>' + upd() + '</em></div>' +
+        '<div class="pm-big"><b>' + S.acc + '<sup>%</sup></b><span><strong>de acerto real</strong>nas apostas já resolvidas</span></div>' +
+        '<div class="pm-row"><div class="w"><b>' + S.w + '</b><small>ganhas</small></div><div class="l"><b>' + S.l + '</b><small>perdidas</small></div><div><b>' + S.n + '</b><small>apostas</small></div></div>' +
+        '<div class="pm-dots" aria-label="Últimos resultados">' + S.last.map(function (x) { return '<i class="' + (x.resultado === 'won' ? 'w' : 'l') + '">' + (x.resultado === 'won' ? '✓' : '✕') + '</i>'; }).join('') + '</div>' +
+        '<p>Cada aposta fica registada antes do jogo. Contamos as ganhas e as perdidas, sem apagar nada.</p><button type="button" class="pm-more" data-pg="res">Ver todos os resultados →</button>';
+      h.replaceWith(hero);
+    }
+    var pl = $('h4planos');
+    if (pl && !el.querySelector('.pm-trust')) {
+      var tr = document.createElement('section');
+      tr.innerHTML = '<div class="h4-sh"><h2>Porque podes confiar</h2></div><div class="pm-trust">' +
+        [['shield', 'Resultados reais', 'Ganhas e perdidas, nada é apagado.'], ['clock', 'Registado antes do jogo', 'Cada aposta fica guardada antes de começar.'], ['target', 'Odd mínima clara', 'Sabes a partir de que odd compensa.'], ['eye', 'Sem promessas', 'Estimativas, não certezas. 18+']].map(function (t) { return '<div class="pm-t">' + ICO[t[0]] + '<b>' + t[1] + '</b><small>' + t[2] + '</small></div>'; }).join('') + '</div>';
+      var st = document.createElement('section');
+      st.innerHTML = '<div class="h4-sh"><h2>Como funciona</h2></div><div class="pm-steps">' +
+        [['Vê as apostas do dia', 'Escolhas analisadas, com probabilidade e odd mínima.'], ['Confirma a odd', 'Só compensa se a tua casa pagar igual ou mais.'], ['Acompanha o resultado', 'Tudo fica registado, ganhas e perdidas.']].map(function (s, i) { return '<div class="pm-s"><i>' + (i + 1) + '</i><div><b>' + s[0] + '</b><small>' + s[1] + '</small></div></div>'; }).join('') + '</div>';
+      pl.before(st); st.before(tr);
+    }
+    var dup = el.querySelector('.h4-res2'); if (dup && dup.parentElement && dup.parentElement.tagName === 'SECTION') dup.parentElement.remove();
+  }
+  if (typeof h4Render === 'function') { var _h = window.h4Render; window.h4Render = function () { var r = _h.apply(this, arguments); try { enhance(); } catch (e) { console.error(e); } return r; }; try { h4Render(); } catch (e) {} }
+  // contagens da vista de resultados só com apostas reais
+  function fixCounts() {
+    try {
+      var H = D.historico || [], real = function (x) { return !x.teste && x.tipo !== 'teste'; };
+      var nS = H.filter(function (x) { return x.tipo !== 'multipla' && x.tipo !== 'tipmaster' && real(x); }).length, nM = H.filter(function (x) { return x.tipo === 'multipla' && real(x); }).length;
+      var b = document.querySelectorAll('.rvw button'); if (b[0] && b[0].querySelector('small')) b[0].querySelector('small').textContent = nS + ' jogos'; if (b[1] && b[1].querySelector('small')) b[1].querySelector('small').textContent = nM + ' bilhetes';
+    } catch (e) {}
+  }
+  if (typeof renderRes === 'function') { var _r = renderRes; renderRes = function () { try { rMode = 'reais'; } catch (e) {} var r = _r.apply(this, arguments); fixCounts(); return r; }; }
+  if (typeof renderResMult === 'function') { var _m = renderResMult; renderResMult = function () { try { rMode = 'reais'; } catch (e) {} var r = _m.apply(this, arguments); fixCounts(); return r; }; }
+})();
+</script>
+
 </body></html>
 </html>
