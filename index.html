@@ -4498,7 +4498,7 @@ function renderRes() {
     if (k !== lastK) { lastK = k; const s = r4Stat(list.filter((y) => (r4Day(y) || y.data) === k)); hist += `<div class="r4-hd"><b>${wk(k)} ${esc(x.data)}</b><span class="m">${s.w} de ${s.d} certas</span></div>`; }
     const tm = /^Tip Master/.test(x.aposta);
     hist += `<button type="button" class="r4-row ${x.resultado}" data-rrow="${x._i}">
-      <span class="r4-rg">${(() => { const [c, f] = String(x.jogo).split(' – '); return f ? `<span class="r4-tm">${mono(c, 'md')}<b>${esc(c)}</b></span><span class="r4-tm">${mono(f, 'md')}<b>${esc(f)}</b></span>` : `<b>${esc(x.jogo)}</b>`; })()}<small>${x.pais ? flag(x.pais) : ''}${x.tipo === 'teste' ? '<i class="tt2">TESTE</i> ' : ''}${tm ? '★ ' : ''}${esc(x.aposta.replace(/^Tip Master: /, ''))}</small></span>
+      <span class="r4-rg">${(() => { const [c, f] = String(x.jogo).split(' – '); return f ? `<span class="r4-tm">${mono(c, 'md')}<b>${esc(c)}</b></span><span class="r4-tm">${mono(f, 'md')}<b>${esc(f)}</b></span>` : `<b>${esc(x.jogo)}</b>`; })()}<span class="r4-bet">${x.tipo === 'teste' ? '<i class="tt2">TESTE</i> ' : ''}${tm ? '★ ' : ''}${esc(x.aposta.replace(/^Tip Master: /, ''))}</span></span>
       <span class="r4-rs m">${x.placar ? esc(x.placar) : '–'}</span>
       <span class="r4-rr"><em>${RT[x.resultado] || ''}</em><small class="m">odd ${odd(x.oddMinima)} · ${pct(x.prob)}</small></span>
     </button>`;
@@ -6058,6 +6058,20 @@ async function procurar(nome, pais, fetchFn = fetch) {
 })();
 </script>
 <style id="h4-resultados-nomes">
+.r4-row { row-gap: 8px; }
+.r4-rg { display: contents !important; }
+.r4-rg .r4-tm:nth-child(1) { grid-column: 1; grid-row: 1; } .r4-rg .r4-tm:nth-child(2) { grid-column: 1; grid-row: 2; }
+.r4-rg > b { grid-column: 1; grid-row: 1 / span 2; }
+.r4-row .r4-rs { grid-column: 2; grid-row: 1 / span 2; } .r4-row .r4-rr { grid-column: 3; grid-row: 1 / span 2; }
+.r4-bet { grid-column: 1 / -1; grid-row: 3; width: auto !important; font-size: 16px; margin-top: 0 !important; }
+.h4-mid > b { font-size: 16.5px; }
+.h4-pick { font-size: 15.5px; font-weight: 750; padding: 5px 11px; border-radius: 10px; margin-top: 5px; }
+.h4-mid small { font-size: 12.5px; }
+.r4-bet { display: flex; align-items: center; gap: 8px; margin-top: 3px; padding: 6px 11px; border-radius: 10px; background: var(--s2); border: 1px solid var(--bd2); font-size: 16px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; color: var(--text); width: fit-content; max-width: 100%; }
+.r4-bet .flag { flex: none; margin: 0; }
+.r4-row.won .r4-bet { background: rgb(22 163 74 / .09); border-color: rgb(22 163 74 / .35); }
+.r4-row.lost .r4-bet { background: rgb(220 38 38 / .08); border-color: rgb(220 38 38 / .32); }
+.r4-row.void .r4-bet { background: rgb(37 99 235 / .08); border-color: rgb(37 99 235 / .3); }
 .r4-rg { gap: 6px !important; }
 .r4-rg .r4-tm { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .r4-rg .r4-tm b { font-size: 16px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
