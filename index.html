@@ -5701,7 +5701,7 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
     const a = pickOf(g), p = Math.round(a.prob * 100);
     return `<button type="button" class="h4-card" data-open="${esc(g.id)}" style="--c:${col(a.prob)};--p:${p}" aria-label="${esc(g.casa)} contra ${esc(g.fora)}: ${esc(a.aposta)}, ${p}% de probabilidade">
       <div class="h4-crs">${mono(g.casa, 'md')}${mono(g.fora, 'md')}</div>
-      <div class="h4-mid"><small>${flag(g.pais)}<span>${esc(g.liga)} · ${dayName(dayKey(new Date(g.inicio)))} ${hm(g.inicio)}</span></small><b>${esc(g.casa)} – ${esc(g.fora)}</b><span class="h4-pick">${esc(a.aposta)}</span></div>
+      <div class="h4-mid"><small><span class="h4-lgw" data-lg="${esc(g.liga)}">${flag(g.pais)}</span><span>${esc(g.liga)} · ${dayName(dayKey(new Date(g.inicio)))} ${hm(g.inicio)}</span></small><b>${esc(g.casa)} – ${esc(g.fora)}</b><span class="h4-pick">${esc(a.aposta)}</span></div>
       <div class="h4-pn"><b>${p}<sup>%</sup></b><small>prob.</small></div><i class="h4-bar"></i></button>`;
   }
   function results() {
@@ -5997,6 +5997,25 @@ async function procurar(nome, pais, fetchFn = fetch) {
     const k = t.dataset.es; if (k === 'banca') v = Math.max(.5, v); if (k === 'odd') v = Math.max(1.01, v);
     S[k] = v; if (t.type === 'range') render(); else { const keep = t.id; render(); const n = document.getElementById(keep); if (n) { n.focus(); const l = n.value.length; try { n.setSelectionRange(l, l); } catch {} } }
   });
+})();
+</script>
+<style id="h4-ligas-css">
+.h4-lgw { display: inline-flex; align-items: center; vertical-align: middle; }
+.h4-lgw img { width: 18px; height: 18px; object-fit: contain; margin-right: 6px; border-radius: 4px; background: #fff; padding: 1px; }
+</style>
+<script id="h4-ligas">
+(function () {
+  let M = null, busy = false;
+  function paint() {
+    if (!M) return;
+    document.querySelectorAll('.h4-lgw:not([data-ok])').forEach((el) => {
+      const u = M[el.dataset.lg]; if (!u) return; el.dataset.ok = '1';
+      const i = new Image(); i.alt = ''; i.onload = () => { el.textContent = ''; el.appendChild(i); }; i.src = u;
+    });
+  }
+  async function load() { if (M || busy) return paint(); busy = true; try { const r = await fetch('/data/ligas.json'); if (r.ok) M = await r.json(); } catch {} busy = false; paint(); }
+  let tm; new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(load, 150); }).observe(document.body, { childList: true, subtree: true });
+  load();
 })();
 </script>
 </body></html>
