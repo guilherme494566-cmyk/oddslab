@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="ODDSLAB — prognósticos de futebol com probabilidades calculadas. 18+">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ODDSLAB"><meta property="og:title" content="ODDSLAB — probabilidades de futebol e ténis"><meta property="og:description" content="Cada aposta contada, até as perdidas. Estimativas, não certezas. 18+"><meta property="og:image" content="https://oddslab-weld.vercel.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://oddslab-weld.vercel.app/og.png">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -6083,5 +6084,75 @@ async function procurar(nome, pais, fetchFn = fetch) {
 .ag-tm { font-size: 15px; gap: 9px; } .ag-tm .tb.xs { width: 26px; height: 26px; }
 .h4-card .tn, .h4-tm { font-size: 16px; }
 </style>
+<style id="h4-vender-css">
+.h4v{margin:14px 0 4px;padding:16px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line,rgba(120,130,150,.25))}
+.h4v h3{margin:0 0 2px;font-size:17px}.h4v>p{margin:0 0 12px;font-size:13px;color:var(--mut,#6b7280)}
+.h4v-r{display:grid;grid-template-columns:128px 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.h4v-r b{font-weight:650;line-height:1.15}.h4v-r em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:700}
+.h4v-b{height:9px;border-radius:9px;background:rgba(120,130,150,.18);overflow:hidden}.h4v-b i{display:block;height:100%;border-radius:9px;background:#16a34a}
+.h4v-b i.mid{background:#f59e0b}.h4v-b i.low{background:#ef4444}.h4v h4{margin:14px 0 2px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut,#6b7280)}
+.h4v-s{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.h4v-s button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 14px;background:#f7b500;color:#1a1400;cursor:pointer}
+.h4v-s small{color:var(--mut,#6b7280);font-size:12px}
+.h4faq{margin:18px 0 8px}.h4faq h2{font-size:18px;margin:0 0 8px}.h4faq details{border:1px solid var(--line,rgba(120,130,150,.25));border-radius:14px;padding:12px 14px;margin:8px 0;background:var(--card,#fff)}
+.h4faq summary{font-weight:650;cursor:pointer;font-size:15px}.h4faq details p{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--mut,#6b7280)}
+</style>
+<script id="h4-vender">
+(function () {
+  var $q = function (s) { return document.querySelector(s); };
+  function mk(a) {
+    a = (a || '').toLowerCase();
+    if (/empate anula/.test(a)) return 'Empate anula';
+    if (/^vit[óo]ria/.test(a)) return 'Vitória';
+    if (/mais de 2,5/.test(a)) return 'Mais de 2,5 golos';
+    if (/ambas/.test(a)) return 'Ambas marcam';
+    if (/\+1,5|−1,5|-1,5|vence e/.test(a)) return 'Handicap / vence e golos';
+    return null;
+  }
+  function rows(list, key, min) {
+    var g = {}; list.forEach(function (x) { var k = key(x); if (!k) return; (g[k] = g[k] || [0, 0])[1]++; if (x.resultado === 'won') g[k][0]++; });
+    return Object.keys(g).filter(function (k) { return g[k][1] >= min; }).map(function (k) { return [k, g[k][0], g[k][1]]; }).sort(function (a, b) { return b[2] - a[2]; }).slice(0, 6);
+  }
+  function bars(rs) {
+    return rs.map(function (r) { var p = Math.round(100 * r[1] / r[2]); var c = p >= 70 ? '' : p >= 55 ? 'mid' : 'low';
+      return '<div class="h4v-r"><b>' + esc(r[0]) + '</b><div class="h4v-b"><i class="' + c + '" style="width:' + p + '%"></i></div><em>' + p + '% <small style="font-weight:500;opacity:.65">(' + r[1] + '/' + r[2] + ')</small></em></div>'; }).join('');
+  }
+  function paint() {
+    try {
+      var box = $q('#rHero'); if (!box || typeof D === 'undefined') return;
+      var old = $q('#h4v'); if (old) old.remove();
+      var H = (D.historico || []).filter(function (x) { return x.tipo === 'escolha' && (x.resultado === 'won' || x.resultado === 'lost'); });
+      if (H.length < 20) return;
+      var W = H.filter(function (x) { return x.resultado === 'won'; }).length;
+      var el = document.createElement('div'); el.id = 'h4v'; el.className = 'h4v';
+      el.innerHTML = '<h3>Transparência: onde acertamos e onde não</h3><p>Apostas reais, todas contadas, incluindo as perdidas. Só mostramos grupos com 6 ou mais apostas.</p>' +
+        '<h4>Por tipo de aposta</h4>' + bars(rows(H, function (x) { return mk(x.aposta); }, 6)) +
+        '<h4>Por liga</h4>' + bars(rows(H, function (x) { return x.liga; }, 6)) +
+        '<div class="h4v-s"><button type="button" id="h4vShare">Partilhar estes números</button><small>' + Math.round(100 * W / H.length) + '% em ' + H.length + ' apostas · estimativas, não certezas · 18+</small></div>';
+      box.appendChild(el);
+      $q('#h4vShare').onclick = function () {
+        var txt = 'ODDSLAB: ' + Math.round(100 * W / H.length) + '% de acerto real em ' + H.length + ' apostas, contando as perdidas. Estimativas, não certezas. 18+';
+        var url = location.origin + '/';
+        if (navigator.share) navigator.share({ title: 'ODDSLAB', text: txt, url: url }).catch(function () {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(txt + ' ' + url).then(function () { $q('#h4vShare').textContent = 'Copiado'; });
+      };
+    } catch (e) {}
+  }
+  if (typeof renderRes === 'function') { var o = renderRes; renderRes = function () { var r = o.apply(this, arguments); paint(); return r; }; }
+  // FAQ na página "Como apostar"
+  var aj = $q('#pg-ajuda');
+  if (aj && !$q('#h4faq')) {
+    var f = document.createElement('div'); f.id = 'h4faq'; f.className = 'h4faq';
+    f.innerHTML = '<h2>Perguntas frequentes</h2>' +
+      '<details><summary>Os resultados são reais?</summary><p>Sim. Cada aposta fica registada antes do jogo e é liquidada depois com o resultado final, ganha ou perdida. Nada é apagado. As entradas marcadas como "teste" são simulações retroativas e aparecem separadas.</p></details>' +
+      '<details><summary>Garantem ganhos?</summary><p>Não. São estimativas de probabilidade e o futebol é imprevisível. Uma aposta com 70% falha 3 vezes em cada 10. Só joga o que podes perder.</p></details>' +
+      '<details><summary>O que é a odd mínima?</summary><p>É a odd a partir da qual a aposta compensa face à nossa probabilidade. Se a tua casa de apostas oferecer menos do que isso, não apostes.</p></details>' +
+      '<details><summary>Como são calculadas as probabilidades?</summary><p>Modelo estatístico de golos (Poisson com ajuste Dixon-Coles) com a forma das equipas, baixas confirmadas, calendário e, quando existe, a probabilidade implícita das odds de mercado e o rating Elo. Cada dia o histórico é usado para calibrar e filtrar as escolhas.</p></details>' +
+      '<details><summary>O que posso fazer no plano grátis?</summary><p>Vês uma seleção diária de jogos com a análise completa e todo o histórico de resultados. Os planos pagos desbloqueiam mais jogos, a Múltipla do dia e as ferramentas.</p></details>' +
+      '<details><summary>Jogo responsável</summary><p>Serviço para maiores de 18 anos. Define um limite e respeita-o. Se sentires que perdeste o controlo, a Linha Vida (SICAD) atende no 1414.</p></details>';
+    aj.appendChild(f);
+  }
+})();
+</script>
+
 </body></html>
 </html>
