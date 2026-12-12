@@ -9,7 +9,20 @@ let mapa = {}; try { mapa = JSON.parse(fs.readFileSync(out, 'utf8')); } catch {}
 const eq = new Map();
 for (const j of full.jogos || []) { eq.set(j.casa, j.pais); eq.set(j.fora, j.pais); }
 for (const [k, v] of Object.entries(full.ligas || {})) for (const r of v.tabela || []) if (!eq.has(r[0])) eq.set(r[0], k.split('|')[0]);
+// símbolos das ligas -> data/ligas.json (nome na app -> URL)
+const LMAP = { 'Liga Portugal': ['Portuguese Primeira Liga'], 'Liga Portugal 2': ['Portuguese Liga 2', 'Portuguese Segunda Liga'], 'Premier League': ['English Premier League'], 'Championship': ['English League Championship'], 'League One': ['English League 1'], 'Eredivisie': ['Dutch Eredivisie'], 'Süper Lig': ['Turkish Super Lig'], 'Pro League': ['Belgian Pro League', 'Belgian First Division A'], 'La Liga': ['Spanish La Liga'], 'Serie A': ['Italian Serie A'], 'Bundesliga': ['German Bundesliga'], 'Ligue 1': ['French Ligue 1'], 'Scottish Premiership': ['Scottish Premier League', 'Scottish Premiership'], 'Brasileirão': ['Brazilian Serie A'], 'Super League': ['Greek Super League'], 'Superliga': ['Danish Superliga'], 'Allsvenskan': ['Swedish Allsvenskan'], 'J1 League': ['Japanese J1 League'], 'Liga Profesional': ['Argentinian Primera Division'] };
+async function ligas() {
+  const out = path.join(__dirname, '..', 'data', 'ligas.json'); const raw = {};
+  for (const c of ['Portugal', 'England', 'Scotland', 'Netherlands', 'Belgium', 'Turkey', 'Spain', 'Italy', 'Germany', 'France', 'Brazil', 'Argentina', 'Greece', 'Denmark', 'Sweden', 'Japan']) {
+    try { await new Promise((r) => setTimeout(r, 2200)); const r = await fetch('https://www.thesportsdb.com/api/v1/json/123/search_all_leagues.php?c=' + c + '&s=Soccer'); const j = await r.json(); for (const x of j.countries || []) { const u = x.strBadge || x.strLogo; if (u) raw[x.strLeague] = u + '/small'; } } catch (e) { console.log('liga ' + c + ' ' + e.message); }
+  }
+  const m = {}; for (const [k, ns] of Object.entries(LMAP)) { const n = ns.find((x) => raw[x]); if (n) m[k] = raw[n]; }
+  fs.writeFileSync(out, JSON.stringify({ ...m, _raw: raw }));
+  console.log(Object.keys(m).length + ' ligas ligadas; ' + Object.keys(raw).length + ' ligas no total');
+}
+for (const n of JSON.parse(fs.readFileSync(path.join(__dirname, 'emblemas-extra.json'), 'utf8'))) if (!eq.has(n)) eq.set(n, null);
 (async () => {
+  await ligas();
   const falta = []; let n = 0;
   for (const [nome, pais] of eq) {
     if (mapa[nome]) continue;

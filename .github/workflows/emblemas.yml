@@ -1,6 +1,9 @@
 name: OddsLab - gerar emblemas
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/emblemas*', '.github/workflows/emblemas.yml']
 
 permissions:
   contents: write
@@ -24,7 +27,7 @@ jobs:
         run: |
           git config user.name "oddslab-bot"
           git config user.email "oddslab-bot@users.noreply.github.com"
-          git add data/emblemas.json
+          git add data/emblemas.json data/ligas.json
           git diff --cached --quiet || git commit -m "Emblemas: mapa gerado automaticamente"
           git pull --rebase origin main
           git push origin HEAD:main
