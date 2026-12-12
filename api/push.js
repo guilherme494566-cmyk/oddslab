@@ -53,7 +53,7 @@ module.exports = async (req, res) => {
       const pl = await planoDe(String(b.c || ''));
       await R.pipe([['HSET', 'push:subs', id(sub.endpoint), JSON.stringify({ sub: { endpoint: sub.endpoint, keys: { p256dh: String(sub.keys.p256dh), auth: String(sub.keys.auth) } }, plano: pl.plano, exp: pl.exp, criado: Date.now() })]]);
       let teste = null;
-      if (b.teste) { try { const r = await W.enviar(await vapid(), sub, { title: 'Avisos ativados ✅', body: 'Vais saber quando saírem as apostas, a Múltipla do dia e a Escada.', url: '/?app=1', tag: 'boas-vindas' }, { ttl: 600 }); teste = r.ok; } catch { teste = false; } }
+      if (b.teste) { try { const r = await W.enviar(await vapid(), sub, { title: 'Avisos ativados ✅', body: 'Vais saber quando saírem as apostas, a Múltipla do dia e a Escada.', url: '/?app=1', tag: 'boas-vindas' }, { ttl: 600 }); teste = r.ok; await R.pipe([['HSET', 'cfg', 'pushTeste', JSON.stringify({ quando: new Date().toISOString(), status: r.status, ok: r.ok, host: new URL(sub.endpoint).hostname })]]); } catch (e) { teste = false; try { await R.pipe([['HSET', 'cfg', 'pushTeste', JSON.stringify({ quando: new Date().toISOString(), erro: String(e && e.message || e).slice(0, 120) })]]); } catch {} } }
       return send(res, 200, { ok: true, plano: pl.plano, teste });
     }
     if (q.acao === 'del') {
@@ -113,7 +113,7 @@ module.exports = async (req, res) => {
     }
     if (q.acao === 'estado') {
       const L = await todos(), c = { total: L.length, pro: L.filter((s) => efetivo(s) !== 'free').length };
-      const [u] = await R.pipe([['HGET', 'cfg', 'pushUlt']]); return send(res, 200, { ...c, ultimo: u ? JSON.parse(u) : null });
+      const [u] = await R.pipe([['HGET', 'cfg', 'pushUlt']]); const [pt] = await R.pipe([['HGET', 'cfg', 'pushTeste']]); return send(res, 200, { ...c, ultimo: u ? JSON.parse(u) : null, teste: pt ? JSON.parse(pt) : null });
     }
     return send(res, 400, { erro: 'Ação inválida.' });
   } catch (e) { return send(res, 500, { erro: 'Erro no servidor.' }); }
