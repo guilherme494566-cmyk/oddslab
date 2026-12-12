@@ -163,7 +163,7 @@ function login() {
 }
 function shell() {
   $('#app').innerHTML = `<header class="top"><div class="bar"><img src="/apple-touch-icon.png" alt=""><b>ODDS<span>LAB</span></b><span class="tag">DONO</span><span class="sp"></span><a href="/">Abrir app</a><button class="lk" id="pwB">Palavra-passe</button><button class="lk" id="out">Sair</button></div>
-    <nav class="tabs" role="tablist">${[['resumo', 'Resumo'], ['users', 'Utilizadores'], ['vendas', 'Vendas'], ['feed', 'Atividade'], ['stripe', 'Stripe'], ['criar', '+ Criar código']].map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${TAB === k}">${l}</button>`).join('')}</nav></header>
+    <nav class="tabs" role="tablist">${[['resumo', 'Resumo'], ['users', 'Utilizadores'], ['vendas', 'Vendas'], ['feed', 'Atividade'], ['stripe', 'Stripe'], ['avisos', 'Avisos'], ['criar', '+ Criar código']].map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${TAB === k}">${l}</button>`).join('')}</nav></header>
     <main id="main"><div class="empty">A carregar…</div></main>
     <button class="fab" id="fab" data-tab="criar">+ Criar código</button>
     <div class="drawer" id="dr" hidden><div class="bk" data-x></div><div class="pn" id="drp"></div></div>`;
@@ -174,7 +174,7 @@ function shell() {
 }
 let EU_OK = false;
 function markMe() { if (EU_OK) return; EU_OK = true; let id = ''; try { id = localStorage.getItem('olUid') || ''; localStorage.setItem('olOwner', '1'); } catch {} api('eu', { body: { id } }).catch(() => {}); }
-function render() { if (!PW && !DONO) return login(); markMe(); if (!$('#main')) shell(); const fb = $('#fab'); if (fb) fb.hidden = TAB === 'criar'; document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === TAB)); ({ resumo, users, vendas, feed, criar, stripe })[TAB](); }
+function render() { if (!PW && !DONO) return login(); markMe(); if (!$('#main')) shell(); const fb = $('#fab'); if (fb) fb.hidden = TAB === 'criar'; document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === TAB)); ({ resumo, users, vendas, feed, criar, stripe, avisos })[TAB](); }
 function setupNote(e) { return `<div class="note"><b>${esc(e.message)}</b>${e.j && e.j.semBase ? `<ol><li>Na Vercel, abre o projeto oddslab → <b>Storage</b> → <b>Create Database</b> → <b>Upstash for Redis</b> (plano grátis).</li><li>Liga-a ao projeto oddslab (Connect).</li><li>Em Deployments, faz <b>Redeploy</b>.</li></ol><p style="margin:8px 0 0;color:var(--muted)">Os códigos continuam a funcionar sem isto; só os registos e o painel precisam da base de dados.</p>` : ''}</div>`; }
 async function resumo() {
   const M = $('#main');
@@ -251,6 +251,22 @@ async function feed() {
   } catch (e) { if (e.message !== '401') M.innerHTML = setupNote(e); }
 }
 
+async function avisos() {
+  const M = $('#main');
+  let e = {}; try { e = await (await fetch('/api/push?acao=estado')).json(); } catch (x) {}
+  M.innerHTML = `<h2>Avisos no telemóvel</h2><div class="card"><p style="margin:0 0 8px">Aparelhos com avisos ativos: <b>${e.total || 0}</b> (${e.pro || 0} com plano pago).${e.ultimo ? ` Último envio automático: ${esc(e.ultimo.dia)} (${e.ultimo.enviados} enviados).` : ''}</p>
+    <p style="margin:0 0 10px;color:var(--muted);font-size:13.5px">O aviso diário "Saíram as apostas de hoje" sai sozinho depois da atualização diária. Aqui podes enviar um aviso à mão.</p>
+    <label>Título<input id="avT" maxlength="60" value="ODDSLAB: teste de aviso"></label>
+    <label>Texto<input id="avX" maxlength="140" value="Se estás a ler isto, os avisos estão a funcionar."></label>
+    <label>Para quem<select id="avP"><option value="todos">Todos</option><option value="pro">Só plano pago</option></select></label>
+    <button class="btn" id="avGo" style="margin-top:10px">Enviar agora</button><div id="avR" style="margin-top:8px;font-size:13.5px"></div></div>`;
+  $('#avGo').onclick = async () => {
+    if (!confirm('Enviar este aviso agora?')) return; $('#avGo').disabled = true; $('#avR').textContent = 'A enviar…';
+    try { const r = await fetch('/api/push?acao=enviar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ senha: PW, dono: DONO, titulo: $('#avT').value, texto: $('#avX').value, plano: $('#avP').value, url: '/?app=1' }) }); const j = await r.json().catch(() => ({}));
+      $('#avR').textContent = r.ok ? `Enviado a ${j.enviados} de ${j.alvo} aparelhos${j.falhados ? ` (${j.falhados} falharam)` : ''}.` : (j.erro || 'Erro ao enviar.'); } catch (x) { $('#avR').textContent = 'Erro ao enviar.'; }
+    $('#avGo').disabled = false;
+  };
+}
 async function stripe() {
   const M = $('#main');
   let st = {}; try { st = await api('stripe'); } catch (e) { if (e.message === '401') return; M.innerHTML = setupNote(e); return; }

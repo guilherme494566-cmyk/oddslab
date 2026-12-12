@@ -77,7 +77,9 @@ module.exports = async (req, res) => {
     if (q.acao === 'enviar') {
       if (req.method !== 'POST') return send(res, 405, { erro: 'Usa POST.' });
       const b = await body(req);
-      if (!(await CFG.checkAdmin(b.senha))) { await new Promise((r) => setTimeout(r, 800)); return send(res, 401, { erro: 'Palavra-passe errada.' }); }
+      let ok = await CFG.checkAdmin(b.senha);
+      if (!ok && b.dono) { try { A._setPK((await CFG.load()).pk); const v = A._check(b.dono); ok = !v.erro && v.plano === 'dono'; } catch {} }
+      if (!ok) { await new Promise((r) => setTimeout(r, 800)); return send(res, 401, { erro: 'Palavra-passe errada.' }); }
       const titulo = String(b.titulo || '').slice(0, 60), texto = String(b.texto || '').slice(0, 140);
       if (!titulo || !texto) return send(res, 400, { erro: 'Falta título ou texto.' });
       const so = b.plano === 'pro' ? 'pro' : 'todos', L = (await todos()).filter((s) => so === 'todos' || efetivo(s) !== 'free');
