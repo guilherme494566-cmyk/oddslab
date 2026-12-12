@@ -42,6 +42,8 @@ function publico(full, now) {
     atualizado: full.atualizado, publico: true, acesso: 'free', jogos, bloqueados,
     historico: full.historico || [], ligas: full.ligas || {}, cantos: full.cantos || {},
     tenis: { atualizado: ten.atualizado, metodo: ten.metodo, jogos: [], historico: ten.historico || [] },
+    basquete: { atualizado: (full.basquete || {}).atualizado, jogos: [], historico: (full.basquete || {}).historico || [] },
+    basqueteN: ((full.basquete || {}).jogos || []).filter((m) => T(m.inicio) > now - 3 * 3600e3).length,
     tenisN: (ten.jogos || []).filter((m) => T(m.inicio) > now - 3 * 3600e3).length,
     tipMaster: tmTeaser(full.tipMaster), multiplaDia: mdTeaser(full.multiplaDia), multiplasApp: multsPara(full, 0), escada: escadaPublica(full.escada),
     consenso: consensoVisivel(full, new Set(jogos.map((g) => g.id))),
