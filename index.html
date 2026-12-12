@@ -6257,8 +6257,8 @@ async function procurar(nome, pais, fetchFn = fetch) {
       var k = await api('chave'); if (!k.chave) { toast('Os avisos ainda não estão disponíveis.'); return; }
       var reg = await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
       var s = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(k.chave) });
-      var r = await api('sub', { sub: s.toJSON(), c: code() });
-      if (r.ok) { AV.on = true; ls('olAvOff', ''); toast('Avisos ativados. Vais saber quando saírem as apostas.'); } else toast('Não foi possível ativar os avisos.');
+      var r = await api('sub', { sub: s.toJSON(), c: code(), teste: true });
+      if (r.ok) { AV.on = true; ls('olAvOff', ''); toast(r.teste ? 'Avisos ativados. Acabámos de te enviar um aviso de teste.' : 'Avisos ativados. Vais saber quando saírem as apostas.'); } else toast('Não foi possível ativar os avisos.');
     } catch (e) { toast('Não foi possível ativar os avisos.'); } finally { AV.ocupado = false; refresh(); }
   }
   async function desativar() {

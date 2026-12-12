@@ -52,7 +52,9 @@ module.exports = async (req, res) => {
       if (!okEndpoint(sub.endpoint) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return send(res, 400, { erro: 'Subscrição inválida.' });
       const pl = await planoDe(String(b.c || ''));
       await R.pipe([['HSET', 'push:subs', id(sub.endpoint), JSON.stringify({ sub: { endpoint: sub.endpoint, keys: { p256dh: String(sub.keys.p256dh), auth: String(sub.keys.auth) } }, plano: pl.plano, exp: pl.exp, criado: Date.now() })]]);
-      return send(res, 200, { ok: true, plano: pl.plano });
+      let teste = null;
+      if (b.teste) { try { const r = await W.enviar(await vapid(), sub, { title: 'Avisos ativados ✅', body: 'Vais saber quando saírem as apostas, a Múltipla do dia e a Escada.', url: '/?app=1', tag: 'boas-vindas' }, { ttl: 600 }); teste = r.ok; } catch { teste = false; } }
+      return send(res, 200, { ok: true, plano: pl.plano, teste });
     }
     if (q.acao === 'del') {
       if (req.method !== 'POST') return send(res, 405, { erro: 'Usa POST.' });
@@ -78,6 +80,8 @@ module.exports = async (req, res) => {
         (n, free) => ({ title: 'Já saíram as apostas de hoje 🎯', body: ontem + (free ? `Vê as ${n} apostas grátis antes dos jogos começarem.` : `${n} apostas do dia à tua espera.`) }),
         (n, free) => ({ title: 'As apostas de hoje já cá estão', body: ontem + (free ? `${n} escolhas grátis, com a análise completa.` : `${n} apostas analisadas, prontas a ver.`) }),
         (n, free) => ({ title: 'Hoje há jogo, e há números 📊', body: ontem + (free ? `As ${n} apostas grátis de hoje já estão publicadas.` : `Já podes ver as ${n} apostas de hoje.`) }),
+        (n, free) => ({ title: 'Já temos o que apostar hoje 🔎', body: ontem + (free ? `${n} apostas grátis com análise completa.` : `${n} apostas escolhidas pelos números.`) }),
+        (n, free) => ({ title: 'ODDSLAB: apostas de hoje no ar ⚽', body: ontem + (free ? `As ${n} grátis do dia já podem ser vistas.` : `${n} apostas do dia já estão publicadas.`) }),
         (n, free) => ({ title: 'Novas apostas na ODDSLAB', body: ontem + (free ? `Abre a app e vê as ${n} apostas grátis do dia.` : `${n} apostas novas. Abre e escolhe as tuas.`) }),
       ];
       const msgPor = (s) => { const p = efetivo(s), free = p === 'free', n = free ? nFree : p === 'elite' ? nAll : nPro, m = V[dia % V.length](n, free); return { ...m, url: '/?app=1', tag: 'apostas-' + hoje }; };
