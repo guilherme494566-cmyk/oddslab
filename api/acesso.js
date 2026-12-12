@@ -59,10 +59,38 @@ module.exports = async (req, res) => {
       if (R.ok()) { try { await R.pipe([['HSET', 'code:' + codigo, 'plano', plano, 'dias', String(dias), 'nome', String(b.nome || '').slice(0, 60), 'contacto', String(b.contacto || '').slice(0, 80), 'valor', String(Number(String(b.valor || '0').replace(',', '.')) || 0), 'nota', String(b.nota || '').slice(0, 120), 'criado', String(Date.now()), 'expira', String(v.expira), 'tipo', plano === 'dono' ? 'dono' : 'venda'], ['ZADD', 'codes', String(Date.now()), codigo]]); } catch {} }
       return send(res, 200, { codigo, plano, dias });
     }
+    const UID = /^u_[a-z0-9]{8,16}$/;
+    // Convites: quem convida ganha +7 dias PRO por cada amigo que ativar o teste (máx. 4 amigos); o amigo fica com 14 dias em vez de 7.
+    if (q.acao === 'bonus') {
+      const u = UID.test(q.u || '') ? q.u : ''; if (!u || !R.ok()) return send(res, 200, { n: 0 });
+      const [g] = await R.pipe([['GET', 'bonus:' + u]]); const n = Math.min(4, parseInt(g, 10) || 0);
+      if (n < 1) return send(res, 200, { n: 0 });
+      const [left] = await R.pipe([['DECRBY', 'bonus:' + u, String(n)]]); if (left < 0) { await R.pipe([['SET', 'bonus:' + u, '0']]); return send(res, 200, { n: 0 }); }
+      const dias = 7 * n, c = make('pro', dias), v = check(c);
+      try { await R.pipe([['HSET', 'code:' + c, 'plano', 'pro', 'dias', String(dias), 'nome', '', 'valor', '0', 'criado', String(Date.now()), 'expira', String(v.expira), 'tipo', 'convite'], ['ZADD', 'codes', String(Date.now()), c]]); } catch {}
+      return send(res, 200, { n, dias, codigo: c, ...v });
+    }
+    if (q.acao === 'convites') {
+      const u = UID.test(q.u || '') ? q.u : ''; if (!u || !R.ok()) return send(res, 200, { amigos: 0, pendente: 0 });
+      const [a, b] = await R.pipe([['SCARD', 'ref:' + u], ['GET', 'bonus:' + u]]);
+      return send(res, 200, { amigos: Number(a) || 0, pendente: Math.min(4, parseInt(b, 10) || 0), max: 4 });
+    }
     if (q.acao === 'teste') {
-      const c = make('pro', 7), v = check(c), uid = /^u_[a-z0-9]{8,16}$/.test(q.u || '') ? q.u : '';
-      if (R.ok()) { try { await R.pipe([['HSET', 'code:' + c, 'plano', 'pro', 'dias', '7', 'nome', '', 'valor', '0', 'criado', String(Date.now()), 'expira', String(v.expira), 'tipo', 'teste'], ['ZADD', 'codes', String(Date.now()), c]]); } catch {} }
-      return send(res, 200, { codigo: c, ...v, teste: true });
+      const uid0 = UID.test(q.u || '') ? q.u : '', ref = UID.test(q.ref || '') ? q.ref : '';
+      let dT = 7, convite = false;
+      if (uid0 && ref && ref !== uid0 && R.ok()) {
+        try {
+          const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x', dia = String(today());
+          const [novoU, novoIp] = await R.pipe([['SET', 'trialu:' + uid0, '1', 'NX'], ['SET', 'refip:' + ip + ':' + dia, '1', 'NX', 'EX', '86400']]);
+          if (novoU === 'OK' && novoIp === 'OK') {
+            const [add, cnt] = await R.pipe([['SADD', 'ref:' + ref, uid0], ['SCARD', 'ref:' + ref]]);
+            if (add === 1 && cnt <= 4) { await R.pipe([['INCR', 'bonus:' + ref]]); dT = 14; convite = true; }
+          }
+        } catch {}
+      }
+      const c = make('pro', dT), v = check(c), uid = uid0;
+      if (R.ok()) { try { await R.pipe([['HSET', 'code:' + c, 'plano', 'pro', 'dias', String(dT), 'nome', '', 'valor', '0', 'criado', String(Date.now()), 'expira', String(v.expira), 'tipo', 'teste'], ['ZADD', 'codes', String(Date.now()), c]]); } catch {} }
+      return send(res, 200, { codigo: c, ...v, teste: true, convite });
     }
     const v = check(q.c); if (v.erro) return send(res, 401, v);
     const uid = /^u_[a-z0-9]{8,16}$/.test(q.u || '') ? q.u : '';

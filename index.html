@@ -2663,7 +2663,7 @@ const MK = { 'Dupla hipótese': 'Dupla hipótese', 'Empate anula': 'Empate anula
 const mk = (x) => x.betclic || MK[x.mercado] || x.mercado || '';
 const ICO_BC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>';
 
-const now = Date.now();
+let now = Date.now();
 const live = (g) => { const t = new Date(g.inicio).getTime(); return t <= now && t > now - 2 * 3600e3; };
 const jogos = D.jogos.filter((g) => g.apostas && new Date(g.inicio).getTime() > now - 2 * 3600e3).sort((a, b) => a.inicio.localeCompare(b.inicio));
 const byId = (id) => D.jogos.find((x) => x.id === id);
@@ -4903,7 +4903,7 @@ document.addEventListener('click', (e) => {
   if (t.dataset.p9x) return closePlans();
   const el = $('p9');
   if (t.dataset.p9bill) { p9Bill = t.dataset.p9bill; return p9Render(el._need, el._ctx); }
-  if (t.dataset.p9trial) { p9ls('p9Trial', String(Date.now() + P9.trialDays * 864e5)); p9ls('p9TrialUsed', '1'); buzz(20); closePlans(); p9Refresh(); toast('PRO ativo: 7 dias grátis'); return; }
+  if (t.dataset.p9trial) { p9ls('p9Trial', String(Date.now() + P9.trialDays * 864e5)); p9ls('p9TrialUsed', '1'); buzz(20); closePlans(); p9Refresh(); toast(j.convite ? 'PRO ativo: 14 dias grátis (convite de amigo)' : 'PRO ativo: 7 dias grátis'); return; }
   if (t.dataset.p9buy) {
     const k = t.dataset.p9buy, m = $('p9Msg'), lab = k === 'tm' ? 'a Tip Master de hoje' : 'o plano ' + P9[k].n + (p9Bill === 'a' ? ' anual' : ' mensal');
     if (!m) return openPlans(k === 'tm' ? 'elite' : k);
@@ -6691,6 +6691,26 @@ header{border-bottom:1px solid var(--bd)}
 .bt-vd.t5{color:#0b7a46}.bt-vd.t4{color:#1d8f55}.bt-vd.t3{color:#8a6500}.bt-vd.t2{color:#b4570a}.bt-vd.t1{color:#b3262c}
 .bt-k .bt-pp{position:relative;z-index:1;font:800 12px var(--m,inherit);opacity:.95}
 .bt-tn .bt-kc .tb{font-size:15px}
+
+.bt-fl{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px 0 12px}.bt-fl::-webkit-scrollbar{display:none}
+.bt-fc{flex:none;border:1px solid var(--bd2);background:var(--s1);color:var(--muted);border-radius:99px;padding:8px 13px;font:600 13px/1 inherit;cursor:pointer}
+.bt-fc b{color:var(--faint);font-weight:700;margin-left:3px}
+.bt-fc.on{background:var(--text);color:var(--bg);border-color:var(--text)}.bt-fc.on b{color:var(--bg);opacity:.7}
+.bt-pl{background:var(--s1);border:1px solid var(--bd);border-radius:18px;overflow:hidden}
+.bt-r{display:grid;grid-template-columns:24px auto 1fr auto;gap:10px;align-items:center;width:100%;padding:13px 14px;border:0;border-top:1px solid var(--bd);background:none;color:var(--text);text-align:left;font:inherit;cursor:pointer}
+.bt-r:first-child{border-top:0}
+.bt-r:active{background:var(--s3)}
+.bt-n{font:700 13px var(--m,inherit);color:var(--faint)}
+.bt-r:nth-child(-n+3) .bt-n{color:var(--bt-y,#e0a800)}
+.bt-cs{display:flex}.bt-cs .tb{width:28px;height:28px;font-size:10px}.bt-cs .tb+.tb{margin-left:-8px}
+.bt-rt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.bt-rt b{font-size:14.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.bt-rt small.w{color:var(--faint)}
+.bt-rt small{color:var(--muted);font-size:12px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-rv{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.bt-rv small{color:var(--muted);font-size:11.5px;white-space:nowrap}.bt-rv small b{color:var(--text)}
+.bt-more{width:100%;border:0;border-top:1px solid var(--bd);background:var(--s3);color:var(--text);font:700 14px inherit;padding:13px;cursor:pointer}
+.bt-cv{font:600 13px/1.3 inherit;color:var(--bt-y);margin:2px 0 0}
+:root[data-tema="claro"] .bt-cv{color:#9a6b00}
 </style>
 <script id="h4-bt">
 (function(){
@@ -6761,7 +6781,7 @@ header{border-bottom:1px solid var(--bd)}
     {k:'av',tag:'Ativo agora',t:'Avisos das apostas do dia',d:'Recebe um aviso no telemóvel quando as apostas saem, para não perderes nenhuma.',big:'🔔',sub:'grátis',btn:'av'},
     {k:'anual',tag:'Ativo agora',t:'Plano anual com 33% de desconto',d:'Escolhe o plano anual e paga menos do que 12 meses seguidos. Inclui 7 dias grátis.',big:'−33%',sub:'no anual',btn:'open'},
     {k:'free',tag:'Sempre grátis',t:'3 apostas e 2 múltiplas por dia',d:'Todos os dias há apostas e múltiplas grátis, com o veredito da análise. Sem registo.',big:'3+2',sub:'todos os dias',btn:'pg'},
-    {k:'conv',tag:'Em breve',soon:1,t:'Convida um amigo',d:'Quando o teu amigo ativar o PRO, os dois ganham 7 dias extra.',big:'+7',sub:'dias para os 2'},
+    {k:'conv',tag:'Ativo agora',t:'Convida um amigo',d:'Partilha o teu link. Quando o teu amigo ativar o teste, ele fica com 14 dias de PRO e tu ganhas +7 dias (até 4 amigos).',big:'+7',sub:'dias por amigo',btn:'inv'},
     {k:'streak',tag:'Em breve',soon:1,t:'Sequência de 7 dias',d:'Abre a ODDSLAB 7 dias seguidos e ganhas 1 dia de PRO.',big:'7×',sub:'dia seguidos'}
   ];
   function tk(p){
@@ -6769,9 +6789,10 @@ header{border-bottom:1px solid var(--bd)}
     if(p.btn==='trial') right=used()?'<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" disabled>Já usado</button>':'<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" data-p9trial>Ativar</button>';
     else if(p.btn==='av') right='<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" data-av="on">Ativar</button>';
     else if(p.btn==='pg') right='<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" data-pg="jogos">Ver</button>';
+    else if(p.btn==='inv') right='<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" data-btinv>Convidar</button>';
     else if(p.btn==='open') right='<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" data-p9open="pro">Inserir</button>';
     else right='<b>'+esc(p.big)+'</b><small>'+esc(p.sub)+'</small><button type="button" disabled>Em breve</button>';
-    return '<div class="bt-tk'+(p.soon?' soon':'')+'"><div class="bt-tl"><span class="tg'+(p.soon?' sb':'')+'">'+esc(p.tag)+'</span><h3>'+esc(p.t)+'</h3><p>'+esc(p.d)+'</p>'+(p.codigo?'<span class="cd" data-btcopy="'+esc(p.codigo)+'">'+esc(p.codigo)+' <small>copiar</small></span>':'')+'</div><div class="bt-tr">'+right+'</div></div>';
+    return '<div class="bt-tk'+(p.soon?' soon':'')+'"><div class="bt-tl"><span class="tg'+(p.soon?' sb':'')+'">'+esc(p.tag)+'</span><h3>'+esc(p.t)+'</h3><p>'+esc(p.d)+'</p>'+(p.k==='conv'?'<p class="bt-cv" id="btCv"></p>':'')+(p.codigo?'<span class="cd" data-btcopy="'+esc(p.codigo)+'">'+esc(p.codigo)+' <small>copiar</small></span>':'')+'</div><div class="bt-tr">'+right+'</div></div>';
   }
   function renderPromo(){
     var s=$('pg-promo'); if(!s) return;
@@ -6832,35 +6853,81 @@ header{border-bottom:1px solid var(--bd)}
   })();
 
   // ===== Apostas em prova (Futebol e Ténis) =====
+  var pvF='all', pvMore=false;
+  function row(i,g,a,v,kind){
+    var isT=kind==='t';
+    var cs=isT?mono(g.a.nome,'xs')+mono(g.b.nome,'xs'):mono(g.casa,'xs')+mono(g.fora,'xs');
+    var nm=isT?esc(g.a.nome)+' – '+esc(g.b.nome):esc(g.casa)+' – '+esc(g.fora);
+    var when=isT?(g.horaConfirmada?hm(g.inicio):'hora a confirmar'):hm(g.inicio)+' · '+esc(dayName(dayKey(new Date(g.inicio))));
+    return '<button type="button" class="bt-r" '+(isT?'data-tnpg="1"':'data-open="'+esc(g.id)+'"')+'><span class="bt-n">'+String(i+1).padStart(2,'0')+'</span><span class="bt-cs">'+cs+'</span>'
+      +'<span class="bt-rt"><b>'+nm+'</b><small>'+esc(a)+' · '+Math.round(v.p*100)+'%</small><small class="w">'+when+'</small></span>'
+      +'<span class="bt-rv"><span class="sig t'+v.l+'"><i aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></i>'+v.t+'</span><small><b class="m">'+fm(1/Math.max(.05,v.p))+'</b> odd mín.</small></span></button>';
+  }
+  function listHtml(items,total,kind){
+    var show=pvMore?items:items.slice(0,5);
+    var more=items.length>5?'<button type="button" class="bt-more" data-btm="1">'+(pvMore?'Ver menos':'Ver as '+items.length+' apostas')+'</button>':'';
+    return '<div class="bt-pl">'+show.map(function(x,i){return row(i,x.g,x.a,x.v,kind)}).join('')+more+'</div>';
+  }
+  function chipsHtml(items){
+    var c={all:items.length,5:0,4:0,3:0,low:0};items.forEach(function(x){var l=x.v.l;c[l>=5?5:l>=4?4:l>=3?3:'low']++});
+    var D=[['all','Todas'],['5','Muito boas'],['4','Boas'],['3','Razoáveis'],['low','Arriscadas']];
+    return '<div class="bt-fl">'+D.filter(function(d){return d[0]==='all'||c[d[0]]}).map(function(d){return '<button type="button" class="bt-fc'+(pvF===d[0]?' on':'')+'" data-btf="'+d[0]+'">'+d[1]+' <b>'+c[d[0]]+'</b></button>'}).join('')+'</div>';
+  }
+  function filt(items){return pvF==='all'?items:items.filter(function(x){var l=x.v.l,k=l>=5?'5':l>=4?'4':l>=3?'3':'low';return k===pvF})}
   function provaFut(){
-    var L=(typeof jogos!=="undefined"?jogos:[]).filter(okG).map(function(g){var a=pickOf(g);return {g:g,a:a,v:verd(g,a)}}).sort(function(x,y){return y.v.s-x.v.s||y.a.prob-x.a.prob}).slice(0,20);
+    var L=(typeof jogos!=="undefined"?jogos:[]).filter(okG).map(function(g){var a=pickOf(g);var v=verd(g,a);v.p=a.prob;return {g:g,a:a.aposta,v:v}}).sort(function(x,y){return y.v.s-x.v.s||y.v.p-x.v.p}).slice(0,20);
     if(!L.length) return '';
-    var good=L.filter(function(x){return x.v.l>=4}).length;
-    var c=L.map(function(x,i){var g=x.g,a=x.a;
-      return '<button type="button" class="bt-k c'+(i%4)+'" data-open="'+esc(g.id)+'"><span class="bt-rn">#'+(i+1)+'</span><div class="bt-kc">'+mono(g.casa,'lg')+mono(g.fora,'lg')+'</div>'
-       +'<div class="bt-kt">'+hm(g.inicio)+' · '+esc(dayName(dayKey(new Date(g.inicio))))+'</div><div class="bt-kn">'+esc(g.casa)+' – '+esc(g.fora)+'</div>'
-       +'<span class="bt-vd t'+x.v.l+'">'+x.v.t+' · '+Math.round(a.prob*100)+'%</span>'
-       +'<div class="bt-ky"><small>'+esc(a.aposta)+'</small><b>'+fm(1/Math.max(.05,a.prob))+'</b></div></button>'}).join('');
-    return '<div class="bt-pvh"><h2>Apostas em prova</h2><span class="ct">'+L.length+' em análise</span></div><p class="bt-pvs">As melhores apostas de futebol, ordenadas pelo veredito da análise. '+good+' com veredito Boa ou Muito boa. O valor amarelo é a odd mínima que compensa. Ganhas e perdidas ficam sempre no registo.</p><div class="bt-rk">'+c+'</div>';
+    return '<div class="bt-pvh"><h2>Apostas em prova</h2><span class="ct">'+L.length+'</span></div><p class="bt-pvs">As melhores de hoje e amanhã, ordenadas pelo veredito da análise. Ganhas e perdidas ficam sempre no registo.</p>'+chipsHtml(L)+listHtml(filt(L),L.length,'f');
   }
   function provaTn(){
     if(typeof tnProb!=='function'||!D.tenis||!D.tenis.jogos) return '';
-    var L=D.tenis.jogos.filter(function(m){return T(m.inicio)>Date.now()-3*36e5}).map(function(m){var r=tnProb(m),p=r.pick.p;return {m:m,r:r,p:p,l:lvl(p)}}).sort(function(a,b){return b.p-a.p}).slice(0,20);
+    var L=D.tenis.jogos.filter(function(m){return T(m.inicio)>Date.now()-3*36e5}).map(function(m){var r=tnProb(m),p=r.pick.p,l=lvl(p);return {g:m,a:r.pick.t,v:{l:l,t:VD[l],p:p,s:p*100}}}).sort(function(a,b){return b.v.p-a.v.p}).slice(0,20);
     if(!L.length) return '';
-    var c=L.map(function(x,i){var A=x.m.a,B=x.m.b;
-      return '<button type="button" class="bt-k bt-tn c'+(i%4)+'" data-tnpg="1"><span class="bt-rn">#'+(i+1)+'</span><div class="bt-kc">'+mono(A.nome,'lg')+mono(B.nome,'lg')+'</div>'
-       +'<div class="bt-kt">'+(x.m.horaConfirmada?hm(x.m.inicio):'hora a confirmar')+'</div><div class="bt-kn">'+esc(A.nome)+' – '+esc(B.nome)+'</div>'
-       +'<span class="bt-vd t'+x.l+'">'+VD[x.l]+' · '+Math.round(x.p*100)+'%</span>'
-       +'<div class="bt-ky"><small>'+esc(x.r.pick.t)+'</small><b>'+fm(1/x.p)+'</b></div></button>'}).join('');
-    return '<div class="bt-pvh"><h2>Apostas em prova</h2><span class="ct">'+L.length+' encontros</span></div><p class="bt-pvs">Encontros de ténis ordenados pela probabilidade, calculada com o Elo geral e do piso. O valor amarelo é a odd mínima que compensa.</p><div class="bt-rk">'+c+'</div>';
+    return '<div class="bt-pvh"><h2>Apostas em prova</h2><span class="ct">'+L.length+'</span></div><p class="bt-pvs">Encontros ordenados pela probabilidade, calculada com o Elo geral e do piso.</p>'+chipsHtml(L)+listHtml(filt(L),L.length,'t');
   }
   function putProva(pg){
     var sec=$('pg-'+pg); if(!sec) return; var id='btProva_'+pg, el=$(id);
     if(!el){el=document.createElement('div');el.id=id;el.className='bt-prova';var ph=sec.querySelector('.ph');ph?ph.after(el):sec.prepend(el)}
     el.innerHTML=pg==='jogos'?provaFut():provaTn();
   }
+  document.addEventListener('click',function(e){var f=e.target.closest&&e.target.closest('[data-btf]'),m=e.target.closest&&e.target.closest('[data-btm]');if(!f&&!m)return;if(f)pvF=f.dataset.btf;if(m)pvMore=!pvMore;['jogos','tenis'].forEach(function(p){if($('pg-'+p)&&!$('pg-'+p).hidden)putProva(p)})});
   var _go2=window.go;window.go=go=function(pg){var r=_go2.apply(this,arguments);try{if(pg==='jogos'||pg==='tenis')putProva(pg)}catch(e){console.error(e)}return r};
   document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-tnpg]');if(t){var l=document.querySelector('#tenisView .tns');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})}});
+
+  // ===== convites, bónus e jogos terminados =====
+  var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+  var UIDR=/^u_[a-z0-9]{8,16}$/;
+  try{var rf=new URLSearchParams(location.search).get('ref');if(rf&&UIDR.test(rf)&&!LS('olRef'))LS('olRef',rf)}catch(e){}
+  window.addEventListener('click',function(e){
+    if(!e.target.closest||!e.target.closest('[data-p9trial]'))return;var ref=LS('olRef');if(!ref||typeof q2Uid!=='function')return;var uid=q2Uid(),of=window.fetch;
+    var w=function(u,o){if(typeof u==='string'&&u.indexOf('/api/acesso?acao=teste')===0)u='/api/acesso?acao=teste&u='+uid+'&ref='+ref;return of.call(window,u,o)};window.fetch=w;setTimeout(function(){if(window.fetch===w)window.fetch=of},4000)
+  },true);
+  var lastClaim=0;
+  async function claim(){
+    if(Date.now()-lastClaim<60000||typeof q2Uid!=='function')return;lastClaim=Date.now();
+    try{var uid=q2Uid(),r=await fetch('/api/acesso?acao=bonus&u='+uid,{cache:'no-store'}),j=await r.json();
+      if(!j||!j.codigo)return;
+      var pl='free';try{pl=p9Plan()}catch(e){}
+      if(pl==='free'){LS(Q1.key,JSON.stringify({c:j.codigo,plano:'pro',exp:j.expira}));var f=await q1Fetch(j.codigo);if(!f||!f.erro){toast('Ganhaste +'+j.dias+' dias de PRO por convidares um amigo');return}}
+      var L=[];try{L=JSON.parse(LS('olBonusCodes')||'[]')}catch(e){}L.push({c:j.codigo,d:j.dias});LS('olBonusCodes',JSON.stringify(L));toast('Ganhaste +'+j.dias+' dias de PRO: o código está em Promoções')
+    }catch(e){}
+  }
+  setTimeout(claim,2500);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')claim()});
+  function prune(){
+    var n=Date.now(),before=0,startedB=window.__btSt||0;now=n;var cut=n-2*36e5,rm=0,st=0;
+    for(var i=jogos.length-1;i>=0;i--){var t=new Date(jogos[i].inicio).getTime();if(t<=cut){jogos.splice(i,1);rm++}else if(t<=n)st++}
+    window.__btSt=st;
+    if(rm||st!==startedB&&startedB!==0){try{refresh()}catch(e){}try{h4Render()}catch(e){}['jogos','tenis'].forEach(function(p){if($('pg-'+p)&&!$('pg-'+p).hidden)putProva(p)});if(typeof renderTenis==='function'&&$('pg-tenis')&&!$('pg-tenis').hidden)try{renderTenis()}catch(e){}}
+    else if(window.__btSt===0&&startedB===0){}
+  }
+  window.__btSt=(function(){var n=Date.now(),c=0;jogos.forEach(function(g){if(new Date(g.inicio).getTime()<=n)c++});return c})();
+  setInterval(prune,60000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')prune()});
+
+  document.addEventListener('click',async function(e){var b=e.target.closest&&e.target.closest('[data-btinv]');if(!b)return;if(typeof q2Uid!=='function')return;var url=location.origin+'/?ref='+q2Uid(),txt='Experimenta a ODDSLAB: apostas com análise e números. Ativa o teste pelo meu link e ficas com 14 dias de PRO.';
+    try{if(navigator.share){await navigator.share({title:'ODDSLAB',text:txt,url:url});return}}catch(x){if(x&&x.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(txt+' '+url);toast('Link de convite copiado')}catch(x){toast(url)}});
+  var _rp=renderPromo;renderPromo=function(){_rp();try{var uid=q2Uid();fetch('/api/acesso?acao=convites&u='+uid,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var el=$('btCv');if(el)el.textContent=(j.amigos?Math.min(j.amigos,j.max||4)+' de '+(j.max||4)+' amigos já ativaram':'Ainda sem amigos: partilha o link e ganha 7 dias por cada um')+(j.pendente?'. Tens +'+(j.pendente*7)+' dias a caminho.':'')}).catch(function(){})}catch(x){}
+    try{var L=JSON.parse(LS('olBonusCodes')||'[]'),box=document.querySelector('#pg-promo .bt-pr');if(box&&L.length)box.insertAdjacentHTML('beforeend','<p class="bt-fine">Códigos de bónus por convites:</p>'+L.map(function(x){return '<span class="bt-tk" style="display:block;padding:12px"><span class="cd" data-btcopy="'+esc(x.c)+'" style="display:inline-flex;border:1.5px dashed var(--bt-y);border-radius:10px;padding:8px 12px;color:var(--bt-y);font-weight:700;cursor:pointer">'+esc(x.c)+' · '+x.d+' dias · copiar</span></span>'}).join(''))}catch(x){}};
 })();
 </script>
 </body></html>
