@@ -2,7 +2,7 @@
 // Uso (num computador com internet):  node tools/emblemas.js /tmp/full.json
 // Lê jogos e "ligas" do JSON completo, procura cada clube na TheSportsDB e lista os que não encontrou.
 const fs = require('fs'); const path = require('path'); const { procurar, escolher } = require('./emblemas-lib.js');
-const T0 = Date.now(), LIMITE = 95 * 60 * 1000; const pool = [];
+const T0 = Date.now(), LIMITE = 35 * 60 * 1000; const pool = [];
 const src = fs.readFileSync(process.argv[2] || '/tmp/full.json', 'utf8');
 const full = JSON.parse(process.argv[2] && process.argv[2].endsWith('.html') ? src.match(/<script type="application\/json" id="app-data">([\s\S]*?)<\/script>/)[1].replace(/<\\\//g, '</') : src);
 const out = path.join(__dirname, '..', 'data', 'emblemas.json');

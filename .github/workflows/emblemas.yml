@@ -21,13 +21,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Procurar emblemas de todas as equipas
+      - name: Completar com logótipos da Wikidata
+        continue-on-error: true
+        timeout-minutes: 40
+        run: node tools/emblemas-wiki.js
+      - name: Procurar o que falta na TheSportsDB
+        continue-on-error: true
+        timeout-minutes: 45
         run: node tools/emblemas.js index.html
       - name: Guardar data/emblemas.json
+        if: always()
         run: |
           git config user.name "oddslab-bot"
           git config user.email "oddslab-bot@users.noreply.github.com"
           git add data/emblemas.json data/ligas.json
           git diff --cached --quiet || git commit -m "Emblemas: mapa gerado automaticamente"
-          git pull --rebase origin main
+          git pull --rebase origin main || git rebase --abort
           git push origin HEAD:main
