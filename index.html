@@ -6154,5 +6154,75 @@ async function procurar(nome, pais, fetchFn = fetch) {
 })();
 </script>
 
+<style id="h4-foco-css">
+.h4-safe{border-color:rgba(22,163,74,.45)}
+.h4-safe .altb-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.h4-safe .altb-h span{font-weight:700;font-size:15px}.h4-safe .altb-h small{color:var(--mut,#6b7280);font-size:12px}
+.h4-safe .altb-r{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.h4-safe .altb-r b{font-size:17px;line-height:1.2}.h4-safe .altb-r .m{text-align:right;font-weight:700;color:#15803d;white-space:nowrap}
+.h4-safe .altb-r .m small{display:block;font-weight:500;color:var(--mut,#6b7280);font-size:12px}
+.h4-safe p{margin:8px 0 0;font-size:13px;color:var(--mut,#6b7280)}
+.h4-low{margin-top:10px}.h4-low summary{cursor:pointer;font-weight:650;font-size:14px;color:var(--mut,#6b7280);padding:8px 0}
+.t2c small:empty{display:none}
+</style>
+<script id="h4-foco">
+(function () {
+  var LVT = function (p) { return p >= 0.8 ? 'Muito provável' : p >= 0.65 ? 'Provável' : 'Equilibrada'; };
+  function safer(g) {
+    var our = pickOf(g), seen = {}, pool = g.apostas.slice();
+    try { pool = pool.concat(legPool(g)); } catch (e) {}
+    var c = pool.filter(function (a) {
+      if (seen[a.aposta]) return false; seen[a.aposta] = 1;
+      return a.aposta !== our.aposta && !UNDER.test(a.aposta) && !/Resultado exato|Ambas marcam|vence e/.test(a.aposta) && a.prob >= our.prob + 0.04 && a.prob <= 0.9;
+    }).sort(function (x, y) { return y.prob - x.prob; });
+    return c[0] || null;
+  }
+  function tune(g) {
+    var body = document.getElementById('sBody'); if (!body || !g) return;
+    // 1) percentagens baixas fora do cabeçalho
+    var ps = g.prob1x2 || [], sm = body.querySelectorAll('.t2c > div');
+    if (sm.length === 3) {
+      [[sm[0].querySelector('small'), ps[0]], [sm[2].querySelector('small'), ps[2]]].forEach(function (x) { if (x[0] && x[1] < 0.4) x[0].textContent = ''; });
+      var xb = sm[1].querySelector('b'); if (xb && ps[1] < 0.4) xb.textContent = '';
+    }
+    // 2) resumo: só números que ajudam (>= 55%)
+    var dl = body.querySelector('.sumk');
+    if (dl) {
+      var cand = [['Mais de 1,5 golos', 'Mais de 1,5'], ['Mais de 2,5 golos', 'Mais de 2,5']];
+      var fav = ps[0] >= ps[2] ? g.casa : g.fora;
+      cand.push([fav + ' ou empate', fav + ' ou empate']);
+      var keep = cand.map(function (c) { var a = g.apostas.find(function (x) { return x.aposta === c[0]; }); return a ? [c[1], a.prob] : null; })
+        .filter(function (x) { return x && x[1] >= 0.55; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 2);
+      dl.innerHTML = '<div><dt>Resultado provável</dt><dd>' + (g.placares ? esc(g.placares[0].r) : '–') + '</dd></div><div><dt>Golos esperados</dt><dd>' + n1(g.golosEsperados[0] + g.golosEsperados[1]) + '</dd></div>' +
+        keep.map(function (k) { return '<div><dt>' + esc(k[0]) + '</dt><dd>' + pct(k[1]) + '</dd></div>'; }).join('');
+    }
+    // 3) alternativa mais provável
+    var top = body.querySelector('[data-gpanel="res"] .top');
+    var s = safer(g);
+    if (top && s && !body.querySelector('.h4-safe')) {
+      var box = document.createElement('div'); box.className = 'box card h4-safe';
+      box.innerHTML = '<div class="altb-h"><span>Alternativa mais provável</span><small>menos risco</small></div><div class="altb-r"><b>' + esc(s.aposta) + '</b><span class="m">' + LVT(s.prob) + '<small>odd mín. ' + odd(1 / s.prob) + '</small></span></div>' +
+        '<p>Se preferires uma aposta mais tranquila neste jogo, é esta. A odd é mais baixa, por isso confirma sempre que a tua casa paga pelo menos a mínima.</p>' +
+        '<div class="acts" style="margin-top:10px">' + bcLink('data-bc="' + g.id + '|' + esc(s.aposta) + '"') + '</div>';
+      top.insertAdjacentElement('afterend', box);
+      var oa = body.querySelector('.altb:not(.h4-safe)'); if (oa) oa.remove();
+    }
+    // 4) as 12 apostas: esconder as pouco prováveis
+    var ul = body.querySelector('.blist');
+    if (ul && !body.querySelector('.h4-low')) {
+      var lows = [].filter.call(ul.children, function (li) { var b = li.querySelector('[data-pick]'); var a = b && g.apostas[Number(b.dataset.pick)]; return a && a.prob < 0.55 && !a.escolha; });
+      if (lows.length) {
+        var d = document.createElement('details'); d.className = 'h4-low';
+        d.innerHTML = '<summary>Ver ' + lows.length + ' apostas menos prováveis</summary><ul class="blist"></ul>';
+        lows.forEach(function (li) { d.querySelector('ul').appendChild(li); });
+        ul.insertAdjacentElement('afterend', d);
+      }
+      var h = ul.closest('.box'); if (h && h.querySelector('h3')) h.querySelector('h3').textContent = 'As apostas mais prováveis';
+    }
+  }
+  if (typeof openGame === 'function') { var o = openGame; openGame = function (id) { var r = o.apply(this, arguments); try { tune(byId(id)); } catch (e) { console.error(e); } return r; }; }
+})();
+</script>
+
 </body></html>
 </html>
