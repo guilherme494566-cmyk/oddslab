@@ -5763,7 +5763,7 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
   });
 
   // ===== emblemas dos clubes (vão buscar-se uma vez e ficam guardados no aparelho) =====
-  const TBK = 'olTB3'; let TBC = {}; try { TBC = JSON.parse(localStorage.getItem(TBK) || '{}'); } catch {}
+  const TBK = 'olTB4'; let TBC = {}; try { TBC = JSON.parse(localStorage.getItem(TBK) || '{}'); } catch {}
   const TBQ = [], TBP = new Set(); let tbBusy = 0;
   const tbSave = () => { try { localStorage.setItem(TBK, JSON.stringify(TBC)); } catch {} };
   function tbPaint(el, url) { if (!url || el.dataset.ok) return; el.dataset.ok = '1'; const i = new Image(); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.onload = () => { el.textContent = ''; el.appendChild(i); el.classList.add('has'); }; i.src = url; }
@@ -5814,7 +5814,7 @@ function escolher(lista, nome, pais) {
 async function procurar(nome, pais, fetchFn = fetch) {
   let ok = false;
   for (const t of variantes(nome)) {
-    const r = await fetchFn('https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=' + encodeURIComponent(t), { headers: { accept: 'application/json' } });
+    const r = await fetchFn('https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t=' + encodeURIComponent(t), { headers: { accept: 'application/json' } });
     if (!r.ok) throw new Error('http ' + r.status);
     ok = true; const j = await r.json(); const e = escolher((j && j.teams) || [], nome, pais);
     if (e) return e.strBadge + '/small';

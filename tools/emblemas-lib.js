@@ -44,7 +44,7 @@ function escolher(lista, nome, pais) {
 async function procurar(nome, pais, fetchFn = fetch) {
   let ok = false;
   for (const t of variantes(nome)) {
-    const r = await fetchFn('https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=' + encodeURIComponent(t), { headers: { accept: 'application/json' } });
+    const r = await fetchFn('https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t=' + encodeURIComponent(t), { headers: { accept: 'application/json' } });
     if (!r.ok) throw new Error('http ' + r.status);
     ok = true; const j = await r.json(); const e = escolher((j && j.teams) || [], nome, pais);
     if (e) return e.strBadge + '/small';
