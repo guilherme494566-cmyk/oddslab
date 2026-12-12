@@ -2583,6 +2583,12 @@ body.i7-on .lg-bar { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
     <div id="bkBody"></div>
   </section>
 
+  <section id="pg-sports" hidden>
+    <div class="ph"><h1>Modalidades</h1></div>
+    <p class="lead">Escolhe a modalidade. Cada uma tem a sua página, o seu método e o seu registo de resultados.</p>
+    <div id="spHub"></div>
+  </section>
+
   <section id="pg-tools" hidden>
     <div class="ph"><h1>Agenda</h1><span id="agNow" class="m"></span></div>
     <p class="lead">O teu plano de apostas, hora a hora. Sabes sempre o que vem a seguir e quando apostar.</p>
@@ -2618,7 +2624,7 @@ body.i7-on .lg-bar { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
   <button type="button" data-pg="res"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg>Resultados</button>
   <button type="button" data-pg="jogos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.2 2.3-1.2 3.7h-4l-1.2-3.7z"/></svg>Futebol</button>
   <button type="button" data-pg="inicio" class="ctr" aria-current="page"><span class="ctr-b"><svg class="hmi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></span>Início</button>
-  <button type="button" data-pg="tenis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.2 3.2 3.2 9.6 0 12.8M18.4 5.6c-3.2 3.2-3.2 9.6 0 12.8"/></svg>Ténis</button>
+  <button type="button" data-pg="sports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Modalidades</button>
   <button type="button" data-pg="ferr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.3-.6-.6-2.3z"/></svg>Ferramentas</button>
 </div></nav>
 <div class="toast" id="toast" hidden role="status"></div>
@@ -6791,7 +6797,7 @@ header{border-bottom:1px solid var(--bd)}
     return '<section id="btRk"><div class="bt-sh"><h2>Apostas em destaque</h2><button type="button" data-pg="jogos">Ver todas</button></div><div class="bt-rk">'+c+'</div><p class="bt-fine">O valor a amarelo é a odd mínima que compensa pela nossa estimativa. Se a tua casa pagar menos, não vale a pena.</p></section>';
   }
   function chips(){
-    return '<div class="bt-chips" id="btChips"><button type="button" class="bt-chip on"><i>✦</i>Para ti</button><button type="button" class="bt-chip" data-pg="jogos"><i>⚽</i>Futebol</button><button type="button" class="bt-chip" data-pg="tenis"><i>🎾</i>Ténis</button><button type="button" class="bt-chip pr" data-pg="promo"><i>🎟</i>Promoções <b>novo</b></button></div>';
+    return '<div class="bt-chips" id="btChips"><button type="button" class="bt-chip on"><i>✦</i>Para ti</button><button type="button" class="bt-chip" data-pg="jogos"><i>⚽</i>Futebol</button><button type="button" class="bt-chip" data-pg="tenis"><i>🎾</i>Ténis</button><button type="button" class="bt-chip" data-pg="basquete"><i>🏀</i>Basquetebol</button><button type="button" class="bt-chip pr" data-pg="promo"><i>🎟</i>Promoções <b>novo</b></button></div>';
   }
   function banner(){
     return '<button type="button" class="bt-pbn" data-pg="promo"><span class="gf">🎟</span><span><b>Promoções ODDSLAB</b><small>7 dias de PRO grátis e códigos de acesso</small></span><em>Ver</em></button>';
@@ -7114,9 +7120,43 @@ header{border-bottom:1px solid var(--bd)}
     el.innerHTML=st+games+hist+est+'<p class="foot">Probabilidades estimadas, não certezas. Em prova: ainda não há resultados suficientes para provar que o método funciona. Aposta só o que podes perder. 18+</p>'}
   PAGES.push('basquete');P9PG.basquete='pro';
   var _g=go;go=function(pg){var r=_g(pg);if(pg==='basquete'&&p9Rank()>=P9R.pro)render();return r};
-  var i=MXT.findIndex(function(x){return x[0]==='dados'});
-  MXT.splice(i>-1?i:MXT.length,0,['basquete','Basquetebol (em prova)','NBA, EuroLeague e Liga Betclic. Só com critérios apertados.','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>']);
-  try{mxHome()}catch(_){}
+})();
+</script>
+<style id="h7-css">
+.hm-r .sports2,.sports2{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#spHub{display:grid;gap:12px;margin-top:14px}
+@media(min-width:760px){#spHub{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.spc{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;text-align:left;padding:16px;width:100%}
+.spc-i{grid-row:1/4;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--accbg,rgba(245,190,60,.14));color:var(--acc,#f5be3c)}
+.spc-i svg{width:28px;height:28px}
+.spc b{font-size:18px}.spc small{opacity:.75;font-size:13px;line-height:1.35}
+.spc-t{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.spc-t i{font-style:normal;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid rgba(127,127,127,.35)}
+.spc-t i.ep{border-color:var(--acc,#f5be3c);color:var(--acc,#f5be3c)}
+</style>
+<script id="h7-sports">
+/* Registo de modalidades: para acrescentar uma nova, faz OL_SPORTS.push({id,pg,nome,desc,tags,icon,n}) e cria a secao #pg-<pg>. */
+var OL_SPORTS=[
+ {id:'fut',pg:'jogos',nome:'Futebol',desc:'Ligas europeias, probabilidades e apostas do dia.',tags:['Grátis + PRO'],icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.2 2.3-1.2 3.7h-4l-1.2-3.7z"/>',n:function(){var o=(D.jogos||[]).filter(function(g){return T(g.inicio)>Date.now()-3*36e5});return o.length+(o.length===1?' jogo':' jogos')}},
+ {id:'ten',pg:'tenis',nome:'Ténis',desc:'ATP e WTA com Elo por superfície.',tags:['PRO'],icon:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.2 3.2 3.2 9.6 0 12.8M18.4 5.6c-3.2 3.2-3.2 9.6 0 12.8"/>',n:function(){var n=D.tenisN!=null?D.tenisN:((D.tenis&&D.tenis.jogos)||[]).filter(function(m){return T(m.inicio)>Date.now()-3*36e5}).length;return n+(n===1?' encontro':' encontros')}},
+ {id:'bsk',pg:'basquete',nome:'Basquetebol',desc:'NBA, EuroLeague e Liga Betclic. Critérios apertados.',tags:['PRO','Em prova'],icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>',n:function(){var b=D.basquete||{},n=D.basqueteN!=null?D.basqueteN:(b.jogos||[]).filter(function(m){return T(m.inicio)>Date.now()-3*36e5}).length;return n+(n===1?' aposta':' apostas')}}
+];
+(function(){
+  var SVG=function(ic){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg>'};
+  function hub(){var el=document.getElementById('spHub');if(!el)return;
+    el.innerHTML=OL_SPORTS.map(function(x,i){return '<button type="button" class="spc card" data-pg="'+x.pg+'" style="--i:'+i+'"><span class="spc-i">'+SVG(x.icon)+'</span><b>'+x.nome+'</b><small>'+x.desc+' <span class="m">'+x.n()+'</span></small><span class="spc-t">'+x.tags.map(function(t){return '<i'+(/prova/i.test(t)?' class="ep"':'')+'>'+t+'</i>'}).join('')+'</span></button>'}).join('')}
+  function tiles(){var el=document.querySelector('.sports2');if(!el)return;
+    el.innerHTML=OL_SPORTS.map(function(x){return '<button type="button" class="sp2 card" data-pg="'+x.pg+'"><span class="sp2-i">'+SVG(x.icon)+'</span><b>'+x.nome+'</b><small'+(x.id==='fut'?' id="nFut"':x.id==='ten'?' id="nTen"':'')+'>'+x.n()+'</small></button>'}).join('')}
+  PAGES.push('sports');
+  var di=DOCK.indexOf('tenis');if(di>-1)DOCK[di]='sports';
+  var _g=go;go=function(pg){var r=_g(pg);
+    if(pg==='sports')hub();
+    if(pg==='tenis'||pg==='basquete'){var b=document.querySelector('.dock [data-pg="sports"]');if(b&&!document.querySelector('.dock [aria-current="page"]'))b.setAttribute('aria-current','page');
+      var d=DOCK.indexOf('sports'),ind=document.getElementById('ind');if(ind&&d>-1){ind.style.opacity=1;ind.style.transform='translateX('+d*100+'%)'}
+      if(b)b.setAttribute('aria-current','page')}
+    return r};
+  var _r=renderInicio;renderInicio=function(){_r();tiles()};
+  try{tiles()}catch(_){}
 })();
 </script>
 </body></html>
