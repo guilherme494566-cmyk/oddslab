@@ -2650,7 +2650,7 @@ function verd(g, a) {
   const bx = (r.baixasChave || []).filter((x) => x.estado === 'confirmada').length; if (bx) w.push(`${bx} ${bx > 1 ? 'baixas importantes' : 'baixa importante'}`);
   if (g.aviso) w.unshift(String(g.aviso));
   const l = s >= 78 ? 5 : s >= 68 ? 4 : s >= 58 ? 3 : s >= 48 ? 2 : 1;
-  return { l, t: VD[l], why: w.slice(0, 2).join(' · ') };
+  return { l, s, t: VD[l], why: w.slice(0, 2).join(' · ') };
 }
 const sig = (p, txt = true, g = null) => { const v = g ? verd(g, g.apostas && g.apostas.find((x) => Math.abs(x.prob - p) < 1e-9)) : null, l = v ? v.l : lvl(p); return `<span class="sig t${l}"><i aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></i>${txt ? (v ? v.t : LV[l]) + ' · ' + pct(p) : pct(p)}</span>`; };
 const pbar = (p) => `<span class="pbar t${lvl(p)}"><i style="--w:${Math.round(p * 100)}%"></i></span>`;
@@ -6681,6 +6681,16 @@ header{border-bottom:1px solid var(--bd)}
 .vd-why{margin:8px 2px 0;font-size:13px;line-height:1.4;color:var(--muted)}.vd-why b{color:var(--text)}
 .h4-pn small.vdw{font-weight:700;font-size:11.5px;letter-spacing:0;text-transform:none;white-space:nowrap}
 .h4-pn small.vdw.t5{color:var(--pos)}.h4-pn small.vdw.t4{color:#4cc38a}.h4-pn small.vdw.t3{color:var(--bt-y,#e0a800)}.h4-pn small.vdw.t2{color:#f0a23a}.h4-pn small.vdw.t1{color:var(--neg)}
+
+.bt-prova{margin:6px 0 4px}
+.bt-pvh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:18px 0 4px}
+.bt-pvh h2{font-size:23px;margin:0;letter-spacing:-.01em}
+.bt-pvh .ct{font:800 13px var(--m,inherit);color:#12162a;background:var(--bt-y);border-radius:99px;padding:5px 11px;white-space:nowrap}
+.bt-pvs{margin:0 0 6px;color:var(--muted);font-size:13.5px;line-height:1.45}
+.bt-vd{position:relative;z-index:1;font-weight:800;font-size:11.5px;border-radius:99px;padding:3px 10px;background:rgb(255 255 255/.94);white-space:nowrap}
+.bt-vd.t5{color:#0b7a46}.bt-vd.t4{color:#1d8f55}.bt-vd.t3{color:#8a6500}.bt-vd.t2{color:#b4570a}.bt-vd.t1{color:#b3262c}
+.bt-k .bt-pp{position:relative;z-index:1;font:800 12px var(--m,inherit);opacity:.95}
+.bt-tn .bt-kc .tb{font-size:15px}
 </style>
 <script id="h4-bt">
 (function(){
@@ -6815,6 +6825,37 @@ header{border-bottom:1px solid var(--bd)}
     var _h2=window.h4Render;window.h4Render=function(){var r=_h2.apply(this,arguments);setTimeout(prep,80);return r};
     setTimeout(prep,400);
   })();
+
+  // ===== Apostas em prova (Futebol e Ténis) =====
+  function provaFut(){
+    var L=(typeof jogos!=="undefined"?jogos:[]).filter(okG).map(function(g){var a=pickOf(g);return {g:g,a:a,v:verd(g,a)}}).sort(function(x,y){return y.v.s-x.v.s||y.a.prob-x.a.prob}).slice(0,20);
+    if(!L.length) return '';
+    var good=L.filter(function(x){return x.v.l>=4}).length;
+    var c=L.map(function(x,i){var g=x.g,a=x.a;
+      return '<button type="button" class="bt-k c'+(i%4)+'" data-open="'+esc(g.id)+'"><span class="bt-rn">#'+(i+1)+'</span><div class="bt-kc">'+mono(g.casa,'lg')+mono(g.fora,'lg')+'</div>'
+       +'<div class="bt-kt">'+hm(g.inicio)+' · '+esc(dayName(dayKey(new Date(g.inicio))))+'</div><div class="bt-kn">'+esc(g.casa)+' – '+esc(g.fora)+'</div>'
+       +'<span class="bt-vd t'+x.v.l+'">'+x.v.t+' · '+Math.round(a.prob*100)+'%</span>'
+       +'<div class="bt-ky"><small>'+esc(a.aposta)+'</small><b>'+fm(1/Math.max(.05,a.prob))+'</b></div></button>'}).join('');
+    return '<div class="bt-pvh"><h2>Apostas em prova</h2><span class="ct">'+L.length+' em análise</span></div><p class="bt-pvs">As melhores apostas de futebol, ordenadas pelo veredito da análise. '+good+' com veredito Boa ou Muito boa. O valor amarelo é a odd mínima que compensa. Ganhas e perdidas ficam sempre no registo.</p><div class="bt-rk">'+c+'</div>';
+  }
+  function provaTn(){
+    if(typeof tnProb!=='function'||!D.tenis||!D.tenis.jogos) return '';
+    var L=D.tenis.jogos.filter(function(m){return T(m.inicio)>Date.now()-3*36e5}).map(function(m){var r=tnProb(m),p=r.pick.p;return {m:m,r:r,p:p,l:lvl(p)}}).sort(function(a,b){return b.p-a.p}).slice(0,20);
+    if(!L.length) return '';
+    var c=L.map(function(x,i){var A=x.m.a,B=x.m.b;
+      return '<button type="button" class="bt-k bt-tn c'+(i%4)+'" data-tnpg="1"><span class="bt-rn">#'+(i+1)+'</span><div class="bt-kc">'+mono(A.nome,'lg')+mono(B.nome,'lg')+'</div>'
+       +'<div class="bt-kt">'+(x.m.horaConfirmada?hm(x.m.inicio):'hora a confirmar')+'</div><div class="bt-kn">'+esc(A.nome)+' – '+esc(B.nome)+'</div>'
+       +'<span class="bt-vd t'+x.l+'">'+VD[x.l]+' · '+Math.round(x.p*100)+'%</span>'
+       +'<div class="bt-ky"><small>'+esc(x.r.pick.t)+'</small><b>'+fm(1/x.p)+'</b></div></button>'}).join('');
+    return '<div class="bt-pvh"><h2>Apostas em prova</h2><span class="ct">'+L.length+' encontros</span></div><p class="bt-pvs">Encontros de ténis ordenados pela probabilidade, calculada com o Elo geral e do piso. O valor amarelo é a odd mínima que compensa.</p><div class="bt-rk">'+c+'</div>';
+  }
+  function putProva(pg){
+    var sec=$('pg-'+pg); if(!sec) return; var id='btProva_'+pg, el=$(id);
+    if(!el){el=document.createElement('div');el.id=id;el.className='bt-prova';var ph=sec.querySelector('.ph');ph?ph.after(el):sec.prepend(el)}
+    el.innerHTML=pg==='jogos'?provaFut():provaTn();
+  }
+  var _go2=window.go;window.go=go=function(pg){var r=_go2.apply(this,arguments);try{if(pg==='jogos'||pg==='tenis')putProva(pg)}catch(e){console.error(e)}return r};
+  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-tnpg]');if(t){var l=document.querySelector('#tenisView .tns');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})}});
 })();
 </script>
 </body></html>
