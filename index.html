@@ -2637,7 +2637,22 @@ const num = (v) => Number(String(v ?? '').trim().replace(',', '.'));
 const pickOf = (g) => g.apostas.find((x) => x.escolha) || g.apostas[0];
 const lvl = (p) => (p >= 0.75 ? 5 : p >= 0.6 ? 4 : p >= 0.45 ? 3 : p >= 0.3 ? 2 : 1);
 const LV = { 5: 'Muito provável', 4: 'Provável', 3: 'Equilibrada', 2: 'Arriscada', 1: 'Muito arriscada' };
-const sig = (p, txt = true) => { const l = lvl(p); return `<span class="sig t${l}"><i aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></i>${txt ? LV[l] + ' · ' + pct(p) : pct(p)}</span>`; };
+// Veredito da aposta: junta a probabilidade com a análise (modelo, mercado, painel de 15 agentes, avisos). Só usa dados reais do jogo.
+const VD = { 5: 'Muito boa', 4: 'Boa', 3: 'Razoável', 2: 'Arriscada', 1: 'Muito arriscada' };
+function verd(g, a) {
+  a = a || pickOf(g); const r = (g && g.revisao) || {}, pn = r.painel, ev = r.valor && r.valor.ev;
+  let s = a.prob * 100, w = [];
+  if (r.confianca === 'alta') s += 4; else if (r.confianca === 'baixa') s -= 8;
+  if (g.aviso) s -= 8; if (g.qualidade === 'media') s -= 3;
+  if (pn && pn.votos != null) { const v = pn.votos; s += v >= 14 ? 6 : v >= 12 ? 3 : -8; if (pn.discordancia > 0.14) s -= 4; if (pn.unanime) s += 2; w.push(`${v} de ${pn.de || 15} agentes de acordo${pn.unanime ? ', por unanimidade' : ''}`); }
+  else w.push(r.confianca === 'alta' ? 'Modelo e mercado de acordo' : r.confianca === 'baixa' ? 'Modelo e mercado discordam' : r.mercado ? 'Modelo e mercado com pequena diferença' : 'Estimado pelo nosso modelo, sem odds para confirmar');
+  if (typeof ev === 'number') { if (ev >= 0) { s += 2; w.push('Odd real acima da justa'); } else if (ev < -0.03) s -= 5; }
+  const bx = (r.baixasChave || []).filter((x) => x.estado === 'confirmada').length; if (bx) w.push(`${bx} ${bx > 1 ? 'baixas importantes' : 'baixa importante'}`);
+  if (g.aviso) w.unshift(String(g.aviso));
+  const l = s >= 78 ? 5 : s >= 68 ? 4 : s >= 58 ? 3 : s >= 48 ? 2 : 1;
+  return { l, t: VD[l], why: w.slice(0, 2).join(' · ') };
+}
+const sig = (p, txt = true, g = null) => { const v = g ? verd(g, g.apostas && g.apostas.find((x) => Math.abs(x.prob - p) < 1e-9)) : null, l = v ? v.l : lvl(p); return `<span class="sig t${l}"><i aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></i>${txt ? (v ? v.t : LV[l]) + ' · ' + pct(p) : pct(p)}</span>`; };
 const pbar = (p) => `<span class="pbar t${lvl(p)}"><i style="--w:${Math.round(p * 100)}%"></i></span>`;
 const BOOKS = { betclic: { n: 'Betclic', url: 'https://www.betclic.pt/', c: '#e4002b' }, betano: { n: 'Betano', url: 'https://www.betano.pt/', c: '#f0621f' } };
 let BKK = store.get('bk', 'betclic'); if (!BOOKS[BKK]) BKK = 'betclic';
@@ -2725,7 +2740,7 @@ function rowHtml(g, a, idx = 0) {
   return `<button type="button" class="row card${off ? ' off' : ''}" data-open="${g.id}" style="--i:${idx}">
     <span class="meta"><b>${off ? '<span class="live">Ao vivo</span>' : hm(g.inicio)}</b><span class="lg">${flag(g.pais)}${esc(g.liga)}</span>${f && !off ? `<span class="cd" data-cd="${g.inicio}">${cdTxt(T(g.inicio) - Date.now())}</span>` : ''}</span>
     <span class="l"><span class="tt"><span>${mono(g.casa, 'xs')}<em>${hl(g.casa)}</em></span><span>${mono(g.fora, 'xs')}<em>${hl(g.fora)}</em></span></span>
-      <span class="pk">${av ? '<b class="avoid">Evitar este jogo</b>' : `<b>${esc(a.aposta)}</b>${sig(a.prob)}`}</span></span>
+      <span class="pk">${av ? '<b class="avoid">Evitar este jogo</b>' : `<b>${esc(a.aposta)}</b>${sig(a.prob, true, g)}`}</span></span>
     ${av ? '<span></span>' : `<span class="o"><b>${odd(1 / a.prob)}</b><small>odd mín.</small></span>`}
   </button>`;
 }
@@ -2772,7 +2787,7 @@ function renderHome() {
   $('hero').innerHTML = best ? (() => { const { g, a } = best; return `<div class="top card">
     <div class="lab"><b>A mais forte ${day === today ? 'de hoje' : day === tomorrow ? 'de amanhã' : 'do dia'}</b><span>${flag(g.pais)} ${esc(g.liga)} · ${dayLabel(g.inicio)} ${hm(g.inicio)}</span></div>
     <div class="match"><span class="tm">${mono(g.casa)}<b>${esc(g.casa)}</b></span><span class="vs">vs</span><span class="tm">${mono(g.fora)}<b>${esc(g.fora)}</b></span></div>
-    <button type="button" class="pick" data-open="${g.id}"><span><span class="b">${esc(a.aposta)}</span>${sig(a.prob)}</span><span class="odd xl"><small>odd mín.</small><b>${cu(1 / a.prob)}</b></span></button>
+    <button type="button" class="pick" data-open="${g.id}"><span><span class="b">${esc(a.aposta)}</span>${sig(a.prob, true, g)}</span><span class="odd xl"><small>odd mín.</small><b>${cu(1 / a.prob)}</b></span></button>
     <div class="acts">${bcLink(`data-bc="${g.id}|${esc(a.aposta)}"`)}<button type="button" class="btn ghost" data-open="${g.id}">Ver análise</button></div>
   </div>`; })() : '<div class="empty card">Sem jogos por começar.</div>';
   countUp($('hero')); countUp($('kpis'));
@@ -2810,7 +2825,8 @@ function gameHtml(g) {
   <div data-gpanel="res" class="gpanel">
   <div class="top card">
     <div class="lab"><b>A nossa aposta${g.aviso ? ' (com aviso)' : ''}</b><span>${esc(mk(a))}</span></div>
-    <div class="pick"><span><span class="b">${esc(a.aposta)}</span>${sig(a.prob)}</span><span class="odd xl"><small>odd mín.</small><b>${cu(1 / a.prob)}</b></span></div>
+    <div class="pick"><span><span class="b">${esc(a.aposta)}</span>${sig(a.prob, true, g)}</span><span class="odd xl"><small>odd mín.</small><b>${cu(1 / a.prob)}</b></span></div>
+    <p class="vd-why"><b>${verd(g, a).t}</b> · ${esc(verd(g, a).why)}</p>
     <p class="winif"><b>Ganhas se</b> ${esc(explainBet(a.aposta, g))}</p>
     <div class="acts">${bcLink(`data-bc="${g.id}|${esc(a.aposta)}"`)}</div>
   </div>
@@ -3405,7 +3421,7 @@ function renderInicio() {
   $('thermo').innerHTML = `<div class="th-ax"><span>0</span><span>1,5</span><span>2,5</span><span>3,5</span><span>${n1(mx)}</span></div>` + pts.map((g, i) => { const t = g.golosEsperados[0] + g.golosEsperados[1], o = markets(g).all.find((s) => s.t === 'Mais de 2,5 golos'); return `<button type="button" class="th-r" data-open="${g.id}" style="--i:${i}"><span class="th-n">${esc(g.casa)} – ${esc(g.fora)}</span><span class="th-b"><i style="--w:${(t / mx) * 100}%" class="${t >= 3 ? 'hot' : t < 2.3 ? 'cold' : ''}"></i></span><span class="th-v m">${n1(t)}<small>${pct(o.p)} +2,5</small></span></button>`; }).join('') + `<span class="src">Golos esperados por jogo. Barras quentes = jogos para golos, frias = jogos fechados.</span>`;
   // A seguir
   const nx = op.slice(0, 5);
-  $('nextUp').innerHTML = nx.map((g, i) => `<button type="button" class="nu card" data-open="${g.id}" style="--i:${i}"><span class="nu-t m">${hm(g.inicio)}<small>${dayLabel(g.inicio).split(',')[0]}</small></span><span class="nu-g"><b>${esc(g.casa)} – ${esc(g.fora)}</b><small>${flag(g.pais)}${esc(g.liga)} · <span data-cd="${g.inicio}">${cdTxt(new Date(g.inicio).getTime() - Date.now())}</span></small></span><span class="nu-p"><b>${esc(pickOf(g).aposta)}</b>${sig(pickOf(g).prob, false)}</span></button>`).join('');
+  $('nextUp').innerHTML = nx.map((g, i) => `<button type="button" class="nu card" data-open="${g.id}" style="--i:${i}"><span class="nu-t m">${hm(g.inicio)}<small>${dayLabel(g.inicio).split(',')[0]}</small></span><span class="nu-g"><b>${esc(g.casa)} – ${esc(g.fora)}</b><small>${flag(g.pais)}${esc(g.liga)} · <span data-cd="${g.inicio}">${cdTxt(new Date(g.inicio).getTime() - Date.now())}</span></small></span><span class="nu-p"><b>${esc(pickOf(g).aposta)}</b>${sig(pickOf(g).prob, false, g)}</span></button>`).join('');
   // Populares compactos
   const P2 = (D.populares && D.populares.itens) || [];
   $('popMini').innerHTML = P2.slice(0, 3).map((x, i) => `<div class="pm card" style="--i:${i}"><span class="pm-g">${esc(x.casa)} – ${esc(x.fora)}</span><span class="pm-r"><span><small>Público</small><b>${esc(x.publico ? x.publico.aposta : '')}</b><em class="m">${x.nossa != null ? pct(x.nossa) : ''}</em></span><span><small>Nós</small><b class="acc">${esc(x.alt ? x.alt.aposta : '')}</b><em class="m">${x.alt ? pct(x.alt.prob) : ''}</em></span></span></div>`).join('') + (P2.length ? `<button type="button" class="more" data-pg="pop">Ver todos os ${P2.length} populares →</button>` : '');
@@ -4299,7 +4315,7 @@ function renderInicio() {
   const nT = op.filter((g) => dayKey(new Date(g.inicio)) === today).length;
   $('hello').innerHTML = `<div class="hl2"><p class="hl2-t">${sd}. <span>${nT ? nT + (nT > 1 ? ' jogos hoje' : ' jogo hoje') : 'Sem jogos hoje'}, ${op.length} nos próximos dias.</span></p>${statStrip()}</div>`;
   countUp($('hello'));
-  $('nextUp').innerHTML = op.slice(0, 5).map((g, i) => `<button type="button" class="nu card" data-open="${g.id}" style="--i:${i}"><span class="nu-t m">${hm(g.inicio)}<small>${dayLabel(g.inicio).split(',')[0]}</small></span><span class="nu-g"><b>${esc(g.casa)} – ${esc(g.fora)}</b><small>${flag(g.pais)}${esc(g.liga)} · <span data-cd="${g.inicio}">${cdTxt(T(g.inicio) - Date.now())}</span></small></span><span class="nu-p"><b>${esc(pickOf(g).aposta)}</b>${sig(pickOf(g).prob, false)}</span></button>`).join('') || '<div class="empty card">Sem jogos por começar.</div>';
+  $('nextUp').innerHTML = op.slice(0, 5).map((g, i) => `<button type="button" class="nu card" data-open="${g.id}" style="--i:${i}"><span class="nu-t m">${hm(g.inicio)}<small>${dayLabel(g.inicio).split(',')[0]}</small></span><span class="nu-g"><b>${esc(g.casa)} – ${esc(g.fora)}</b><small>${flag(g.pais)}${esc(g.liga)} · <span data-cd="${g.inicio}">${cdTxt(T(g.inicio) - Date.now())}</span></small></span><span class="nu-p"><b>${esc(pickOf(g).aposta)}</b>${sig(pickOf(g).prob, false, g)}</span></button>`).join('') || '<div class="empty card">Sem jogos por começar.</div>';
   $('tiles').innerHTML = [['valor', 'Comparar odds', 'vale a pena?', 'golos'], ['mult', 'Múltiplas', 'odd à medida', 'margem'], ['dados', 'Dados', 'tabelas', 'cantos'], ['tools', 'Agenda', 'hora a hora', 'ht']]
     .map(([pg, t, s, ic], i) => `<button type="button" class="tile card" data-pg="${pg}" style="--i:${i}"><span class="ti-i">${ico(ic, 20)}</span><b>${t}</b><small>${s}</small></button>`).join('');
   const nTn = ((D.tenis && D.tenis.jogos) || []).filter((m) => T(m.inicio) > Date.now() - 3 * 3600e3).length;
@@ -5710,7 +5726,7 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
     return `<button type="button" class="h4-card" data-open="${esc(g.id)}" style="--c:${col(a.prob)};--p:${p}" aria-label="${esc(g.casa)} contra ${esc(g.fora)}: ${esc(a.aposta)}, ${p}% de probabilidade">
       <div class="h4-crs">${mono(g.casa, 'md')}${mono(g.fora, 'md')}</div>
       <div class="h4-mid"><small><span class="h4-lgw" data-lg="${esc(g.liga)}">${flag(g.pais)}</span><span>${esc(g.liga)} · ${dayName(dayKey(new Date(g.inicio)))} ${hm(g.inicio)}</span></small><b>${esc(g.casa)} – ${esc(g.fora)}</b><span class="h4-pick">${esc(a.aposta)}</span></div>
-      <div class="h4-pn"><b>${p}<sup>%</sup></b><small>prob.</small></div><i class="h4-bar"></i></button>`;
+      <div class="h4-pn"><b>${p}<sup>%</sup></b><small class="vdw t${verd(g, a).l}">${verd(g, a).t}</small></div><i class="h4-bar"></i></button>`;
   }
   function results() {
     const H = (D.historico || []).filter((x) => x.tipo === 'escolha' && !x.teste && (x.resultado === 'won' || x.resultado === 'lost'));
@@ -6661,6 +6677,10 @@ header{border-bottom:1px solid var(--bd)}
 :root[data-tema] body{background:transparent!important}
 :root[data-tema="claro"] .bt-dots i{background:#cdd5ea}
 :root[data-tema="claro"] .bt-dots i.on{background:var(--bt-r)}
+
+.vd-why{margin:8px 2px 0;font-size:13px;line-height:1.4;color:var(--muted)}.vd-why b{color:var(--text)}
+.h4-pn small.vdw{font-weight:700;font-size:11.5px;letter-spacing:0;text-transform:none;white-space:nowrap}
+.h4-pn small.vdw.t5{color:var(--pos)}.h4-pn small.vdw.t4{color:#4cc38a}.h4-pn small.vdw.t3{color:var(--bt-y,#e0a800)}.h4-pn small.vdw.t2{color:#f0a23a}.h4-pn small.vdw.t1{color:var(--neg)}
 </style>
 <script id="h4-bt">
 (function(){
