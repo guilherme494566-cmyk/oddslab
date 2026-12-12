@@ -6941,7 +6941,7 @@ header{border-bottom:1px solid var(--bd)}
 
   // ===== resultados reais (football-data via /api/jogos): estado, golos e liquidação =====
   var LV={};
-  function sameT(a,b){a=nrm(a);b=nrm(b);return !!a&&!!b&&(a===b||a.indexOf(b)>-1||b.indexOf(a)>-1)}
+  function sameT(a,b){var al=function(x){return String(x).replace(/wolverhampton( wanderers)?/g,'wolves').replace(/\butd\b/g,'united').replace(/\bnott(ingham|m)?\b.*forest|nottingham/g,'nottingham')};a=al(nrm(a));b=al(nrm(b));return !!a&&!!b&&(a===b||a.indexOf(b)>-1||b.indexOf(a)>-1)}
   function evalPick(a,g,s){if(!a||!s)return null;var h=s[0],f=s[1],t=String(a.aposta),m;
     if(m=t.match(/^(Mais|Menos) de ([\d,\.]+) golos$/)){var L=parseFloat(m[2].replace(',','.')),T2=h+f;return (m[1]==='Mais'?T2>L:T2<L)?'won':'lost'}
     if(m=t.match(/^(.+) \(empate anula\)$/)){var c=sameT(m[1],g.casa),o=sameT(m[1],g.fora);if(c===o)return null;var d=c?h-f:f-h;return d>0?'won':d===0?'void':'lost'}
