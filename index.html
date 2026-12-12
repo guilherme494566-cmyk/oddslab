@@ -6240,5 +6240,120 @@ async function procurar(nome, pais, fetchFn = fetch) {
   };
 })();
 </script>
+<style id="h4-desafio-css">
+.dz{display:grid;gap:14px}.dz-c{padding:16px;border-radius:22px;background:var(--s1);border:1px solid var(--bd);display:grid;gap:12px}
+.dz-c h3{margin:0;font-size:17px}.dz-c p{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}.dz-c p b{color:var(--text)}
+.dz-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.dz-big{font:800 34px var(--mono);letter-spacing:-.02em}.dz-big small{font:600 13px system-ui;color:var(--muted);margin-left:6px}
+.dz-bar{height:10px;border-radius:10px;background:var(--s3);overflow:hidden}.dz-bar i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--acc2),#16a34a)}
+.dz-pick{padding:14px;border-radius:16px;border:1.5px solid var(--bd2);background:var(--s2);display:grid;gap:6px}.dz-pick b{font-size:18px;line-height:1.2}.dz-pick small{color:var(--muted);font-size:12.5px}
+.dz-in{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dz-in label{display:grid;gap:5px;font-size:12px;font-weight:650;color:var(--muted)}
+.dz-in input{min-height:48px;padding:0 12px;border-radius:14px;border:1.5px solid var(--bd2);background:var(--s3);color:var(--text);font:750 18px var(--mono);width:100%;box-sizing:border-box}
+.dz-bt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dz-bt button,.dz-b1{min-height:48px;border-radius:14px;border:0;font:750 15px system-ui;cursor:pointer}
+.dz-w{background:#16a34a;color:#fff}.dz-l{background:#ef4444;color:#fff}.dz-v{background:var(--s3);color:var(--text);border:1px solid var(--bd2)!important}
+.dz-b1{background:var(--acc2);color:#1a1400;padding:0 16px}.dz-g{background:var(--s3);color:var(--text);border:1px solid var(--bd2)!important}
+.dz-tb{display:grid;gap:6px;font-size:14px}.dz-tb div{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px}.dz-tb .h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dz-h{display:grid;gap:6px;font-size:13.5px}.dz-h div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}
+.dz-h .w{color:#16a34a;font-weight:700}.dz-h .l{color:#ef4444;font-weight:700}.dz-warn{padding:12px;border-radius:14px;background:rgb(239 68 68/.1);color:var(--text);font-size:13px;line-height:1.45}
+.dz-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--s3)}.dz-seg button{min-height:40px;border:0;border-radius:11px;background:transparent;color:var(--muted);font:700 13px system-ui;cursor:pointer}.dz-seg button[aria-pressed=true]{background:var(--s1);color:var(--text);box-shadow:0 1px 4px rgb(0 0 0/.15)}
+.dz-home{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;margin:12px 0;border-radius:20px;border:1px solid var(--bd);background:var(--s1);color:var(--text);font:inherit;cursor:pointer}
+.dz-home b{display:block;font-size:16px}.dz-home small{color:var(--muted);font-size:12.5px}.dz-home svg{flex:none;width:34px;height:34px;padding:7px;border-radius:12px;background:var(--accbg);stroke:var(--acc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;box-sizing:border-box}
+</style>
+<script id="h4-desafio">
+(function () {
+  var KEY = 'olDes1', ALVO = 30;
+  var def = function () { return { ativo: false, banca0: 5, saldo: 5, passo: 0, modo: 'tudo', hist: [], ciclos: [], levantar: 10 }; };
+  var S = def();
+  try { var r = localStorage.getItem(KEY); if (r) S = Object.assign(def(), JSON.parse(r)); } catch (e) {}
+  var save = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  var $ = function (id) { return document.getElementById(id); };
+  var eur = function (v) { return (Math.round(v * 100) / 100).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; };
+  var f1 = function (v) { return String(v).replace('.', ','); };
+  var hoje = function () { return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Lisbon' }); };
+  function taxa() { try { var h = histStats(); return h && h.n >= 20 ? h.rate : 0.7; } catch (e) { return 0.7; } }
+  function sugestao() {
+    try {
+      var open = jogos.filter(function (g) { return !g.aviso && g.apostas && !g._lock && new Date(g.inicio).getTime() > Date.now(); });
+      var b = bestOf(open); if (!b) return null;
+      var a = pickOf(b.g), alt = null;
+      b.g.apostas.forEach(function (x) { if (x.aposta !== a.aposta && !UNDER.test(x.aposta) && !/Resultado exato|Ambas marcam|vence e/.test(x.aposta) && x.prob >= a.prob + 0.04 && x.prob <= 0.9 && (!alt || x.prob > alt.prob)) alt = x; });
+      return { g: b.g, a: a, alt: alt };
+    } catch (e) { return null; }
+  }
+  function proxStake() { return S.saldo; }
+  function render() {
+    var el = $('dzBody'); if (!el) return;
+    var p = taxa(), pc = Math.round(p * 100), done = S.ciclos.length;
+    var sug = sugestao(), jaHoje = S.hist.some(function (h) { return h.d === hoje(); });
+    var tot = S.ciclos.reduce(function (t, c) { return t + c.res; }, 0), inv = S.ciclos.reduce(function (t, c) { return t + c.banca0; }, 0);
+    var h = '';
+    if (!S.ativo) {
+      h += '<div class="dz-c"><h3>Começar um desafio</h3><p>Uma aposta por dia. Se ganhas, reinvestes e sobes um degrau, até ao <b>degrau ' + ALVO + '</b>. Se perdes, o desafio acaba e começas outro quando quiseres. Tudo fica guardado só neste aparelho.</p>' +
+        '<div class="dz-in"><label>Valor inicial (€)<input id="dzB0" type="number" inputmode="decimal" min="1" step="1" value="' + S.banca0 + '"></label><label>Levantar o lucro no degrau<input id="dzLev" type="number" inputmode="numeric" min="1" max="' + ALVO + '" step="1" value="' + S.levantar + '"></label></div>' +
+        '<div class="dz-seg"><button type="button" data-dz-m="tudo" aria-pressed="' + (S.modo === 'tudo') + '">Reinvestir tudo</button><button type="button" data-dz-m="metade" aria-pressed="' + (S.modo === 'metade') + '">Reinvestir só o lucro / 2</button></div>' +
+        '<button type="button" class="dz-b1" data-dz="start">Começar o desafio</button></div>';
+    } else {
+      var stake = proxStake();
+      h += '<div class="dz-c"><div class="dz-top"><div><small style="color:var(--muted)">Degrau</small><div class="dz-big">' + S.passo + '<small>de ' + ALVO + '</small></div></div><div style="text-align:right"><small style="color:var(--muted)">Vais apostar</small><div class="dz-big" style="font-size:26px">' + eur(stake) + '</div></div></div><div class="dz-bar"><i style="width:' + (100 * S.passo / ALVO) + '%"></i></div>' +
+        '<p>Saldo do desafio: <b>' + eur(S.saldo) + '</b> · investiste <b>' + eur(S.banca0) + '</b> · lucro por levantar: <b>' + eur(S.saldo - S.banca0) + '</b></p></div>';
+      if (S.passo >= S.levantar) h += '<div class="dz-warn">Chegaste ao degrau em que definiste levantar o lucro. <b>Levantar agora garante ' + eur(S.saldo - S.banca0) + ' de lucro.</b> Continuar arrisca tudo isto numa só aposta.</div>';
+      h += '<div class="dz-c"><h3>Aposta de hoje</h3>';
+      if (sug) {
+        h += '<div class="dz-pick"><small>' + esc(sug.g.casa) + ' – ' + esc(sug.g.fora) + ' · ' + esc(sug.g.liga) + ' · ' + hm(sug.g.inicio) + '</small><b>' + esc(sug.a.aposta) + '</b><small>Probabilidade ' + Math.round(sug.a.prob * 100) + '% · odd mínima ' + f1((1 / sug.a.prob).toFixed(2)) + '</small></div>';
+        if (sug.alt) h += '<div class="dz-pick"><small>Com menos risco</small><b>' + esc(sug.alt.aposta) + '</b><small>Probabilidade ' + Math.round(sug.alt.prob * 100) + '% · odd mínima ' + f1((1 / sug.alt.prob).toFixed(2)) + '</small></div>';
+      } else h += '<p>Sem aposta disponível agora. Volta quando houver jogos por começar.</p>';
+      h += '<div class="dz-in"><label>Jogo e aposta<input id="dzJ" type="text" placeholder="ex.: Benfica ou empate" value="' + (sug ? esc(sug.a.aposta) : '') + '"></label><label>Odd da tua casa<input id="dzO" type="number" inputmode="decimal" min="1.01" step="0.01" placeholder="' + (sug ? f1((1 / sug.a.prob).toFixed(2)) : '1,50') + '"></label></div>' +
+        '<p>Só apostes se a odd da tua casa for <b>igual ou superior à odd mínima</b>. Sem isso o desafio perde valor esperado.</p>' + (jaHoje ? '<p><b>Já registaste uma aposta hoje.</b> O desafio é uma por dia.</p>' : '') +
+        '<div class="dz-bt"><button type="button" class="dz-w" data-dz="w">Ganhei</button><button type="button" class="dz-v" data-dz="v">Devolvida</button><button type="button" class="dz-l" data-dz="l">Perdi</button></div>' +
+        (S.passo > 0 ? '<button type="button" class="dz-b1 dz-g" data-dz="cash">Levantar ' + eur(S.saldo - S.banca0) + ' de lucro e acabar</button>' : '') + '</div>';
+      var o = 1.45, rows = [3, 5, 10, 15, 20, 30].map(function (k) { var pr = Math.pow(p, k) * 100; return '<div><span>Degrau ' + k + '</span><b>' + eur(S.banca0 * Math.pow(o, k)) + '</b><b>' + (pr < 0.1 ? '<0,1%' : pr.toFixed(1).replace('.', ',') + '%') + '</b></div>'; }).join('');
+      h += '<div class="dz-c"><h3>A verdade sobre as probabilidades</h3><p>Com o acerto real do ODDSLAB (<b>' + pc + '%</b>) e odd média de 1,45, a chance de acertar <b>k seguidas</b> cai depressa:</p><div class="dz-tb"><div class="h"><span>Degrau</span><span>Ficas com</span><span>Probab.</span></div>' + rows + '</div>' +
+        '<p>É por isso que o plano mais sensato é <b>levantar o lucro cedo</b> (por exemplo no degrau ' + S.levantar + ') e começar outro desafio. Chegar ao ' + ALVO + ' é possível, mas é muito raro.</p></div>';
+    }
+    if (S.hist.length) h += '<div class="dz-c"><h3>Apostas deste desafio</h3><div class="dz-h">' + S.hist.slice().reverse().slice(0, 30).map(function (x) { return '<div><span>' + esc(x.d.slice(5).split('-').reverse().join('/')) + ' · ' + esc(x.j) + ' @ ' + f1(x.o) + '</span><span class="' + (x.r === 'w' ? 'w' : x.r === 'l' ? 'l' : '') + '">' + (x.r === 'w' ? 'Ganhou' : x.r === 'l' ? 'Perdeu' : 'Devolvida') + '</span></div>'; }).join('') + '</div></div>';
+    if (done) h += '<div class="dz-c"><h3>Balanço dos teus desafios</h3><p>' + done + ' desafio' + (done > 1 ? 's' : '') + ' · investido <b>' + eur(inv) + '</b> · resultado total <b style="color:' + (tot >= 0 ? '#16a34a' : '#ef4444') + '">' + (tot >= 0 ? '+' : '') + eur(tot) + '</b>.</p><p>Este número é o que interessa: o lucro só existe depois de contares os desafios que acabaram em derrota.</p>' +
+      '<div class="dz-h">' + S.ciclos.slice().reverse().slice(0, 12).map(function (c) { return '<div><span>' + esc(c.d.slice(5).split('-').reverse().join('/')) + ' · degrau ' + c.passo + ' · ' + (c.fim === 'cash' ? 'levantado' : c.fim === 'perdeu' ? 'perdeu' : 'fechado') + '</span><span class="' + (c.res >= 0 ? 'w' : 'l') + '">' + (c.res >= 0 ? '+' : '') + eur(c.res) + '</span></div>'; }).join('') + '</div><button type="button" class="dz-b1 dz-g" data-dz="reset">Apagar todo o registo</button></div>';
+    h += '<p class="dz-c" style="font-size:12px">Estimativas, não certezas. Apostas para maiores de 18. Só joga o que podes perder. Linha Vida (SICAD): 1414.</p>';
+    el.innerHTML = h;
+  }
+  function fim(tipo) {
+    var res = tipo === 'cash' ? S.saldo - S.banca0 : tipo === 'perdeu' ? -S.banca0 : 0;
+    S.ciclos.push({ d: hoje(), banca0: S.banca0, passo: S.passo, fim: tipo, res: res });
+    var b0 = S.banca0, lev = S.levantar, m = S.modo, cs = S.ciclos; S = def(); S.ciclos = cs; S.banca0 = b0; S.saldo = b0; S.levantar = lev; S.modo = m; save();
+  }
+  document.addEventListener('click', function (e) {
+    var m = e.target.closest('[data-dz-m]'); if (m) { S.modo = m.dataset.dzM; save(); render(); return; }
+    var b = e.target.closest('[data-dz]'); if (!b) return; var k = b.dataset.dz;
+    if (k === 'start') { var v = parseFloat(String($('dzB0').value).replace(',', '.')), l = parseInt($('dzLev').value, 10); if (!(v >= 1)) return toast('Valor inicial mínimo: 1 €'); S.banca0 = v; S.saldo = v; S.levantar = Math.min(ALVO, Math.max(1, l || 10)); S.ativo = true; S.passo = 0; S.hist = []; save(); render(); return; }
+    if (k === 'reset') { if (confirm('Apagar todo o registo do desafio?')) { S = def(); save(); render(); } return; }
+    if (k === 'cash') { fim('cash'); render(); toast('Lucro levantado'); return; }
+    if (k === 'w' || k === 'l' || k === 'v') {
+      var o = parseFloat(String($('dzO').value).replace(',', '.')), j = ($('dzJ').value || 'Aposta').trim();
+      if (k !== 'l' && !(o > 1)) return toast('Escreve a odd da tua casa');
+      if (!(o > 1)) o = 1.01;
+      S.hist.push({ d: hoje(), j: j, o: o, r: k, s: S.saldo });
+      if (k === 'l') { fim('perdeu'); render(); toast('Desafio terminado. Podes recomeçar.'); return; }
+      if (k === 'w') {
+        var lucro = S.saldo * (o - 1); S.saldo = S.modo === 'tudo' ? S.saldo + lucro : S.saldo + lucro / 2; S.passo++;
+        if (S.passo >= ALVO) { fim('cash'); S.ciclos[S.ciclos.length - 1].fim = 'completo'; save(); render(); toast('Chegaste ao degrau ' + ALVO); return; }
+      }
+      save(); render();
+    }
+  });
+  var MODEL = '<div class="ph"><div><button type="button" class="lnk" data-pg="inicio">← Início</button><h1>Desafio da escada</h1></div></div><p class="lead">Uma aposta por dia, reinvestindo o que ganhas. Regista as apostas e vê o balanço real.</p><div class="dz" id="dzBody"></div>';
+  var m = document.querySelector('main'), ref = document.getElementById('pg-escada') || document.getElementById('pg-mult');
+  if (m && ref && !$('pg-desafio')) { var s = document.createElement('section'); s.id = 'pg-desafio'; s.hidden = true; s.innerHTML = MODEL; ref.after(s); }
+  if (typeof PAGES !== 'undefined' && PAGES.indexOf('desafio') < 0) PAGES.push('desafio');
+  var _go = go; go = function (pg) { if (pg === 'desafio') render(); return _go.apply(this, arguments); };
+  var ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4v-5h4v-5h4V5h4"/></svg>';
+  function card() {
+    var host = document.getElementById('pg-inicio'); if (!host || $('dzHome')) return;
+    var ref2 = $('mxHome'); var b = document.createElement('button'); b.type = 'button'; b.id = 'dzHome'; b.className = 'dz-home'; b.setAttribute('data-pg', 'desafio');
+    b.innerHTML = ICO + '<span><b>Desafio da escada</b><small>Uma aposta por dia, reinvestindo o lucro, até ao degrau 30</small></span>';
+    if (ref2) ref2.before(b); else host.appendChild(b);
+  }
+  card(); setTimeout(card, 600);
+})();
+</script>
+
 </body></html>
 </html>
