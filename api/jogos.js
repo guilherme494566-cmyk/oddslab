@@ -20,12 +20,12 @@ module.exports = async (req, res) => {
     const jogos = (j.matches || []).filter((m) => LIGAS[m.competition && m.competition.code]).map((m) => ({
       id: m.id,
       liga: LIGAS[m.competition.code], codigo: m.competition.code, pais: PAIS[m.competition.code],
-      inicio: m.utcDate, estado: m.status, jornada: m.matchday || null,
+      inicio: m.utcDate, estado: m.status, minuto: m.minute || null, jornada: m.matchday || null,
       casa: (m.homeTeam && (m.homeTeam.shortName || m.homeTeam.name)) || 'A definir',
       fora: (m.awayTeam && (m.awayTeam.shortName || m.awayTeam.name)) || 'A definir',
       golos: m.score && m.score.fullTime && m.score.fullTime.home != null ? [m.score.fullTime.home, m.score.fullTime.away] : null,
     }));
-    res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=3600');
+    res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=120');
     res.statusCode = 200;
     res.end(JSON.stringify({ atualizado: new Date().toISOString(), fonte: 'football-data.org', jogos }));
   } catch (e) {

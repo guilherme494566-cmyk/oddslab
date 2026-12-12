@@ -6729,6 +6729,10 @@ header{border-bottom:1px solid var(--bd)}
 .bt-lm i{display:block;width:64px;height:4px;border-radius:9px;background:var(--bd2);overflow:hidden}.bt-lm i u{display:block;height:100%;background:var(--bt-r,#e2383f);border-radius:9px}
 .bt-ln{margin:8px 2px 0;color:var(--faint);font-size:12px;line-height:1.4}
 @media (prefers-reduced-motion:reduce){.bt-dot{animation:none}}
+
+.bt-sc{display:block;font:800 17px/1 var(--m,inherit);letter-spacing:.02em;margin-bottom:3px;color:var(--tx)}
+.bt-nw{font-style:normal;font-weight:700;font-size:11px;margin-left:4px;padding:1px 7px;border-radius:99px;background:var(--s3);white-space:nowrap}
+.bt-nw.won{color:#37d67a}.bt-nw.lost{color:var(--bt-r,#e2383f)}.bt-nw.void{color:var(--tx2,#9aa3c0)}
 </style>
 <script id="h4-bt">
 (function(){
@@ -6931,9 +6935,35 @@ header{border-bottom:1px solid var(--bd)}
     }catch(e){}
   }
   setTimeout(claim,2500);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')claim()});
+
+  // ===== resultados reais (football-data via /api/jogos): estado, golos e liquidação =====
+  var LV={};
+  function sameT(a,b){a=nrm(a);b=nrm(b);return !!a&&!!b&&(a===b||a.indexOf(b)>-1||b.indexOf(a)>-1)}
+  function evalPick(a,g,s){if(!a||!s)return null;var h=s[0],f=s[1],t=String(a.aposta),m;
+    if(m=t.match(/^(Mais|Menos) de ([\d,\.]+) golos$/)){var L=parseFloat(m[2].replace(',','.')),T2=h+f;return (m[1]==='Mais'?T2>L:T2<L)?'won':'lost'}
+    if(m=t.match(/^(.+) \(empate anula\)$/)){var c=sameT(m[1],g.casa),o=sameT(m[1],g.fora);if(c===o)return null;var d=c?h-f:f-h;return d>0?'won':d===0?'void':'lost'}
+    if(m=t.match(/^Vitória (.+)$/)){var c2=sameT(m[1],g.casa),o2=sameT(m[1],g.fora);if(c2===o2)return null;return (c2?h>f:f>h)?'won':'lost'}
+    return null}
+  function ddmm(s){var d=new Date(s);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)}
+  function provAdd(e){if(!D.historico)D.historico=[];if(D.historico.some(function(x){return x.id===e.id}))return false;D.historico.push(e);return true}
+  function provLoad(){var ch=false;try{var L=JSON.parse(LS('olProv')||'[]'),lim=Date.now()-4*864e5;L=L.filter(function(e){return new Date(e.inicio).getTime()>lim});L.forEach(function(e){if(provAdd(e))ch=true});localStorage.setItem('olProv',JSON.stringify(L))}catch(x){}return ch}
+  function provSave(e){try{var L=JSON.parse(LS('olProv')||'[]');if(!L.some(function(x){return x.id===e.id}))L.push(e);localStorage.setItem('olProv',JSON.stringify(L))}catch(x){}}
+  function afterChange(){try{refresh()}catch(e){}try{h4Render()}catch(e){}try{putLive()}catch(e){}['jogos','tenis'].forEach(function(p){if($('pg-'+p)&&!$('pg-'+p).hidden)try{putProva(p)}catch(e){}});if(typeof renderRes==='function'&&$('pg-res')&&!$('pg-res').hidden)try{renderRes()}catch(e){}}
+  function settle(){var ch=0,got=[];
+    for(var i=jogos.length-1;i>=0;i--){var g=jogos[i],lv=LV[g.id];if(!lv||lv.e!=='FINISHED'||!lv.g)continue;
+      var a=(g.apostas||[]).find(function(x){return x.escolha}),r=a&&evalPick(a,g,lv.g);
+      if(r){var e={data:ddmm(g.inicio),jogo:g.casa+' – '+g.fora,aposta:a.aposta,oddMinima:a.oddMinima||+(1/a.prob).toFixed(2),resultado:r,tipo:'escolha',prob:a.prob,placar:lv.g[0]+'-'+lv.g[1],id:g.id,liga:g.liga,pais:g.pais,inicio:g.inicio,apostas:g.apostas,mercado:a.mercado||'Resultado final',provisorio:true};if(provAdd(e)){provSave(e);got.push(e)}}
+      jogos.splice(i,1);ch++}
+    if(ch){afterChange();got.forEach(function(e){toast((e.resultado==='won'?'Ganhou: ':e.resultado==='void'?'Reembolso: ':'Perdeu: ')+e.jogo+' ('+e.placar+')')})}}
+  function lvFetch(){if(location.protocol==='file:')return Promise.resolve();return fetch('/api/jogos',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.jogos)return;var nl={};j.jogos.forEach(function(m){if(['IN_PLAY','LIVE','PAUSED','FINISHED'].indexOf(m.estado)<0)return;var g=findOurs(m);if(g)nl[g.id]={e:m.estado,g:m.golos,min:m.minuto}});LV=nl;window.__LV=nl;settle();try{putLive()}catch(e){}}).catch(function(e){console.error('lv',e)})}
+  function lvNeed(){var n=Date.now();return jogos.some(function(g){var t=new Date(g.inicio).getTime();return t<=n&&t>n-4*36e5})}
+  if(provLoad())setTimeout(afterChange,0);
+  lvFetch();
+  setInterval(function(){if(!document.hidden&&lvNeed())lvFetch()},60000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')lvFetch()});
   function prune(){
-    var n=Date.now(),before=0,startedB=window.__btSt||0;now=n;var cut=n-2*36e5,rm=0,st=0;
-    for(var i=jogos.length-1;i>=0;i--){var t=new Date(jogos[i].inicio).getTime();if(t<=cut){jogos.splice(i,1);rm++}else if(t<=n)st++}
+    var n=Date.now(),before=0,startedB=window.__btSt||0;now=n;var rm=0,st=0;
+    for(var i=jogos.length-1;i>=0;i--){var t=new Date(jogos[i].inicio).getTime(),lv=LV[jogos[i].id],cut=n-(lv&&lv.e!=='FINISHED'?3:2)*36e5;if(t<=cut||(lv&&lv.e==='FINISHED')){jogos.splice(i,1);rm++}else if(t<=n)st++}
     window.__btSt=st;
     if(rm||st!==startedB&&startedB!==0){try{refresh()}catch(e){}try{h4Render()}catch(e){}['jogos','tenis'].forEach(function(p){if($('pg-'+p)&&!$('pg-'+p).hidden)putProva(p)});if(typeof renderTenis==='function'&&$('pg-tenis')&&!$('pg-tenis').hidden)try{renderTenis()}catch(e){}}
     else if(window.__btSt===0&&startedB===0){}
@@ -6950,10 +6980,10 @@ header{border-bottom:1px solid var(--bd)}
   // ===== jogos a decorrer: secção própria, fora da lista normal =====
   function minEst(g){var m=Math.floor((Date.now()-new Date(g.inicio).getTime())/6e4);if(m<0)m=0;if(m<=45)return {t:m+"'",p:m/95,x:m<1?"1'":m+"'"};if(m<=60)return {t:'Intervalo',p:.5,x:'Intervalo'};var r=Math.min(m-15,95);return {t:(r>90?'90+':r)+"'",p:Math.min(r/95,1),x:''}}
   function liveHtml(){
-    var n=Date.now(),L=(typeof jogos!=="undefined"?jogos:[]).filter(function(g){var t=new Date(g.inicio).getTime();return g.apostas&&t<=n&&t>n-2*36e5});
+    var n=Date.now(),L=(typeof jogos!=="undefined"?jogos:[]).filter(function(g){var t=new Date(g.inicio).getTime();return g.apostas&&t<=n&&t>n-3*36e5&&!(LV[g.id]&&LV[g.id].e==='FINISHED')&&(t>n-2*36e5||LV[g.id])});
     if(!L.length) return '';
-    var tot=L.length,all=window.__btLA;if(!all)L=L.slice(0,4);return '<div class="bt-live"><div class="bt-lh"><span class="bt-dot"></span><h2>A decorrer</h2><span class="ct" style="margin-left:auto;font:800 13px var(--m,inherit);background:var(--s3);border-radius:99px;padding:4px 10px">'+tot+'</span></div><div class="bt-lc">'+L.map(function(g){var m=minEst(g),a=pickOf(g);
-      return '<div class="bt-l"><span class="bt-cs">'+mono(g.casa,'xs')+mono(g.fora,'xs')+'</span><span class="bt-lt"><b>'+esc(g.casa)+' – '+esc(g.fora)+'</b><small>Aposta feita antes do jogo: '+esc(a.aposta)+'</small></span><span class="bt-lm"><b>'+m.t+'</b><i><u style="width:'+Math.round(m.p*100)+'%"></u></i></span></div>'}).join('')+(tot>4?'<button type="button" class="bt-more" data-btla="1">'+(all?'Ver menos':'Ver os '+tot+' jogos')+'</button>':'')+'</div><p class="bt-ln">Minuto estimado pela hora de início, não é em direto. As apostas fecham quando o jogo começa; o resultado entra no registo no dia seguinte.</p></div>';
+    var tot=L.length,all=window.__btLA;if(!all)L=L.slice(0,4);return '<div class="bt-live"><div class="bt-lh"><span class="bt-dot"></span><h2>A decorrer</h2><span class="ct" style="margin-left:auto;font:800 13px var(--m,inherit);background:var(--s3);border-radius:99px;padding:4px 10px">'+tot+'</span></div><div class="bt-lc">'+L.map(function(g){var m=minEst(g),a=pickOf(g),lv=LV[g.id],sc='',tag='';if(lv){if(lv.g)sc=lv.g[0]+' – '+lv.g[1];if(lv.e==='PAUSED'){m={t:'Intervalo',p:.5}}else if(lv.min){m={t:lv.min+"'",p:Math.min(lv.min/95,1)}}else{m={t:m.t,p:m.p}}var r0=a.escolha?evalPick(a,g,lv.g):null;if(r0)tag=' <em class="bt-nw '+r0+'">'+(r0==='won'?'a ganhar agora':r0==='void'?'reembolso agora':'a perder agora')+'</em>'}
+      return '<div class="bt-l"><span class="bt-cs">'+mono(g.casa,'xs')+mono(g.fora,'xs')+'</span><span class="bt-lt"><b>'+esc(g.casa)+' – '+esc(g.fora)+'</b><small>Aposta feita antes do jogo: '+esc(a.aposta)+tag+'</small></span><span class="bt-lm">'+(sc?'<strong class="bt-sc">'+sc+'</strong>':'')+'<b>'+m.t+'</b><i><u style="width:'+Math.round(m.p*100)+'%"></u></i></span></div>'}).join('')+(tot>4?'<button type="button" class="bt-more" data-btla="1">'+(all?'Ver menos':'Ver os '+tot+' jogos')+'</button>':'')+'</div><p class="bt-ln">'+(Object.keys(LV).length?'Resultado e estado vêm da football-data.org e atualizam a cada minuto (podem ter alguns minutos de atraso). Quando o jogo acaba, sai daqui e a aposta entra no registo e nas estatísticas. Nos jogos sem cobertura o minuto é estimado.':'Minuto estimado pela hora de início, não é em direto. As apostas fecham quando o jogo começa; o resultado entra no registo no dia seguinte.')+'</p></div>';
   }
   function putLive(){var sec=$('pg-jogos');if(!sec)return;var el=$('btLive');if(!el){el=document.createElement('div');el.id='btLive';var ph=sec.querySelector('.ph');ph?ph.after(el):sec.prepend(el)}if(!$('btLive').dataset.o){var pv=$('btProva_jogos');if(pv)pv.before(el);$('btLive').dataset.o=1}el.innerHTML=liveHtml();
     var list=$('list');if(list){[].forEach.call(list.querySelectorAll('.row.off'),function(r){r.remove()});[].forEach.call(list.querySelectorAll('.rows'),function(r){if(!r.children.length){var p=r.previousElementSibling;if(p&&/lg-h|dayh/.test(p.className))p.remove();r.remove()}});[].forEach.call(list.querySelectorAll('.lgrp'),function(g){if(!g.querySelector('.row'))g.remove()})}}
