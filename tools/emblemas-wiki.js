@@ -31,12 +31,20 @@ async function logo(termo0, pais, tipo) {
     const ord = cands.map((c, i) => ({ c, p: (pw.some((w) => (c.description || '').includes(w)) ? 0 : 1) * 100 + i })).sort((a, b) => a.p - b.p);
     if (pais && pw.length && !ord.some((o) => o.p < 100) && cands.length > 1) { /* sem confirmação de país e ambíguo: tenta mesmo assim só o primeiro */ }
     for (const { c } of ord.slice(0, 3)) {
-      const e = await get({ action: 'wbgetentities', ids: c.id, props: 'claims' });
+      const e = await get({ action: 'wbgetentities', ids: c.id, props: 'claims|sitelinks' });
       await esp(150);
       const cl = e && e.entities && e.entities[c.id] && e.entities[c.id].claims && e.entities[c.id].claims.P154;
       const v = cl && cl.find((x) => x.rank !== 'deprecated' && x.mainsnak && x.mainsnak.datavalue);
       LOG.push({ q: termo, id: c.id, p154: !!v });
       if (v) return ficheiro(v.mainsnak.datavalue.value);
+      // sem P154: imagem principal da página da Wikipédia (o logótipo do clube), só se for svg/png
+      const sl = e && e.entities && e.entities[c.id] && e.entities[c.id].sitelinks, tit = sl && ((sl.enwiki && sl.enwiki.title) || (sl.ptwiki && sl.ptwiki.title));
+      if (tit && tipo !== 'liga') {
+        const w = await fetch('https://' + (sl.enwiki ? 'en' : 'pt') + '.wikipedia.org/w/api.php?' + new URLSearchParams({ action: 'query', prop: 'pageimages', piprop: 'name', titles: tit, format: 'json', redirects: '1' }), { headers: UA }).then((r) => r.json()).catch(() => null);
+        await esp(150);
+        const pg = w && w.query && Object.values(w.query.pages || {})[0];
+        if (pg && pg.pageimage && /\.(svg|png)$/i.test(pg.pageimage) && !/(stadium|estadio|estádio|map|flag)/i.test(pg.pageimage)) { LOG.push({ q: termo, wiki: pg.pageimage }); return ficheiro(pg.pageimage); }
+      }
     }
   }
   return '';

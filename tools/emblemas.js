@@ -21,7 +21,8 @@ async function ligas() {
   const porId = {};
   for (const [k, id] of Object.entries(LID)) { try { await new Promise((r) => setTimeout(r, 2300)); const r = await fetch('https://www.thesportsdb.com/api/v1/json/123/lookupleague.php?id=' + id); const j = await r.json(); const x = (j.leagues || [])[0]; if (x && x.strSport === 'Soccer' && (x.strBadge || x.strLogo)) { porId[k] = (x.strBadge || x.strLogo) + '/small'; console.log('liga id', id, '->', x.strLeague); } } catch (e) { console.log('liga id ' + id + ' ' + e.message); } }
   const m = { ...porId }; for (const [k, ns] of Object.entries(LMAP)) if (!m[k]) { const n = ns.find((x) => raw[x]); if (n) m[k] = raw[n]; }
-  fs.writeFileSync(out, JSON.stringify({ ...m, _raw: raw }));
+  let antes = {}; try { antes = JSON.parse(fs.readFileSync(out, 'utf8')); } catch {}
+  fs.writeFileSync(out, JSON.stringify({ ...m, ...Object.fromEntries(Object.entries(antes).filter(([k]) => k !== '_raw')), _raw: raw }));
   console.log(Object.keys(m).length + ' ligas ligadas; ' + Object.keys(raw).length + ' ligas no total');
 }
 for (const n of JSON.parse(fs.readFileSync(path.join(__dirname, 'emblemas-extra.json'), 'utf8'))) if (!eq.has(n)) eq.set(n, null);
