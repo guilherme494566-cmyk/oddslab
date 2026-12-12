@@ -17,11 +17,15 @@ async function get(params) {
 }
 const ficheiro = (v) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(String(v).replace(/ /g, '_')) + '?width=96';
 
-async function logo(termo, pais, tipo) {
+const LOG = [];
+const ALIASW = { 'Ajax': 'AFC Ajax', 'Augsburg': 'FC Augsburg', 'Brighton & Hove Albion': 'Brighton & Hove Albion F.C.', 'Feyenoord': 'Feyenoord', 'Groningen': 'FC Groningen', 'Heerenveen': 'SC Heerenveen', 'Monaco': 'AS Monaco FC', 'NEC': 'N.E.C. Nijmegen', 'Nottingham Forest': 'Nottingham Forest F.C.', 'Sassuolo': 'U.S. Sassuolo Calcio', 'Sint-Truiden': 'Sint-Truidense V.V.', 'Sparta Roterdão': 'Sparta Rotterdam', 'Telstar': 'SC Telstar', 'Twente': 'FC Twente', 'Utrecht': 'FC Utrecht', 'Willem II': 'Willem II', 'Wolves': 'Wolverhampton Wanderers F.C.', 'Urawa Reds': 'Urawa Red Diamonds', 'The Strongest': 'Club The Strongest', 'Águilas Doradas': 'Águilas Doradas Rionegro', 'Pasto': 'Deportivo Pasto', "O'Higgins": "O'Higgins F.C.", 'Banfield': 'Club Atlético Banfield', 'Fortuna Sittard': 'Fortuna Sittard', 'Colo-Colo': 'Colo-Colo', 'Kalamata': 'Kalamata F.C.', 'GAIS': 'GAIS' };
+async function logo(termo0, pais, tipo) {
+  const termo = ALIASW[termo0] || termo0;
   for (const lang of ['en', 'pt']) {
     const s = await get({ action: 'wbsearchentities', search: termo, language: lang, uselang: lang, type: 'item', limit: '10' });
     await esp(150);
     const cands = (s && s.search || []).filter((x) => tipo === 'liga' ? /football|soccer/i.test(x.description || '') && /league|liga|division|championship|cup/i.test((x.description || '') + ' ' + (x.label || '')) : /(football|soccer)/i.test(x.description || '') && /club|team|association/i.test(x.description || ''));
+    LOG.push({ q: termo, lang, tipo, achados: (s && s.search || []).slice(0, 6).map((x) => x.label + ' | ' + (x.description || '')), aceites: cands.length });
     if (!cands.length) continue;
     const pw = PAIS[pais] || [];
     const ord = cands.map((c, i) => ({ c, p: (pw.some((w) => (c.description || '').includes(w)) ? 0 : 1) * 100 + i })).sort((a, b) => a.p - b.p);
@@ -31,6 +35,7 @@ async function logo(termo, pais, tipo) {
       await esp(150);
       const cl = e && e.entities && e.entities[c.id] && e.entities[c.id].claims && e.entities[c.id].claims.P154;
       const v = cl && cl.find((x) => x.rank !== 'deprecated' && x.mainsnak && x.mainsnak.datavalue);
+      LOG.push({ q: termo, id: c.id, p154: !!v });
       if (v) return ficheiro(v.mainsnak.datavalue.value);
     }
   }
@@ -60,5 +65,6 @@ async function logo(termo, pais, tipo) {
   const fl = path.join(raiz, 'data', 'ligas.json'); const lg = lerJSON('data/ligas.json', {}); let nl = 0;
   for (const [k, [q, p]] of Object.entries(LI)) { if (lg[k]) continue; try { const u = await logo(q, p, 'liga'); if (u) { lg[k] = u; nl++; } } catch (er) { console.log('erro liga', k, er.message); } }
   fs.writeFileSync(fl, JSON.stringify(lg));
+  try { fs.writeFileSync(path.join(raiz, 'data', 'emblemas-log.json'), JSON.stringify(LOG.filter((x) => x.tipo === 'liga' || x.id || ALIASW[x.q] || true).slice(-400))); } catch {}
   console.log('ligas novas', nl, 'total', Object.keys(lg).filter((k) => k !== '_raw').length);
 })();
