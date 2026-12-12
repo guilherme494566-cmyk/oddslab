@@ -68,11 +68,31 @@ module.exports = async (req, res) => {
       const [lock] = await R.pipe([['SET', 'push:dia:' + hoje, String(agora), 'NX', 'EX', String(3 * 86400)]]);
       if (lock !== 'OK') return send(res, 200, { estado: 'ja-enviado' });
       const nFree = gratis(full, agora).size, nPro = fut.filter((g) => g.plano !== 'elite').length, nAll = fut.length;
-      const tip = full.escada && full.escada.tip && !full.escada.tip._lock;
-      const msgPor = (s) => { const p = efetivo(s); return { title: 'Saíram as apostas de hoje', body: p === 'free' ? `Já podes ver as ${nFree} apostas grátis do dia.` : `${p === 'elite' ? nAll : nPro} apostas do dia${tip ? ' · A tip da Escada já saiu' : ''}.`, url: '/?app=1', tag: 'apostas-' + hoje }; };
+      const esc = full.escada, tip = esc && esc.tip && !esc.tip._lock, md = full.multiplaDia && Array.isArray(full.multiplaDia.pernas) && full.multiplaDia.pernas.length ? full.multiplaDia : null;
+      // resultados de ontem (so ganhas e perdidas, apostas simples reais)
+      const ont = new Date(agora - 864e5).toLocaleDateString('pt-PT', { timeZone: 'Europe/Lisbon', day: '2-digit', month: '2-digit' }).replace(/\s/g, '');
+      const hy = (full.historico || []).filter((h) => (h.tipo || 'escolha') === 'escolha' && !h.teste && h.data === ont && (h.resultado === 'won' || h.resultado === 'lost'));
+      const ganhas = hy.filter((h) => h.resultado === 'won').length, ontem = hy.length >= 3 ? `Ontem: ${ganhas} em ${hy.length} apostas certas. ` : '';
+      const dia = Math.floor(agora / 864e5);
+      const V = [
+        (n, free) => ({ title: 'Já saíram as apostas de hoje 🎯', body: ontem + (free ? `Vê as ${n} apostas grátis antes dos jogos começarem.` : `${n} apostas do dia à tua espera.`) }),
+        (n, free) => ({ title: 'As apostas de hoje já cá estão', body: ontem + (free ? `${n} escolhas grátis, com a análise completa.` : `${n} apostas analisadas, prontas a ver.`) }),
+        (n, free) => ({ title: 'Hoje há jogo, e há números 📊', body: ontem + (free ? `As ${n} apostas grátis de hoje já estão publicadas.` : `Já podes ver as ${n} apostas de hoje.`) }),
+        (n, free) => ({ title: 'Novas apostas na ODDSLAB', body: ontem + (free ? `Abre a app e vê as ${n} apostas grátis do dia.` : `${n} apostas novas. Abre e escolhe as tuas.`) }),
+      ];
+      const msgPor = (s) => { const p = efetivo(s), free = p === 'free', n = free ? nFree : p === 'elite' ? nAll : nPro, m = V[dia % V.length](n, free); return { ...m, url: '/?app=1', tag: 'apostas-' + hoje }; };
       const r = await disparar(await todos(), msgPor);
-      await R.pipe([['HSET', 'cfg', 'pushUlt', JSON.stringify({ dia: hoje, ...r })]]);
-      return send(res, 200, { estado: 'enviado', ...r });
+      // segundo aviso, só para planos pagos: Múltipla do dia e/ou Escada
+      let r2 = null;
+      if (md || tip) {
+        const partes = [];
+        if (md) partes.push(`Múltipla do dia (odd justa ${String(md.oddJusta).replace('.', ',')})`);
+        if (tip) partes.push(`tip da Escada (passo ${(esc.passo || 0) + 1} de ${esc.alvo || 10})`);
+        const tit = md && tip ? 'A Múltipla do dia e a Escada já saíram' : md ? 'A Múltipla do dia está pronta 🔥' : 'A tip da Escada já saiu 🪜';
+        r2 = await disparar((await todos()).filter((s) => efetivo(s) !== 'free'), () => ({ title: tit, body: partes.join(' e ') + '. Exclusivo PRO.', url: '/?app=1', tag: 'pro-' + hoje }));
+      }
+      await R.pipe([['HSET', 'cfg', 'pushUlt', JSON.stringify({ dia: hoje, ...r, pro: r2 })]]);
+      return send(res, 200, { estado: 'enviado', ...r, pro: r2 });
     }
     if (q.acao === 'enviar') {
       if (req.method !== 'POST') return send(res, 405, { erro: 'Usa POST.' });

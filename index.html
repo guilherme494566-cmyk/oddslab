@@ -6223,6 +6223,10 @@ async function procurar(nome, pais, fetchFn = fetch) {
 .av-card svg{flex:none;width:34px;height:34px;padding:7px;border-radius:12px;background:var(--s3);stroke:var(--acc2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .av-card>span{flex:1;min-width:0}.av-card b{display:block;font-size:15px}.av-card small{color:var(--muted);font-size:12.5px;line-height:1.4;display:block}
 .av-b{flex:none;min-height:42px;padding:0 14px;border-radius:13px;border:0;background:var(--acc2);color:#1a1400;font:800 14px system-ui;cursor:pointer}.av-b.g{background:var(--s3);color:var(--text);border:1px solid var(--bd2)}
+.av-pop{position:fixed;inset:0;z-index:99990;display:grid;align-items:end;background:rgb(0 0 0/.5)}.av-pop[hidden]{display:none}
+.av-sh{background:var(--s1);color:var(--text);border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));display:grid;gap:12px;max-width:560px;width:100%;margin:0 auto;box-shadow:0 -10px 40px rgb(0 0 0/.3)}
+.av-sh h3{margin:0;font-size:22px;line-height:1.2}.av-sh ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:14.5px}.av-sh li{display:flex;gap:10px;align-items:flex-start}.av-sh li i{font-style:normal;color:#16a34a;font-weight:800}
+.av-sh .av-b{min-height:52px;font-size:16px;border-radius:15px}.av-sh small{color:var(--muted);text-align:center}.av-nx{border:0;background:none;color:var(--muted);font:600 14px system-ui;padding:8px;cursor:pointer}
 .av-x{flex:none;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px}
 </style>
 <script id="h4-avisos">
@@ -6273,8 +6277,19 @@ async function procurar(nome, pais, fetchFn = fetch) {
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-av]'); if (!b) return; var a = b.dataset.av;
-    if (a === 'on') ativar(); else if (a === 'off') desativar(); else if (a === 'no') { ls('olAvNo', '1'); refresh(); }
+    if (a === 'pon') { fechaPop(); ativar(); } else if (a === 'pno') fechaPop(); else if (a === 'on') ativar(); else if (a === 'off') desativar(); else if (a === 'no') { ls('olAvNo', '1'); refresh(); }
   });
+
+  function popup() {
+    if (!AV.sup || inside() || AV.on || AV.perm !== 'default' || (AV.ios && !AV.std) || document.getElementById('avPop')) return;
+    var n = Number(ls('olAvPopN') || 0), t = Number(ls('olAvPopT') || 0);
+    if (n >= 3 || ls('olAvNo') === '1' || Date.now() - t < 3 * 864e5) return;
+    var el = document.createElement('div'); el.id = 'avPop'; el.className = 'av-pop';
+    el.innerHTML = '<div class="av-sh" role="dialog" aria-modal="true" aria-label="Ativar avisos"><h3>🔔 Não percas as apostas de hoje</h3><ul><li><i>✓</i><span>Aviso quando saem as <b>apostas do dia</b></span></li><li><i>✓</i><span>Quando a <b>Múltipla do dia</b> está pronta (PRO)</span></li><li><i>✓</i><span>Quando sai a tip da <b>Escada</b> (PRO)</span></li></ul><button type="button" class="av-b" data-av="pon">Ativar avisos</button><button type="button" class="av-nx" data-av="pno">Agora não</button><small>Um ou dois avisos por dia. Desligas quando quiseres.</small></div>';
+    document.body.appendChild(el); ls('olAvPopN', String(n + 1)); ls('olAvPopT', String(Date.now()));
+  }
+  function fechaPop() { var e = document.getElementById('avPop'); if (e) e.remove(); }
+  setTimeout(function () { try { popup(); } catch (e) {} }, 3500);
   estado();
 })();
 </script>
