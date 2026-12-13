@@ -7133,20 +7133,31 @@ header{border-bottom:1px solid var(--bd)}
 .spc-t{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .spc-t i{font-style:normal;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid rgba(127,127,127,.35)}
 .spc-t i.ep{border-color:var(--acc,#f5be3c);color:var(--acc,#f5be3c)}
+.spc,.sports2 .sp2{--sc:#f5be3c;border-top:3px solid var(--sc)!important;background-image:linear-gradient(160deg,color-mix(in srgb,var(--sc) 14%,transparent),transparent 60%)}
+.spc .spc-i,.sports2 .sp2 .sp2-i{color:var(--sc)!important;background:color-mix(in srgb,var(--sc) 16%,transparent)!important}
+.sports2 .sp2 .sp2-i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:0}
+.sports2 .sp2 .sp2-i svg{width:22px;height:22px}
+.spc-t i.ep{border-color:var(--sc)!important;color:var(--sc)!important}
+.spc:hover,.sports2 .sp2:hover{border-color:var(--sc)!important}
+#pg-tenis .ph h1,#pg-basquete .ph h1,#pg-sports .ph h1{position:relative;padding-bottom:8px}
+#pg-tenis .ph h1::after,#pg-basquete .ph h1::after{content:"";position:absolute;left:0;bottom:0;width:44px;height:4px;border-radius:4px;background:var(--pc)}
+#pg-tenis{--pc:#c8e04a}#pg-basquete{--pc:#ff8a3d}
+#pg-basquete .bk-pr i{background:#ff8a3d!important}
+#pg-basquete .tn-pick small{color:#ff8a3d}
 </style>
 <script id="h7-sports">
 /* Registo de modalidades: para acrescentar uma nova, faz OL_SPORTS.push({id,pg,nome,desc,tags,icon,n}) e cria a secao #pg-<pg>. */
 var OL_SPORTS=[
- {id:'fut',pg:'jogos',nome:'Futebol',desc:'Ligas europeias, probabilidades e apostas do dia.',tags:['Grátis + PRO'],icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.2 2.3-1.2 3.7h-4l-1.2-3.7z"/>',n:function(){var o=(D.jogos||[]).filter(function(g){return T(g.inicio)>Date.now()-3*36e5});return o.length+(o.length===1?' jogo':' jogos')}},
- {id:'ten',pg:'tenis',nome:'Ténis',desc:'ATP e WTA com Elo por superfície.',tags:['PRO'],icon:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.2 3.2 3.2 9.6 0 12.8M18.4 5.6c-3.2 3.2-3.2 9.6 0 12.8"/>',n:function(){var n=D.tenisN!=null?D.tenisN:((D.tenis&&D.tenis.jogos)||[]).filter(function(m){return T(m.inicio)>Date.now()-3*36e5}).length;return n+(n===1?' encontro':' encontros')}},
- {id:'bsk',pg:'basquete',nome:'Basquetebol',desc:'NBA, EuroLeague e Liga Betclic. Critérios apertados.',tags:['PRO','Em prova'],icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>',n:function(){var b=D.basquete||{},n=D.basqueteN!=null?D.basqueteN:(b.jogos||[]).filter(function(m){return T(m.inicio)>Date.now()-3*36e5}).length;return n+(n===1?' aposta':' apostas')}}
+ {id:'fut',pg:'jogos',c:'#34d27b',nome:'Futebol',desc:'Ligas europeias, probabilidades e apostas do dia.',tags:['Grátis + PRO'],icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.2 2.3-1.2 3.7h-4l-1.2-3.7z"/>',n:function(){var o=(D.jogos||[]).filter(function(g){return T(g.inicio)>Date.now()-3*36e5});return o.length+(o.length===1?' jogo':' jogos')}},
+ {id:'ten',pg:'tenis',c:'#c8e04a',nome:'Ténis',desc:'ATP e WTA com Elo por superfície.',tags:['PRO'],icon:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.2 3.2 3.2 9.6 0 12.8M18.4 5.6c-3.2 3.2-3.2 9.6 0 12.8"/>',n:function(){var n=D.tenisN!=null?D.tenisN:((D.tenis&&D.tenis.jogos)||[]).filter(function(m){return T(m.inicio)>Date.now()-3*36e5}).length;return n+(n===1?' encontro':' encontros')}},
+ {id:'bsk',pg:'basquete',c:'#ff8a3d',nome:'Basquetebol',desc:'NBA, EuroLeague e Liga Betclic. Critérios apertados.',tags:['PRO','Em prova'],icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>',n:function(){var b=D.basquete||{},n=D.basqueteN!=null?D.basqueteN:(b.jogos||[]).filter(function(m){return T(m.inicio)>Date.now()-3*36e5}).length;return n+(n===1?' aposta':' apostas')}}
 ];
 (function(){
   var SVG=function(ic){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg>'};
   function hub(){var el=document.getElementById('spHub');if(!el)return;
-    el.innerHTML=OL_SPORTS.map(function(x,i){return '<button type="button" class="spc card" data-pg="'+x.pg+'" style="--i:'+i+'"><span class="spc-i">'+SVG(x.icon)+'</span><b>'+x.nome+'</b><small>'+x.desc+' <span class="m">'+x.n()+'</span></small><span class="spc-t">'+x.tags.map(function(t){return '<i'+(/prova/i.test(t)?' class="ep"':'')+'>'+t+'</i>'}).join('')+'</span></button>'}).join('')}
+    el.innerHTML=OL_SPORTS.map(function(x,i){return '<button type="button" class="spc card" data-pg="'+x.pg+'" style="--i:'+i+';--sc:'+x.c+'"><span class="spc-i">'+SVG(x.icon)+'</span><b>'+x.nome+'</b><small>'+x.desc+' <span class="m">'+x.n()+'</span></small><span class="spc-t">'+x.tags.map(function(t){return '<i'+(/prova/i.test(t)?' class="ep"':'')+'>'+t+'</i>'}).join('')+'</span></button>'}).join('')}
   function tiles(){var el=document.querySelector('.sports2');if(!el)return;
-    el.innerHTML=OL_SPORTS.map(function(x){return '<button type="button" class="sp2 card" data-pg="'+x.pg+'"><span class="sp2-i">'+SVG(x.icon)+'</span><b>'+x.nome+'</b><small'+(x.id==='fut'?' id="nFut"':x.id==='ten'?' id="nTen"':'')+'>'+x.n()+'</small></button>'}).join('')}
+    el.innerHTML=OL_SPORTS.map(function(x){return '<button type="button" class="sp2 card" data-pg="'+x.pg+'" style="--sc:'+x.c+'"><span class="sp2-i">'+SVG(x.icon)+'</span><b>'+x.nome+'</b><small'+(x.id==='fut'?' id="nFut"':x.id==='ten'?' id="nTen"':'')+'>'+x.n()+'</small></button>'}).join('')}
   PAGES.push('sports');
   var di=DOCK.indexOf('tenis');if(di>-1)DOCK[di]='sports';
   var _g=go;go=function(pg){var r=_g(pg);
