@@ -7141,16 +7141,16 @@ header{border-bottom:1px solid var(--bd)}
 .spc:hover,.sports2 .sp2:hover{border-color:var(--sc)!important}
 #pg-tenis .ph h1,#pg-basquete .ph h1,#pg-sports .ph h1{position:relative;padding-bottom:8px}
 #pg-tenis .ph h1::after,#pg-basquete .ph h1::after{content:"";position:absolute;left:0;bottom:0;width:44px;height:4px;border-radius:4px;background:var(--pc)}
-#pg-tenis{--pc:#c8e04a}#pg-basquete{--pc:#ff4d4d}
-#pg-basquete .bk-pr i{background:#ff4d4d!important}
-#pg-basquete .tn-pick small{color:#ff4d4d}
+#pg-tenis{--pc:#c8e04a}#pg-basquete{--pc:#d93636}
+#pg-basquete .bk-pr i{background:#d93636!important}
+#pg-basquete .tn-pick small{color:#d93636}
 </style>
 <script id="h7-sports">
 /* Registo de modalidades: para acrescentar uma nova, faz OL_SPORTS.push({id,pg,nome,desc,tags,icon,n}) e cria a secao #pg-<pg>. */
 var OL_SPORTS=[
  {id:'fut',pg:'jogos',c:'#34d27b',nome:'Futebol',desc:'Ligas europeias, probabilidades e apostas do dia.',tags:['Grátis + PRO'],icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.2 2.3-1.2 3.7h-4l-1.2-3.7z"/>',n:function(){var o=(D.jogos||[]).filter(function(g){return T(g.inicio)>Date.now()-3*36e5});return o.length+(o.length===1?' jogo':' jogos')}},
  {id:'ten',pg:'tenis',c:'#c8e04a',nome:'Ténis',desc:'ATP e WTA com Elo por superfície.',tags:['PRO'],icon:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.2 3.2 3.2 9.6 0 12.8M18.4 5.6c-3.2 3.2-3.2 9.6 0 12.8"/>',n:function(){var n=D.tenisN!=null?D.tenisN:((D.tenis&&D.tenis.jogos)||[]).filter(function(m){return T(m.inicio)>Date.now()-3*36e5}).length;return n+(n===1?' encontro':' encontros')}},
- {id:'bsk',pg:'basquete',c:'#ff4d4d',nome:'Basquetebol',desc:'NBA, EuroLeague e Liga Betclic. Critérios apertados.',tags:['PRO','Em prova'],icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>',n:function(){var b=D.basquete||{},n=D.basqueteN!=null?D.basqueteN:(b.jogos||[]).filter(function(m){return T(m.inicio)>Date.now()-3*36e5}).length;return n+(n===1?' aposta':' apostas')}}
+ {id:'bsk',pg:'basquete',c:'#d93636',nome:'Basquetebol',desc:'NBA, EuroLeague e Liga Betclic. Critérios apertados.',tags:['PRO','Em prova'],icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>',n:function(){var b=D.basquete||{},n=D.basqueteN!=null?D.basqueteN:(b.jogos||[]).filter(function(m){return T(m.inicio)>Date.now()-3*36e5}).length;return n+(n===1?' aposta':' apostas')}}
 ];
 (function(){
   var SVG=function(ic){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg>'};
