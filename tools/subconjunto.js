@@ -8,7 +8,7 @@ const stub = (g) => ({ id: g.id, plano: g.plano, pais: g.pais, liga: g.liga, ini
 const mdTeaser = (m) => (m ? { data: m.data, prob: m.prob, oddJusta: m.oddJusta, n: (m.pernas || []).length || 3, inicio: (m.pernas || [])[0] && m.pernas[0].inicio } : null);
 // Multiplas da app: 2 gratis (risco muito baixo e baixo), 2 PRO (medio e alto) e 1 ELITE (muito alto).
 const planoMult = (m) => { const t = String((m && m.titulo) || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return t.includes('muito alto') ? 'elite' : t.includes('baixo') ? 'free' : 'pro'; };
-const mTeaser = (m) => ({ id: m.id, titulo: m.titulo, plano: planoMult(m), prob: m.prob, n: (m.pernas || []).length, _lock: true });
+const mTeaser = (m) => ({ id: m.id, titulo: m.titulo, tema: m.tema, plano: planoMult(m), prob: m.prob, n: (m.pernas || []).length, inicio: (m.pernas || []).map((x) => x.inicio).sort()[0], _lock: true });
 const multsPara = (full, nivel) => (full.multiplasApp || []).map((m) => { const pl = planoMult(m); const rank = { free: 0, pro: 1, elite: 2 }; return rank[pl] <= nivel ? { ...m, plano: pl } : mTeaser(m); });
 const tmTeaser = (tm) => (tm ? { data: tm.data, prob: tm.prob, oddMinima: tm.oddMinima, inicio: tm.inicio, preco: tm.preco } : null);
 

@@ -6432,8 +6432,8 @@ header{border-bottom:1px solid var(--bd)}
   function mlRisk(t) { t = String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return t.indexOf('muito alto') >= 0 ? 5 : t.indexOf('muito baixo') >= 0 ? 1 : t.indexOf('baixo') >= 0 ? 2 : t.indexOf('alto') >= 0 ? 4 : 3; }
   var ML_LBL = { 1: 'Risco muito baixo', 2: 'Risco baixo', 3: 'Risco médio', 4: 'Risco alto', 5: 'Risco muito alto' };
   function mlCards() {
-    var L = (D.multiplasApp || []).filter(function (m) { return m && m.id !== 'valor' && (m._lock || (m.pernas || []).every(function (x) { return new Date(x.inicio).getTime() > Date.now(); })); });
-    L = L.map(function (m) { return { m: m, r: mlRisk(m.titulo) }; }).sort(function (a, b) { return a.r - b.r; }).slice(0, 5);
+    var L = (D.multiplasApp || []).filter(function (m) { return m && m.id !== 'valor' && ((m._lock && (!m.inicio || new Date(m.inicio).getTime() > Date.now())) || (!m._lock && (m.pernas || []).every(function (x) { return new Date(x.inicio).getTime() > Date.now(); }))); });
+    L = L.map(function (m) { return { m: m, r: mlRisk(m.titulo) }; }).sort(function (a, b) { return a.r - b.r || String(a.m.inicio || (a.m.pernas && a.m.pernas[0] && a.m.pernas[0].inicio) || '').localeCompare(String(b.m.inicio || (b.m.pernas && b.m.pernas[0] && b.m.pernas[0].inicio) || '')); }).slice(0, 16);
     if (!L.length) L = [1, 2, 3, 4, 5].map(function (r) { return { m: { ph: true, plano: r === 5 ? 'elite' : r >= 3 ? 'pro' : 'free' }, r: r }; });
     var sk = '<div class="ml-sk"><i></i><i></i><i></i></div>';
     return L.map(function (o) {
@@ -6443,7 +6443,7 @@ header{border-bottom:1px solid var(--bd)}
       var body;
       if (ph || lock) { body = sk + (pl === 'free' ? '<p class="ml-w">Atualiza todos os dias às 8h</p>' : '<button type="button" class="ml-u" data-p9open="' + (pl === 'elite' ? 'elite' : 'pro') + '">Desbloquear</button>'); }
       else body = '<ul class="ml-l">' + m.pernas.map(function (x) { return '<li><b>' + esc(x.texto || '') + '</b><span>' + esc(x.aposta || '') + '</span></li>'; }).join('') + '</ul>';
-      return '<article class="ml-c mr' + r + (ph || lock ? ' mlk' : '') + '"><div class="ml-h"><span class="ml-pl ' + pl + '">' + (pl === 'free' ? 'Grátis' : pl.toUpperCase()) + '</span>' + meter + '</div><h3>' + ML_LBL[r] + '</h3>' + big + body + '</article>';
+      return '<article class="ml-c mr' + r + (ph || lock ? ' mlk' : '') + '"><div class="ml-h"><span class="ml-pl ' + pl + '">' + (pl === 'free' ? 'Grátis' : pl.toUpperCase()) + '</span>' + meter + '</div><h3>' + ML_LBL[r] + '</h3>' + (m.tema ? '<p class="ml-tm">' + esc(m.tema) + '</p>' : '') + big + body + '</article>';
     }).join('');
   }
   function mlSection() {
@@ -7159,6 +7159,7 @@ header{border-bottom:1px solid var(--bd)}
 .bt-cp i{font-style:normal;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:99px;border:1px solid rgba(246,216,76,.4);color:#f6d84c}
 .bt-tk.soon .bt-tr .bt-ic{color:#d6dcf5}.bt-tk.soon .bt-cp i{border-color:#4a5590;color:#aeb7e0}
 :root[data-tema="claro"] .bt-cp i{color:#8a6200;border-color:#e0a800}
+.ml-tm{margin:-2px 0 6px;font-size:12.5px;opacity:.78;font-weight:600}
 </style>
 <script id="h7-sports">
 /* Registo de modalidades: para acrescentar uma nova, faz OL_SPORTS.push({id,pg,nome,desc,tags,icon,n}) e cria a secao #pg-<pg>. */
