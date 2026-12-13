@@ -6628,9 +6628,9 @@ header{border-bottom:1px solid var(--bd)}
 .bt-ph{margin:6px 0 2px}
 .bt-ph h1{font-size:26px;letter-spacing:-.02em;margin:0 0 6px}
 .bt-ph p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
-.bt-tk{position:relative;display:grid;grid-template-columns:1fr 112px;border-radius:20px;color:#fff;overflow:hidden;background:var(--s1);border:1px solid #2b3358;
-  -webkit-mask:radial-gradient(circle 11px at calc(100% - 112px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 11px at calc(100% - 112px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 11px at calc(100% - 112px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 11px at calc(100% - 112px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
-.bt-tk::after{content:'';position:absolute;right:112px;top:12px;bottom:12px;border-left:2px dashed #3b4672}
+.bt-tk{position:relative;display:grid;grid-template-columns:1fr 124px;border-radius:20px;color:#fff;overflow:hidden;background:var(--s1);border:1px solid #2b3358;
+  -webkit-mask:radial-gradient(circle 11px at calc(100% - 124px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 11px at calc(100% - 124px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 11px at calc(100% - 124px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 11px at calc(100% - 124px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.bt-tk::after{content:'';position:absolute;right:124px;top:12px;bottom:12px;border-left:2px dashed #3b4672}
 .bt-tl{padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px}
 .bt-tl .tg{align-self:flex-start;font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--bt-r);color:#fff}
 .bt-tl .tg.sb{background:#2c3560;color:#c9d0ea}
@@ -6819,24 +6819,28 @@ header{border-bottom:1px solid var(--bd)}
   setInterval(function(){var c=$('btCar');if(!c||touched||document.hidden||$('pg-inicio').hidden)return;var w=c.children[0].getBoundingClientRect().width+10,n=Math.round(c.scrollLeft/w)+1;if(n>=c.children.length)n=0;c.scrollTo({left:n*w,behavior:'smooth'})},5200);
   // ===== página Promoções =====
   var used=function(){try{return !!localStorage.getItem('olTesteUsado')}catch(e){return false}};
+  var IC={
+    cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',
+    key:'<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H20M17 12v3M14.5 12v2"/>',
+    bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    tag:'<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>',
+    gift:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M3 9h18M12 9c-2.5 0-4-1-4-2.5S9.5 4 12 9zM12 9c2.5 0 4-1 4-2.5S14.5 4 12 9z"/>',
+    users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.6.7 2.7 2.2 3 4.6"/>',
+    flame:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2-.6-3 .3-5 1-8z"/>'
+  };
   var BASE=[
-    {k:'teste',tag:'Ativo agora',t:'7 dias de PRO grátis',d:'Todas as apostas do dia, Múltipla do dia e Escada, sem pagar nada. Sem cartão.',big:'7',sub:'dias PRO',btn:'trial'},
-    {k:'cod',tag:'Ativo agora',t:'Tens um código de acesso?',d:'Recebeste um código ODDSLAB de um amigo ou do dono? Ativa-o aqui e o plano abre logo.',big:'🔑',sub:'código',btn:'open'},
-    {k:'av',tag:'Ativo agora',t:'Avisos das apostas do dia',d:'Recebe um aviso no telemóvel quando as apostas saem, para não perderes nenhuma.',big:'🔔',sub:'grátis',btn:'av'},
-    {k:'anual',tag:'Ativo agora',t:'Plano anual com 33% de desconto',d:'Escolhe o plano anual e paga menos do que 12 meses seguidos. Inclui 7 dias grátis.',big:'−33%',sub:'no anual',btn:'open'},
-    {k:'free',tag:'Sempre grátis',t:'3 apostas e 2 múltiplas por dia',d:'Todos os dias há apostas e múltiplas grátis, com o veredito da análise. Sem registo.',big:'3+2',sub:'todos os dias',btn:'pg'},
-    {k:'conv',tag:'Ativo agora',t:'Convida um amigo',d:'Partilha o teu link. Quando o teu amigo ativar o teste, ele fica com 14 dias de PRO e tu ganhas +7 dias (até 4 amigos).',big:'+7',sub:'dias por amigo',btn:'inv'},
-    {k:'streak',tag:'Em breve',soon:1,t:'Sequência de 7 dias',d:'Abre a ODDSLAB 7 dias seguidos e ganhas 1 dia de PRO.',big:'7×',sub:'dia seguidos'}
+    {k:'teste',tag:'Ativo agora',t:'7 dias de PRO grátis',d:'Todas as apostas do dia, Múltipla do dia e Escada, sem pagar nada.',chips:['Sem cartão','Todas as apostas'],ic:'cal',big:'7 dias',sub:'de PRO grátis',btn:'trial'},
+    {k:'cod',tag:'Ativo agora',t:'Tens um código de acesso?',d:'Recebeste um código ODDSLAB de um amigo ou do dono? Ativa-o aqui e o plano abre logo.',chips:['Abre o plano na hora'],ic:'key',big:'Código',sub:'de acesso',btn:'open'},
+    {k:'av',tag:'Ativo agora',t:'Avisos das apostas do dia',d:'Recebe um aviso no telemóvel quando as apostas saem, para não perderes nenhuma.',chips:['Gratuito'],ic:'bell',big:'Avisos',sub:'no telemóvel',btn:'av'},
+    {k:'anual',tag:'Ativo agora',t:'Plano anual com 33% de desconto',d:'Escolhe o plano anual e paga menos do que 12 meses seguidos.',chips:['Inclui 7 dias grátis'],ic:'tag',big:'−33%',sub:'no plano anual',btn:'open'},
+    {k:'free',tag:'Sempre grátis',t:'3 apostas e 2 múltiplas por dia',d:'Todos os dias há apostas e múltiplas grátis, com o veredito da análise.',chips:['Sem registo'],ic:'gift',big:'Grátis',sub:'todos os dias',btn:'pg'},
+    {k:'conv',tag:'Ativo agora',t:'Convida um amigo',d:'Partilha o teu link. Quando o teu amigo ativar o teste, ele fica com 14 dias de PRO e tu ganhas 7 dias.',chips:['Até 4 amigos','Amigo: 14 dias'],ic:'users',big:'+7 dias',sub:'por cada amigo',btn:'inv'},
+    {k:'streak',tag:'Em breve',soon:1,t:'Sequência de 7 dias',d:'Abre a ODDSLAB 7 dias seguidos e ganhas 1 dia de PRO.',chips:['Ainda não disponível'],ic:'flame',big:'7 dias',sub:'seguidos = 1 dia PRO'}
   ];
   function tk(p){
-    var right;
-    if(p.btn==='trial') right=used()?'<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" disabled>Já usado</button>':'<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" data-p9trial>Ativar</button>';
-    else if(p.btn==='av') right='<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" data-av="on">Ativar</button>';
-    else if(p.btn==='pg') right='<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" data-pg="jogos">Ver</button>';
-    else if(p.btn==='inv') right='<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" data-btinv>Convidar</button>';
-    else if(p.btn==='open') right='<b>'+p.big+'</b><small>'+p.sub+'</small><button type="button" data-p9open="pro">Inserir</button>';
-    else right='<b>'+esc(p.big)+'</b><small>'+esc(p.sub)+'</small><button type="button" disabled>Em breve</button>';
-    return '<div class="bt-tk'+(p.soon?' soon':'')+'"><div class="bt-tl"><span class="tg'+(p.soon?' sb':'')+'">'+esc(p.tag)+'</span><h3>'+esc(p.t)+'</h3><p>'+esc(p.d)+'</p>'+(p.k==='conv'?'<p class="bt-cv" id="btCv"></p>':'')+(p.codigo?'<span class="cd" data-btcopy="'+esc(p.codigo)+'">'+esc(p.codigo)+' <small>copiar</small></span>':'')+'</div><div class="bt-tr">'+right+'</div></div>';
+    var B={trial:used()?'<button type="button" disabled>Já usado</button>':'<button type="button" data-p9trial>Ativar</button>',av:'<button type="button" data-av="on">Ativar</button>',pg:'<button type="button" data-pg="jogos">Ver</button>',inv:'<button type="button" data-btinv>Convidar</button>',open:'<button type="button" data-p9open="pro">'+(p.k==='cod'?'Inserir':'Escolher')+'</button>'};
+    var right='<svg class="bt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(IC[p.ic]||'')+'</svg><b>'+esc(p.big)+'</b><small>'+esc(p.sub)+'</small>'+(B[p.btn]||'<button type="button" disabled>Em breve</button>');
+    return '<div class="bt-tk'+(p.soon?' soon':'')+'"><div class="bt-tl"><span class="tg'+(p.soon?' sb':'')+'">'+esc(p.tag)+'</span><h3>'+esc(p.t)+'</h3><p>'+esc(p.d)+'</p>'+(p.chips?'<span class="bt-cp">'+p.chips.map(function(c){return '<i>'+esc(c)+'</i>'}).join('')+'</span>':'')+(p.k==='conv'?'<p class="bt-cv" id="btCv"></p>':'')+(p.codigo?'<span class="cd" data-btcopy="'+esc(p.codigo)+'">'+esc(p.codigo)+' <small>copiar</small></span>':'')+'</div><div class="bt-tr">'+right+'</div></div>';
   }
   function renderPromo(){
     var s=$('pg-promo'); if(!s) return;
@@ -7141,19 +7145,27 @@ header{border-bottom:1px solid var(--bd)}
 .spc:hover,.sports2 .sp2:hover{border-color:var(--sc)!important}
 #pg-tenis .ph h1,#pg-basquete .ph h1,#pg-sports .ph h1{position:relative;padding-bottom:8px}
 #pg-tenis .ph h1::after,#pg-basquete .ph h1::after{content:"";position:absolute;left:0;bottom:0;width:44px;height:4px;border-radius:4px;background:var(--pc)}
-#pg-tenis{--pc:#c8e04a}#pg-basquete{--pc:#d93636}
-#pg-basquete .bk-pr i{background:#d93636!important}
-#pg-basquete .tn-pick small{color:#d93636}
+#pg-tenis{--pc:#c8e04a}#pg-basquete{--pc:#e8112d}
+#pg-basquete .bk-pr i{background:#e8112d!important}
+#pg-basquete .tn-pick small{color:#e8112d}
 @media(min-width:900px){#pg-promo .bt-pr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;max-width:1100px;margin:0 auto}
 #pg-promo .bt-pr>.bt-chip{justify-self:start}
 #pg-promo .bt-pr>.bt-chip,#pg-promo .bt-pr>.bt-ph,#pg-promo .bt-pr>.bt-fine,#pg-promo .bt-pr>.bt-pbn{grid-column:1/-1}}
+.bt-tr .bt-ic{width:30px;height:30px;padding:7px;border-radius:50%;background:rgba(18,22,42,.9);color:#f6d84c;box-sizing:content-box}
+.bt-tr b{font:800 21px/1 inherit!important;font-style:normal!important;letter-spacing:-.02em!important}
+.bt-tr small{font-weight:600!important;opacity:.85}
+.bt-tk{grid-template-columns:1fr 124px!important}.bt-tk::after{right:124px!important}
+.bt-cp{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.bt-cp i{font-style:normal;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:99px;border:1px solid rgba(246,216,76,.4);color:#f6d84c}
+.bt-tk.soon .bt-tr .bt-ic{color:#d6dcf5}.bt-tk.soon .bt-cp i{border-color:#4a5590;color:#aeb7e0}
+:root[data-tema="claro"] .bt-cp i{color:#8a6200;border-color:#e0a800}
 </style>
 <script id="h7-sports">
 /* Registo de modalidades: para acrescentar uma nova, faz OL_SPORTS.push({id,pg,nome,desc,tags,icon,n}) e cria a secao #pg-<pg>. */
 var OL_SPORTS=[
  {id:'fut',pg:'jogos',c:'#34d27b',nome:'Futebol',desc:'Ligas europeias, probabilidades e apostas do dia.',tags:['Grátis + PRO'],icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.2 2.3-1.2 3.7h-4l-1.2-3.7z"/>',n:function(){var o=(D.jogos||[]).filter(function(g){return T(g.inicio)>Date.now()-3*36e5});return o.length+(o.length===1?' jogo':' jogos')}},
  {id:'ten',pg:'tenis',c:'#c8e04a',nome:'Ténis',desc:'ATP e WTA com Elo por superfície.',tags:['PRO'],icon:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.2 3.2 3.2 9.6 0 12.8M18.4 5.6c-3.2 3.2-3.2 9.6 0 12.8"/>',n:function(){var n=D.tenisN!=null?D.tenisN:((D.tenis&&D.tenis.jogos)||[]).filter(function(m){return T(m.inicio)>Date.now()-3*36e5}).length;return n+(n===1?' encontro':' encontros')}},
- {id:'bsk',pg:'basquete',c:'#d93636',nome:'Basquetebol',desc:'NBA, EuroLeague e Liga Betclic. Critérios apertados.',tags:['PRO','Em prova'],icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>',n:function(){var b=D.basquete||{},n=D.basqueteN!=null?D.basqueteN:(b.jogos||[]).filter(function(m){return T(m.inicio)>Date.now()-3*36e5}).length;return n+(n===1?' aposta':' apostas')}}
+ {id:'bsk',pg:'basquete',c:'#e8112d',nome:'Basquetebol',desc:'NBA, EuroLeague e Liga Betclic. Critérios apertados.',tags:['PRO','Em prova'],icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>',n:function(){var b=D.basquete||{},n=D.basqueteN!=null?D.basqueteN:(b.jogos||[]).filter(function(m){return T(m.inicio)>Date.now()-3*36e5}).length;return n+(n===1?' aposta':' apostas')}}
 ];
 (function(){
   var SVG=function(ic){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg>'};
