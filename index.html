@@ -6754,7 +6754,7 @@ header{border-bottom:1px solid var(--bd)}
 .bt-nw{font-style:normal;font-weight:700;font-size:11px;margin-left:4px;padding:1px 7px;border-radius:99px;background:var(--s3);white-space:nowrap}
 .bt-nw.won{color:#37d67a}.bt-nw.lost{color:var(--bt-r,#e2383f)}.bt-nw.void{color:var(--tx2,#9aa3c0)}
 
-.bt-tn{padding:18px;margin:12px 0;position:relative}.bt-tn h2{margin:6px 0 6px;font-size:22px;letter-spacing:-.02em}.bt-tn p{color:var(--tx2,#9aa3c0);margin:0 0 14px;line-height:1.45}.bt-tl{display:inline-block;font:800 11px var(--m,inherit);color:#1a1300;background:var(--bt-y,#f6d84c);border-radius:99px;padding:3px 9px}
+.bt-tn{padding:18px;margin:12px 0;position:relative}.bt-tn h2{margin:6px 0 6px;font-size:22px;letter-spacing:-.02em}.bt-tn p{color:var(--tx2,#9aa3c0);margin:0 0 14px;line-height:1.45}.bt-tlab{display:inline-block;font:800 11px var(--m,inherit);color:#1a1300;background:var(--bt-y,#f6d84c);border-radius:99px;padding:3px 9px}
 </style>
 <script id="h4-bt">
 (function(){
@@ -7020,7 +7020,7 @@ header{border-bottom:1px solid var(--bd)}
   try{delete P9PG.tenis}catch(e){}
   var _rt=renderTenis;renderTenis=function(){
     if(typeof p9Rank==='function'&&p9Rank()<1){var el=$('tenisView');if(!el)return;var H=(D.tenis&&D.tenis.historico)||[],dec=H.filter(function(x){return x.resultado!=='void'}),w=dec.filter(function(x){return x.resultado==='won'}).length,n=D.tenisN||0;
-      el.innerHTML='<div class="bt-tn card"><span class="bt-tl">PRO</span><h2>Apostas de ténis</h2><p>'+(n?n+(n===1?' encontro analisado':' encontros analisados')+' hoje. ':'')+'Cada encontro vem com a probabilidade por Elo do piso, o veredito da análise e a odd mínima. As apostas são do plano PRO.</p><button type="button" class="btn acc" data-p9open="pro">Ver planos</button></div>'
+      el.innerHTML='<div class="bt-tn card"><span class="bt-tlab">PRO</span><h2>Apostas de ténis</h2><p>'+(n?n+(n===1?' encontro analisado':' encontros analisados')+' hoje. ':'')+'Cada encontro vem com a probabilidade por Elo do piso, o veredito da análise e a odd mínima. As apostas são do plano PRO.</p><button type="button" class="btn acc" data-p9open="pro">Ver planos</button></div>'
        +(dec.length?'<div class="bt-pl" style="padding-top:14px"><div class="bt-sh" style="padding:0 14px"><h2 style="font-size:20px">Resultados do ténis</h2></div><p class="bt-fine" style="padding:0 14px">'+w+' ganhas em '+dec.length+' apostas ('+Math.round(w/dec.length*100)+'%), todas registadas, ganhas e perdidas.</p>'+H.filter(function(x){return x.resultado!=='void'}).slice(-5).reverse().map(function(x){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--bd,#232a45)"><span style="min-width:0"><b style="display:block">'+esc(x.jogo)+'</b><small style="color:var(--tx2,#9aa3c0)">'+esc(x.torneio||'')+' · '+esc(x.data||'')+' · '+esc(x.placar||'')+'</small></span><span class="bt-nw '+(x.resultado==='won'?'won':'lost')+'" style="margin:0">'+(x.resultado==='won'?'ganha':'perdida')+'</span></div>'}).join('')+'</div>':'');
       return}
     return _rt.apply(this,arguments)};
@@ -7144,6 +7144,9 @@ header{border-bottom:1px solid var(--bd)}
 #pg-tenis{--pc:#c8e04a}#pg-basquete{--pc:#d93636}
 #pg-basquete .bk-pr i{background:#d93636!important}
 #pg-basquete .tn-pick small{color:#d93636}
+@media(min-width:900px){#pg-promo .bt-pr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;max-width:1100px;margin:0 auto}
+#pg-promo .bt-pr>.bt-chip{justify-self:start}
+#pg-promo .bt-pr>.bt-chip,#pg-promo .bt-pr>.bt-ph,#pg-promo .bt-pr>.bt-fine,#pg-promo .bt-pr>.bt-pbn{grid-column:1/-1}}
 </style>
 <script id="h7-sports">
 /* Registo de modalidades: para acrescentar uma nova, faz OL_SPORTS.push({id,pg,nome,desc,tags,icon,n}) e cria a secao #pg-<pg>. */
