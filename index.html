@@ -2585,7 +2585,7 @@ body.i7-on .lg-bar { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
 
   <section id="pg-stake" hidden>
     <div class="ph"><h1>Calculadora de stake</h1><span class="m" style="color:var(--acc)">PRO</span></div>
-    <p class="lead">Quanto meter em cada aposta, com o dinheiro que tens para hoje.</p>
+    <p class="lead">Procura qualquer jogo, escolhe a aposta e diz-me a odd da tua casa: digo-te se compensa e quanto meter.</p>
     <div id="stkBody"></div>
   </section>
 
@@ -7217,7 +7217,7 @@ var OL_SPORTS=[
 @media(min-width:700px){.sk-top{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:end}}
 .sk-bud input{font-size:26px!important;font-weight:700}
 .sk-pfw{display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--faint)}
-.sk .seg button{flex:1 1 0;text-align:center}
+.sk .seg button,#stkBody>.seg button{flex:1 1 0;text-align:center}
 .sk-list{display:grid;gap:10px}
 @media(min-width:1000px){.sk-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sk-c{padding:14px;display:grid;gap:10px;position:relative;overflow:hidden}
@@ -7242,40 +7242,120 @@ var OL_SPORTS=[
 .sk-lnk{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 16px;margin:12px 0;text-align:left;border-color:rgb(245 190 60 / .4)}
 .sk-lnk b{font-size:15px}.sk-lnk small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}.sk-lnk span{color:var(--acc);font-weight:800}
 @media(max-width:899px){.dock [data-pg="stake"]{display:none}}
+/* pesquisa */
+.sk-sb{display:flex;align-items:center;gap:10px;height:50px;padding:0 14px;border-radius:14px;background:var(--s2);border:1px solid var(--bd2);color:var(--faint);transition:border-color .2s}
+.sk-sb:focus-within{border-color:var(--acc);color:var(--acc)}
+.sk-sb svg{width:20px;height:20px;flex:none}
+.sk-sb input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:16px;font-weight:500;color:var(--text)}
+.sk-sb input::placeholder{color:var(--faint)}
+.sk-gr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--s1);transition:border-color .2s,background .2s}
+.sk-gr:hover{border-color:var(--bd2);background:var(--s2)}
+.sk-gr small{font:500 11.5px var(--mono);color:var(--faint)}.sk-gr b{font-size:15px;font-weight:700;grid-column:1}.sk-gr .go{grid-row:1/3;grid-column:2;color:var(--acc);font-weight:800}
+.sk-gl{display:grid;gap:6px}
+@media(min-width:900px){.sk-gl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sk-dh{padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sk-dh b{font-size:17px;font-weight:800;display:block}.sk-dh small{font:500 12px var(--mono);color:var(--faint)}
+.sk-mk{display:grid;gap:6px}
+@media(min-width:900px){.sk-mk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sk-mb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:11px;border:1px solid var(--bd);background:var(--s1)}
+.sk-mb[aria-pressed="true"]{border-color:rgb(245 190 60 / .6);background:var(--accbg)}
+.sk-mb small{font-size:11.5px;color:var(--faint);grid-column:1}.sk-mb b{font-size:14px;font-weight:700}.sk-mb .n{grid-row:1/3;grid-column:2;text-align:right;font:600 12px var(--mono);color:var(--muted);line-height:1.5}.sk-mb .n i{font-style:normal;display:block;color:var(--text);font-size:15px}
+.sk-star{font:600 10px var(--mono);color:var(--acc);background:var(--accbg);border-radius:4px;padding:1px 5px;margin-right:6px}
+.sk-calc{padding:16px;display:grid;gap:12px;border-color:rgb(245 190 60 / .4)}
+.sk-in2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sk-vh{padding:12px 14px;border-radius:12px;font-size:16px;font-weight:800}
+.sk-vh.v3{color:var(--pos);background:rgb(47 212 122 / .1);border:1px solid rgb(47 212 122 / .35)}.sk-vh.v2{color:var(--lime);background:rgb(159 220 95 / .1);border:1px solid rgb(159 220 95 / .3)}.sk-vh.v1{color:var(--warn);background:rgb(242 184 75 / .1);border:1px solid rgb(242 184 75 / .3)}.sk-vh.v0{color:var(--neg);background:rgb(255 93 93 / .1);border:1px solid rgb(255 93 93 / .3)}.sk-vh.vn{color:var(--muted);background:var(--s2);border:1px solid var(--bd)}
+.sk-why{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.sk-all{font-size:13px;color:var(--muted);border-top:1px dashed var(--bd2);padding-top:10px}.sk-all b{font-family:var(--mono)}
 </style>
 <script id="h8-stake">
 (function(){
-  var PF={c:['Cauteloso',.5],n:['Normal',1],a:['Agressivo',1.5]},WIN={h:'Hoje',a:'Amanhã',t:'Tudo'};
-  var S={bud:store.get('stkDia',10),pf:store.get('stkPerfil','n'),win:'h',odds:{}};
-  if(!(S.bud>0))S.bud=10;if(!PF[S.pf])S.pf='n';
+  var PF={c:['Cauteloso',.5],n:['Moderado',1],a:['Agressivo',1.5]},WIN={h:'Hoje',a:'Amanhã',t:'Tudo'};
+  var S={bud:store.get('stkDia',10),pf:store.get('stkPerfil','n'),win:'h',odds:{},tab:store.get('stkTab','s'),q:'',gid:null,mi:null};
+  if(!(S.bud>0))S.bud=10;if(!PF[S.pf])S.pf='n';if(S.tab!=='s'&&S.tab!=='p')S.tab='s';
   function pc1(x){return String(+(x*100).toFixed(1)).replace('.',',')+'%'}
   function e2(x){return eur(x).replace(',00','')}
+  function nz(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
   function dk(t){return new Date(t-6*3600e3).toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'})}
-  function share(p){return p>=.75?.35:p>=.65?.25:p>=.6?.15:.1}
+  function share(p){return p>=.75?.35:p>=.65?.25:p>=.6?.15:p>=.5?.10:p>=.25?.05:.02}
+  function verdictP(p,o){var min=1/p,has=o>1,use=has?o:min,lim=min-.03;
+    if(has&&o<lim-1e-9)return{g:0,m:0,h:'✗ Odd fraca: não compensa. Não apostes.',t:'✗ Odd fraca: abaixo de '+odd(lim)+'. Não apostes.',cls:'v0',o:o,has:has};
+    var ev=p*use-1;
+    if(!has)return{g:1,m:1,h:'Escreve a odd da tua casa para eu avaliar.',t:'Escreve a odd da tua casa para eu ajustar o valor.',cls:'vn',o:use,has:has};
+    if(ev>=.10)return{g:3,m:1.5,h:'★ Odd muito boa: compensa investir mais.',t:'★ Odd muito boa: mete mais.',cls:'v3',o:o,has:has};
+    if(ev>=.04)return{g:3,m:1.25,h:'Odd boa: compensa, podes meter um pouco mais.',t:'Odd boa: podes meter um pouco mais.',cls:'v2',o:o,has:has};
+    if(ev>=-.005)return{g:2,m:1,h:'Odd justa: stake normal.',t:'Odd justa: stake normal.',cls:'v2',o:o,has:has};
+    return{g:1,m:.75,h:'Odd no limite: mete menos.',t:'Odd no limite: mete menos.',cls:'v1',o:o,has:has}}
+  function stakeOne(p,prova,v,B){if(!(v.m>0)||!(B>0))return 0;var x=Math.min(.5*B,B*share(p)*PF[S.pf][1]*(prova?.5:1)*v.m);return x>0?Math.max(.5,Math.floor(x*2+1e-9)/2):0}
+  /* ---- dados ---- */
+  function games(){var L=[],now=Date.now();
+    try{(D.jogos||[]).forEach(function(g){if(g._lock||g.aviso||!g.apostas||!(Date.parse(g.inicio)>now))return;L.push({k:'f:'+g.id,sp:'Futebol',liga:g.liga||'',casa:g.casa,fora:g.fora,iso:g.inicio,t:Date.parse(g.inicio),prova:false,mk:g.apostas.filter(function(a){return a.prob>0}).map(function(a){return{t:a.aposta,p:a.prob,m:a.mercado||'',nossa:!!a.escolha,real:0}})})});
+      ((D.basquete||{}).jogos||[]).forEach(function(m){if(typeof m.pCasa!=='number'||!(Date.parse(m.inicio)>now-3*3600e3))return;var a='Vitória '+m.casa,b='Vitória '+m.fora;
+        L.push({k:'b:'+m.id,sp:'Basquetebol',liga:m.liga||'',casa:m.casa,fora:m.fora,iso:m.inicio,t:Date.parse(m.inicio),prova:true,mk:[{t:a,p:m.pCasa,m:'Resultado final',nossa:m.aposta===a,real:(m.aposta===a&&m.oddReal&&m.oddReal.v)||0},{t:b,p:1-m.pCasa,m:'Resultado final',nossa:m.aposta===b,real:(m.aposta===b&&m.oddReal&&m.oddReal.v)||0}]})})}catch(e){}
+    return L.sort(function(a,c){return a.t-c.t})}
+  function render(){var h=document.getElementById('stkBody');if(!h)return;
+    h.innerHTML='<div class="seg" id="skTab"><button type="button" data-t="s" aria-pressed="'+(S.tab==='s')+'">Pesquisar jogo</button><button type="button" data-t="p" aria-pressed="'+(S.tab==='p')+'">Plano do dia</button></div><div id="stkPane"></div>';
+    h.querySelector('#skTab').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;S.tab=b.dataset.t;store.set('stkTab',S.tab);render()});
+    var pane=h.querySelector('#stkPane');if(S.tab==='s')mountS(pane);else mountP(pane)}
+  function pfChips(id){return '<div class="seg" id="'+id+'">'+Object.keys(PF).map(function(k){return '<button type="button" data-pf="'+k+'" aria-pressed="'+(k===S.pf)+'">'+PF[k][0]+'</button>'}).join('')+'</div>'}
+  /* ---- pesquisa ---- */
+  function mountS(pane){var G=games();
+    pane.innerHTML='<div class="sk"><div class="card sk-box"><label class="sk-sb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="skQ" type="search" autocomplete="off" placeholder="Procura um jogo ou equipa: Benfica, Lakers, Premier League…" value="'+esc(S.q)+'"></label><span class="sk-rule">Escolhe o jogo e a aposta que quiseres, escreve a odd da tua casa e o que tens para apostar. Digo-te se a odd compensa e quanto meter, conforme o teu risco.</span></div><div id="skRes"></div><div id="skDet"></div></div>';
+    var q=pane.querySelector('#skQ');
+    function drawRes(){var el=pane.querySelector('#skRes');if(S.gid){el.innerHTML='';return}
+      var tk=nz(S.q).split(/\s+/).filter(Boolean),R=G.filter(function(g){var s=nz(g.casa+' '+g.fora+' '+g.liga+' '+g.sp);return tk.every(function(t){return s.indexOf(t)>=0})});
+      el.innerHTML=R.length?'<div class="sk-gl">'+R.map(function(g){return '<button type="button" class="sk-gr" data-g="'+esc(g.k)+'"><small>'+esc(g.sp)+' · '+esc(g.liga)+' · '+esc(dayLabel(g.iso).split(',')[0])+' '+esc(hm(g.iso))+'</small><b>'+esc(g.casa)+' – '+esc(g.fora)+'</b><span class="go">→</span></button>'}).join('')+'</div>':'<div class="card empty">'+(G.length?'Não encontrei nenhum jogo com “'+esc(S.q)+'”.':'Não há jogos disponíveis neste momento (ou o teu plano não os mostra).')+'</div>'}
+    function pickDef(g){var i=0,best=-1;g.mk.forEach(function(m,j){if(m.nossa&&best<2){i=j;best=2}else if(best<1&&m.p>g.mk[i].p){i=j}});return i}
+    function drawDet(){var el=pane.querySelector('#skDet'),g=G.filter(function(x){return x.k===S.gid})[0];
+      if(!g){el.innerHTML='';return}
+      if(S.mi==null||!g.mk[S.mi])S.mi=pickDef(g);
+      var groups=[],seen={};g.mk.forEach(function(m,j){var k=m.m||'Outros';if(!seen[k]){seen[k]=[];groups.push([k,seen[k]])}seen[k].push(j)});
+      el.innerHTML='<div class="card sk-dh"><div><small>'+esc(g.sp)+' · '+esc(g.liga)+' · '+esc(dayLabel(g.iso).split(',')[0])+' '+esc(hm(g.iso))+'</small><b>'+esc(g.casa)+' – '+esc(g.fora)+'</b></div><button type="button" class="btn ghost" data-chg="1" style="padding:9px 12px">Trocar</button></div>'
+        +'<h2 style="margin:14px 0 8px"><span>Escolhe a aposta</span></h2><div class="sk-mk" id="skMk">'+g.mk.map(function(m,j){return '<button type="button" class="sk-mb" data-m="'+j+'" aria-pressed="'+(j===S.mi)+'"><small>'+esc(m.m||'')+'</small><b>'+(m.nossa?'<span class="sk-star">NOSSA</span>':'')+esc(m.t)+'</b><span class="n"><i>'+pct(m.p)+'</i>mín. '+odd(1/m.p)+'</span></button>'}).join('')+'</div>'
+        +'<div class="card sk-calc" id="skCalc"><div class="sk-in2"><label class="fld">Odd da tua casa<input id="skO" inputmode="decimal" placeholder=""></label><label class="fld">Tenho para apostar (€)<input id="skB" inputmode="decimal" placeholder="10" value="'+String(S.bud).replace('.',',')+'"></label></div><div class="sk-pfw">Risco'+pfChips('skPf')+'</div><div id="skOut"></div></div>';
+      setOdd(g);calcS(g)}
+    function setOdd(g){var m=g.mk[S.mi],k=S.gid+'|'+S.mi,i=pane.querySelector('#skO');if(!i)return;i.placeholder=odd(1/m.p);i.value=S.odds[k]!=null?S.odds[k]:(m.real?String(m.real).replace('.',','):'')}
+    function calcS(g){g=g||G.filter(function(x){return x.k===S.gid})[0];if(!g)return;var m=g.mk[S.mi],p=m.p,k=S.gid+'|'+S.mi,oin=pane.querySelector('#skO'),ov=num(oin.value),o=ov>1?ov:0,B=S.bud,v=verdictP(p,o),min=1/p,use=o>1?o:min,s=stakeOne(p,g.prova,v,B),out=pane.querySelector('#skOut');
+      var ev=p*use-1,evTxt=(ev>=0?'+':'')+Math.round(ev*100)+'%',why=[];
+      why.push('A nossa probabilidade é <b>'+pct(p)+'</b>, por isso a odd justa (mínima) é <b>'+odd(min)+'</b>'+(o>1?'. A tua odd, <b>'+odd(o)+'</b>, dá um valor esperado de cerca de <b>'+evTxt+'</b> (estimativa).':'.'));
+      why.push('Base: <b>'+pc1(share(p))+'</b> do que tens, pela probabilidade'+(p<.5?' (probabilidade baixa: aposta de risco alto)':'')+'. Risco '+PF[S.pf][0].toLowerCase()+' ×'+String(PF[S.pf][1]).replace('.',',')+(g.prova?'; basquetebol em prova ×0,5':'')+(v.m&&v.m!==1?'; valor da odd ×'+String(v.m).replace('.',','):'')+'. Nunca mais de metade do total.');
+      if(o>1&&ev>.35)why.push('Atenção: uma odd tão acima da mínima é rara. Confirma se estás a ver o mesmo mercado e o mesmo jogo na tua casa.');
+      if(m.m==='Resultado exato'||p<.25)why.push('Probabilidade muito baixa: é a aposta mais arriscada. Se a fizeres, que seja só com dinheiro que podes perder.');
+      var html='<div class="sk-vh '+v.cls+'">'+v.h+'</div>';
+      if(!(v.m>0)||!(B>0)){html+='<div class="sk-big"><div class="st"><span>Mete</span><b>'+(B>0?'0 €':'—')+'</b></div><div class="w"><span>Se ganhares</span><b>—</b></div><div class="l"><span>Se perderes</span><b>—</b></div><div><span>Ganho esperado*</span><b>—</b></div></div>'}
+      else{var x=s*(use-1),exp=s*ev;html+='<div class="sk-big"><div class="st"><span>Mete</span><b>'+e2(s)+'</b></div><div class="w"><span>Se ganhares</span><b>+'+e2(x)+(o>1?'':' *')+'</b></div><div class="l"><span>Se perderes</span><b>-'+e2(s)+'</b></div><div><span>Ganho esperado*</span><b>'+(exp>=0?'+':'-')+e2(Math.abs(exp))+'</b></div></div>';
+        if(B>s)html+='<div class="sk-all">Se meteres tudo ('+e2(B)+'): ganhas <b>+'+e2(B*(use-1))+'</b> ou perdes <b>-'+e2(B)+'</b>. Isso é mais do que aconselho para este risco.</div>'}
+      html+='<ul class="sk-why">'+why.map(function(w){return '<li>'+w+'</li>'}).join('')+'</ul><span class="sk-rule">* Estimativa com a nossa probabilidade, não uma certeza. '+(o>1?'':'Sem a tua odd, os ganhos usam a odd mínima. ')+'Aposta só o que podes perder. 18+</span>';
+      out.innerHTML=html}
+    q.addEventListener('input',function(){S.q=q.value;S.gid=null;S.mi=null;drawRes();drawDet()});
+    pane.addEventListener('click',function(e){var r=e.target.closest('[data-g]');
+      if(r){S.gid=r.dataset.g;S.mi=null;drawRes();drawDet();var d=pane.querySelector('#skDet');if(d&&d.scrollIntoView)d.scrollIntoView({behavior:'smooth',block:'start'});return}
+      if(e.target.closest('[data-chg]')){S.gid=null;S.mi=null;drawRes();drawDet();q.focus();return}
+      var m=e.target.closest('[data-m]');
+      if(m){S.mi=Number(m.dataset.m);pane.querySelectorAll('[data-m]').forEach(function(x){x.setAttribute('aria-pressed',String(x===m))});var g=G.filter(function(x){return x.k===S.gid})[0];setOdd(g);calcS(g);var c=pane.querySelector('#skCalc');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+      var p=e.target.closest('#skPf [data-pf]');
+      if(p){S.pf=p.dataset.pf;store.set('stkPerfil',S.pf);pane.querySelectorAll('#skPf [data-pf]').forEach(function(x){x.setAttribute('aria-pressed',String(x===p))});calcS()}});
+    pane.addEventListener('input',function(e){if(e.target.id==='skO'){S.odds[S.gid+'|'+S.mi]=e.target.value;calcS()}else if(e.target.id==='skB'){var x=num(e.target.value);S.bud=x>0?x:0;if(x>0)store.set('stkDia',x);calcS()}});
+    drawRes();drawDet()}
+  /* ---- plano do dia ---- */
+  function share2(p){return share(p)}
+  function inWin(b,w){var now=Date.now(),d0=dk(now),d1=dk(now+24*3600e3),k=dk(b.t);return w==='t'||(w==='h'&&k<=d0)||(w==='a'&&k===d1)}
   function bets(){var L=[],now=Date.now();
     try{((D.basquete||{}).jogos||[]).forEach(function(m){if(m.prob>0&&Date.parse(m.inicio)>now-3*3600e3)L.push({k:'b:'+m.id,sp:'Basquetebol',prova:true,jogo:m.casa+' – '+m.fora,aposta:m.aposta,p:m.prob,real:(m.oddReal&&m.oddReal.v)||0,t:Date.parse(m.inicio),iso:m.inicio})});
       (D.jogos||[]).forEach(function(g){if(g._lock||g.aviso||!g.apostas||!(Date.parse(g.inicio)>now))return;g.apostas.forEach(function(a){if(a.escolha&&a.prob>0)L.push({k:'f:'+g.id+':'+a.aposta,sp:'Futebol',prova:false,jogo:g.casa+' – '+g.fora,aposta:a.aposta,p:a.prob,real:0,t:Date.parse(g.inicio),iso:g.inicio})})})}catch(e){}
     return L.sort(function(a,c){return a.t-c.t})}
-  function inWin(b,w){var now=Date.now(),d0=dk(now),d1=dk(now+24*3600e3),k=dk(b.t);return w==='t'||(w==='h'&&k<=d0)||(w==='a'&&k===d1)}
   function odOf(b){var v=num(S.odds[b.k]);return v>1?v:(b.real||0)}
-  function verdict(b){var min=1/b.p,o=odOf(b),has=o>1,use=has?o:min,lim=min-.03;
-    if(has&&o<lim-1e-9)return{g:0,m:0,t:'✗ Odd fraca: abaixo de '+odd(lim)+'. Não apostes.',cls:'v0',o:o,has:has};
-    var ev=b.p*use-1;
-    if(!has)return{g:1,m:1,t:'Escreve a odd da tua casa para eu ajustar o valor.',cls:'vn',o:use,has:has};
-    if(ev>=.10)return{g:3,m:1.5,t:'★ Odd muito boa: mete mais.',cls:'v3',o:o,has:has};
-    if(ev>=.04)return{g:3,m:1.25,t:'Odd boa: podes meter um pouco mais.',cls:'v2',o:o,has:has};
-    if(ev>=-.005)return{g:2,m:1,t:'Odd justa: stake normal.',cls:'v2',o:o,has:has};
-    return{g:1,m:.75,t:'Odd no limite: mete menos.',cls:'v1',o:o,has:has}}
+  function verdict(b){return verdictP(b.p,odOf(b))}
   function alloc(L){var B=S.bud,raw=L.map(function(b){var v=verdict(b);return Math.min(.5*B,B*share(b.p)*PF[S.pf][1]*(b.prova?.5:1)*v.m)}),sum=raw.reduce(function(a,c){return a+c},0),f=sum>B?B/sum:1;
     return L.map(function(b,i){var x=raw[i]*f;return x>0?Math.max(.5,Math.floor(x*2+1e-9)/2):0})}
-  function mount(){var h=document.getElementById('stkBody');if(!h)return;
+  function mountP(h){
     var all=bets(),L=all.filter(function(b){return inWin(b,S.win)});
     if(!L.length&&S.win!=='t'&&all.length){S.win='t';L=all}
     var cn={};all.forEach(function(b){['h','a','t'].forEach(function(w){if(inWin(b,w))cn[w]=(cn[w]||0)+1})});
     h.innerHTML='<div class="sk"><div class="card sk-box"><div class="sk-top"><label class="fld sk-bud">Quanto tens para apostar (€)<input id="skBud" inputmode="decimal" placeholder="10" value="'+String(S.bud).replace('.',',')+'"></label>'
-      +'<div class="sk-pfw">Perfil<div class="seg" id="skPf">'+Object.keys(PF).map(function(k){return '<button type="button" data-pf="'+k+'" aria-pressed="'+(k===S.pf)+'">'+PF[k][0]+'</button>'}).join('')+'</div></div></div>'
+      +'<div class="sk-pfw">Risco'+pfChips('skPf')+'</div></div>'
       +'<div class="sk-pfw">Jogos<div class="seg" id="skWin">'+Object.keys(WIN).map(function(k){return '<button type="button" data-w="'+k+'" aria-pressed="'+(k===S.win)+'">'+WIN[k]+' <b>'+(cn[k]||0)+'</b></button>'}).join('')+'</div></div>'
-      +'<span class="sk-rule">Escreve o que tens para hoje e a odd que a tua casa paga em cada aposta. Reparto o valor pelas apostas: mais dinheiro onde a odd compensa mais, menos onde compensa menos, nada onde não compensa.</span></div>'
+      +'<span class="sk-rule">São as nossas apostas publicadas. Escreve o que tens para hoje e a odd que a tua casa paga em cada uma. Reparto o valor: mais dinheiro onde a odd compensa mais, menos onde compensa menos, nada onde não compensa. Para outro jogo, usa “Pesquisar jogo”.</span></div>'
       +(L.length?'<div class="card sk-sum"><h3>Resumo</h3><div class="sk-sr" id="skSum"></div></div>':'')
       +'<div class="sk-list">'+L.map(function(b,i){return '<article class="card sk-c" data-i="'+i+'"><div class="m1"><span>'+esc(b.sp)+' · '+esc(dayLabel(b.iso).split(',')[0])+' '+esc(hm(b.iso))+'</span><span>prob. '+pct(b.p)+'</span></div>'
         +'<div><div class="pk">'+esc(b.aposta)+'</div><div class="jg">'+esc(b.jogo)+'</div></div>'
@@ -7283,7 +7363,7 @@ var OL_SPORTS=[
         +'<div class="sk-oi"><label class="fld">Odd da tua casa<input data-o="'+esc(b.k)+'" inputmode="decimal" placeholder="'+odd(b.real||1/b.p)+'" value="'+esc(S.odds[b.k]||'')+'"></label></div>'
         +'<div class="sk-vd vn"></div><div class="sk-big"><div class="st"><span>Mete</span><b></b></div><div class="w"><span>Se ganhares</span><b></b></div><div class="l"><span>Se perderes</span><b></b></div><div><span>Ganho esperado*</span><b></b></div></div></article>'}).join('')+'</div>'
       +(L.length?'':'<div class="card empty">Não há apostas neste período (ou o teu plano não as mostra). Escolhe “Tudo” em cima.</div>')
-      +'<p class="sk-rule">* Estimativa com a nossa probabilidade, não uma certeza: ganhas ou perdes o valor indicado, e a média de muitas apostas só se aproxima se as probabilidades estiverem certas. Regra: a base é um quinto a um terço do que tens, consoante a probabilidade (75% ou mais pesa mais, abaixo de 60% pesa menos); sobe até 50% com odd muito boa, desce com odd no limite, e fica a zero se a odd for mais de 0,03 abaixo da mínima. Basquetebol, em prova, usa metade. Perfil Cauteloso ×0,5, Agressivo ×1,5. Nenhuma aposta leva mais de metade do total. Aposta só o que podes perder. 18+</p></div>';
+      +'<p class="sk-rule">* Estimativa com a nossa probabilidade, não uma certeza. Regra: a base é uma fração do que tens consoante a probabilidade (75% ou mais pesa mais, abaixo de 60% pesa menos); sobe até 50% com odd muito boa, desce com odd no limite e fica a zero se a odd for mais de 0,03 abaixo da mínima. Basquetebol, em prova, usa metade. Risco Cauteloso ×0,5, Agressivo ×1,5. Nenhuma aposta leva mais de metade do total. Aposta só o que podes perder. 18+</p></div>';
     var root=h;
     function calc(){var st=alloc(L),tot=0,wa=0,ev=0;
       L.forEach(function(b,i){var v=verdict(b),s=st[i],o=v.o,el=root.querySelector('[data-i="'+i+'"]'),bg=el.querySelectorAll('.sk-big b'),vd=el.querySelector('.sk-vd');
@@ -7295,15 +7375,15 @@ var OL_SPORTS=[
       if(su)su.innerHTML='<div><span>Total a apostar</span><b>'+e2(tot)+'</b></div><div><span>Fica de reserva</span><b>'+e2(Math.max(0,S.bud-tot))+'</b></div><div><span>Se ganhares todas</span><b style="color:var(--pos)">+'+e2(wa)+'</b></div><div><span>Se falhares todas</span><b style="color:var(--neg)">-'+e2(tot)+'</b></div><div><span>Ganho esperado*</span><b>'+(ev>=0?'+':'-')+e2(Math.abs(ev))+'</b></div><div><span>Apostas a fazer</span><b>'+st.filter(function(x){return x>0}).length+' de '+L.length+'</b></div>'}
     h.querySelector('#skBud').addEventListener('input',function(){var x=num(this.value);S.bud=x>0?x:0;if(x>0)store.set('stkDia',x);calc()});
     h.querySelectorAll('[data-o]').forEach(function(i){i.addEventListener('input',function(){S.odds[this.dataset.o]=this.value;calc()})});
-    h.querySelector('#skPf').addEventListener('click',function(e){var b=e.target.closest('[data-pf]');if(!b)return;S.pf=b.dataset.pf;store.set('stkPerfil',S.pf);h.querySelectorAll('[data-pf]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});calc()});
-    h.querySelector('#skWin').addEventListener('click',function(e){var b=e.target.closest('[data-w]');if(!b)return;S.win=b.dataset.w;mount()});
+    h.querySelector('#skPf').addEventListener('click',function(e){var b=e.target.closest('[data-pf]');if(!b)return;S.pf=b.dataset.pf;store.set('stkPerfil',S.pf);h.querySelectorAll('#skPf [data-pf]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});calc()});
+    h.querySelector('#skWin').addEventListener('click',function(e){var b=e.target.closest('[data-w]');if(!b)return;S.win=b.dataset.w;mountP(h)});
     calc()}
-  try{var T=MXT;if(T&&!T.some(function(x){return x[0]==='stake'}))T.unshift(['stake','Calculadora de stake','Diz o que tens hoje e vê quanto meter em cada aposta.','<path d="M12 3v18M16.5 7.5c-1-1-2.6-1.5-4.5-1.5-2.5 0-4 1.2-4 3 0 4.2 8.5 2 8.5 6.2 0 1.8-1.7 3.3-4.5 3.3-2 0-3.8-.7-4.8-1.8"/>'])}catch(e){}
+  try{var T=MXT;if(T&&!T.some(function(x){return x[0]==='stake'}))T.unshift(['stake','Calculadora de stake','Procura um jogo e vê se a odd compensa e quanto meter.','<path d="M12 3v18M16.5 7.5c-1-1-2.6-1.5-4.5-1.5-2.5 0-4 1.2-4 3 0 4.2 8.5 2 8.5 6.2 0 1.8-1.7 3.3-4.5 3.3-2 0-3.8-.7-4.8-1.8"/>'])}catch(e){}
   if(PAGES.indexOf('stake')<0)PAGES.push('stake');
   try{P9PG.stake='pro'}catch(e){}
   var _g=go;go=function(pg){var r=_g(pg);
-    try{if(pg==='stake')mount();
-      else if(pg==='basquete'){var h=document.getElementById('bkBody');if(h&&!h.querySelector('.sk-lnk')){var b=document.createElement('button');b.type='button';b.className='card sk-lnk';b.dataset.pg='stake';b.innerHTML='<span><b>Calculadora de stake</b><small>Diz quanto tens hoje e vê quanto meter em cada aposta.</small></span><span>→</span>';var a=h.querySelector('.bk-l')||h.querySelector('.empty');if(a)a.insertAdjacentElement('afterend',b);else h.insertBefore(b,h.firstChild)}}}catch(e){}
+    try{if(pg==='stake')render();
+      else if(pg==='basquete'){var h=document.getElementById('bkBody');if(h&&!h.querySelector('.sk-lnk')){var b=document.createElement('button');b.type='button';b.className='card sk-lnk';b.dataset.pg='stake';b.innerHTML='<span><b>Calculadora de stake</b><small>Procura um jogo e vê se a odd compensa e quanto meter.</small></span><span>→</span>';var a=h.querySelector('.bk-l')||h.querySelector('.empty');if(a)a.insertAdjacentElement('afterend',b);else h.insertBefore(b,h.firstChild)}}}catch(e){}
     return r};
 })();
 </script>
