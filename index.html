@@ -5775,10 +5775,10 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
     const n = full ? m.pernas.length : (m.n || 3);
     const legs = full ? m.pernas.map((l, i) => `<button type="button" class="h4-leg" data-open="${esc(l.jogo)}"><i>${i + 1}</i><span><small>${esc(l.texto)} · ${hm(l.inicio)}</small><b>${esc(l.aposta)}</b></span><em>${Math.round(l.prob * 100)}%</em></button>`).join('')
       : Array.from({ length: n }, (_, i) => `<div class="h4-leg"><i>${i + 1}</i><span><small>Jogo de hoje · 00:00</small><b>Aposta escondida do plano PRO</b></span><em>8x%</em></div>`).join('');
-    const body = `<div class="h4-md-k"><div class="h4-k"><small>Odd justa total</small><b>${num(odd)}</b></div><div class="h4-k"><small>Probabilidade de sair</small><b class="w">${pr}%</b></div></div>`;
+    const body = `<div class="h4-md-k"><div class="h4-k"><small>Odd mínima aceitável (não é a odd da casa)</small><b>${num(odd)}</b></div><div class="h4-k"><small>Probabilidade de sair</small><b class="w">${pr}%</b></div></div>`;
     const head = `<div class="h4-md-h"><span class="h4-tag">${full ? 'PRO' : 'Plano PRO'}</span><h3>Múltipla do dia</h3></div>`;
     const why = '';
-    const note = '<p class="h4-note">Odd justa: só compensa se a tua casa pagar igual ou mais. Estimativa, não certeza. 18+</p>';
+    const note = '<p class="h4-note">Atenção: este número é calculado pelo modelo, não é a odd real da casa. Dupla hipótese tem odds baixas na casa (a múltipla pode pagar bem menos, ~1,3). Só apostar se a casa pagar igual ou mais que a odd mínima; senão não compensa. Estimativa, não certeza. 18+</p>';
     if (full && p !== 'free') return `<section class="h4-md">${head}${body}<div class="h4-legs">${legs}</div>${why}${cmpCasa(m, odd)}${note}</section>`;
     return `<section class="h4-md h4-lock">${head}${body}<div class="h4-lockw"><div class="h4-legs">${legs}</div><div class="h4-cta"><b>${n} seleções escolhidas por nós</b><button type="button" class="h4-btn" data-p9open="pro">${ico} Desbloquear com PRO</button></div></div>${note}</section>`;
   }
