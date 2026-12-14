@@ -7160,6 +7160,10 @@ header{border-bottom:1px solid var(--bd)}
 .bt-tk.soon .bt-tr .bt-ic{color:#d6dcf5}.bt-tk.soon .bt-cp i{border-color:#4a5590;color:#aeb7e0}
 :root[data-tema="claro"] .bt-cp i{color:#8a6200;border-color:#e0a800}
 .ml-tm{margin:-2px 0 6px;font-size:12.5px;opacity:.78;font-weight:600}
+
+/* scroll vertical a passar pelo carrossel */
+.ml-row,.bt-car,.bt-rk,.rail,.radar{overflow-y:hidden;overscroll-behavior-x:contain}
+.ml-row{padding-bottom:14px}
 </style>
 <script id="h7-sports">
 /* Registo de modalidades: para acrescentar uma nova, faz OL_SPORTS.push({id,pg,nome,desc,tags,icon,n}) e cria a secao #pg-<pg>. */
@@ -7184,6 +7188,16 @@ var OL_SPORTS=[
     return r};
   var _r=renderInicio;renderInicio=function(){_r();tiles()};
   try{tiles()}catch(_){}
+})();
+</script>
+<script id="h8-drag">
+(function(){
+  var on=0,x0=0,s0=0,moved=0,row=null;
+  document.addEventListener('mousedown',function(e){var r=e.target.closest&&e.target.closest('.ml-row,.bt-car,.bt-rk');if(!r||e.button)return;row=r;on=1;moved=0;x0=e.clientX;s0=r.scrollLeft;});
+  window.addEventListener('mousemove',function(e){if(!on)return;var d=e.clientX-x0;if(Math.abs(d)>5&&!moved){moved=1;row.style.scrollSnapType='none';row.style.cursor='grabbing'}if(moved){row.scrollLeft=s0-d;e.preventDefault()}});
+  window.addEventListener('mouseup',function(){if(!on)return;on=0;if(moved){var r=row;r.style.cursor='';var c=r.children[0];if(c){var w=c.getBoundingClientRect().width+10;r.scrollTo({left:Math.round(r.scrollLeft/w)*w,behavior:'smooth'})}setTimeout(function(){r.style.scrollSnapType=''},400)}});
+  document.addEventListener('click',function(e){if(moved){e.stopPropagation();e.preventDefault();moved=0}},true);
+  document.addEventListener('dragstart',function(e){if(e.target.closest&&e.target.closest('.ml-row'))e.preventDefault()});
 })();
 </script>
 </body></html>
