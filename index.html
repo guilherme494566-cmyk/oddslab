@@ -3211,7 +3211,7 @@ setInterval(() => {
 
 // ===== ECRÃ INICIAL =====
 function histStats() {
-  const H = (D.historico || []).filter((x) => x.tipo !== 'teste' && !/^(Tip Master|Valor|Múltipla)/.test(x.aposta)), dec = H.filter((x) => x.resultado !== 'void'), W = dec.filter((x) => x.resultado === 'won').length;
+  const H = (D.historico || []).filter((x) => x.tipo === 'escolha' && !x.teste), dec = H.filter((x) => x.resultado !== 'void'), W = dec.filter((x) => x.resultado === 'won').length;
   const U = H.reduce((t, x) => t + (x.resultado === 'won' ? (x.oddMinima - 1) * 10 : x.resultado === 'lost' ? -10 : 0), 0);
   return { n: dec.length, W, rate: dec.length ? W / dec.length : 0, U, last: H.slice(-6).map((x) => x.resultado) };
 }
@@ -7164,6 +7164,7 @@ header{border-bottom:1px solid var(--bd)}
 /* scroll vertical a passar pelo carrossel */
 .ml-row,.bt-car,.bt-rk,.rail,.radar{overflow-y:hidden;overscroll-behavior-x:contain}
 .ml-row{padding-bottom:14px}
+.ml-row{scroll-snap-type:x proximity}.ml-c{scroll-snap-stop:normal}
 </style>
 <script id="h7-sports">
 /* Registo de modalidades: para acrescentar uma nova, faz OL_SPORTS.push({id,pg,nome,desc,tags,icon,n}) e cria a secao #pg-<pg>. */
