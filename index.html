@@ -7322,7 +7322,8 @@ var OL_SPORTS=[
       if(o>1&&ev>.35)why.push('Atenção: uma odd tão acima da mínima é rara. Confirma se estás a ver o mesmo mercado e o mesmo jogo na tua casa.');
       if(m.m==='Resultado exato'||p<.25)why.push('Probabilidade muito baixa: é a aposta mais arriscada. Se a fizeres, que seja só com dinheiro que podes perder.');
       var html='<div class="sk-vh '+v.cls+'">'+v.h+'</div>';
-      if(!(v.m>0)||!(B>0)){html+='<div class="sk-big"><div class="st"><span>Mete</span><b>'+(B>0?'0 €':'—')+'</b></div><div class="w"><span>Se ganhares</span><b>—</b></div><div class="l"><span>Se perderes</span><b>—</b></div><div><span>Ganho esperado*</span><b>—</b></div></div>'}
+      if(!(B>0)){html+='<div class="sk-big"><div class="st"><span>Mete</span><b>—</b></div><div class="w"><span>Se ganhares</span><b>—</b></div><div class="l"><span>Se perderes</span><b>—</b></div><div><span>Ganho esperado*</span><b>—</b></div></div>'}
+      else if(!(v.m>0)){var sr=stakeOne(p,g.prova,{m:.5},B),xr=sr*(use-1),er=sr*ev;html+='<div class="sk-big"><div class="st"><span>Aconselho meter</span><b>0 €</b></div><div class="w"><span>Se ganhares ('+e2(sr)+')</span><b>+'+e2(xr)+(o>1?'':' *')+'</b></div><div class="l"><span>Se perderes ('+e2(sr)+')</span><b>-'+e2(sr)+'</b></div><div><span>Ganho esperado*</span><b>'+(er>=0?'+':'-')+e2(Math.abs(er))+'</b></div></div><div class="sk-all">Valores se apostares mesmo assim '+e2(sr)+' (uma stake pequena). Se meteres tudo ('+e2(B)+'): ganhas <b>+'+e2(B*(use-1))+'</b> ou perdes <b>-'+e2(B)+'</b>. A decisão é tua.</div>'}
       else{var x=s*(use-1),exp=s*ev;html+='<div class="sk-big"><div class="st"><span>Mete</span><b>'+e2(s)+'</b></div><div class="w"><span>Se ganhares</span><b>+'+e2(x)+(o>1?'':' *')+'</b></div><div class="l"><span>Se perderes</span><b>-'+e2(s)+'</b></div><div><span>Ganho esperado*</span><b>'+(exp>=0?'+':'-')+e2(Math.abs(exp))+'</b></div></div>';
         if(B>s)html+='<div class="sk-all">Se meteres tudo ('+e2(B)+'): ganhas <b>+'+e2(B*(use-1))+'</b> ou perdes <b>-'+e2(B)+'</b>. Isso é mais do que aconselho para este risco.</div>'}
       html+='<ul class="sk-why">'+why.map(function(w){return '<li>'+w+'</li>'}).join('')+'</ul><span class="sk-rule">* Estimativa com a nossa probabilidade, não uma certeza. '+(o>1?'':'Sem a tua odd, os ganhos usam a odd mínima. ')+'Aposta só o que podes perder. 18+</span>';
@@ -7368,7 +7369,7 @@ var OL_SPORTS=[
     function calc(){var st=alloc(L),tot=0,wa=0,ev=0;
       L.forEach(function(b,i){var v=verdict(b),s=st[i],o=v.o,el=root.querySelector('[data-i="'+i+'"]'),bg=el.querySelectorAll('.sk-big b'),vd=el.querySelector('.sk-vd');
         el.className='card sk-c skg'+v.g;vd.className='sk-vd '+v.cls;vd.textContent=v.t;
-        if(v.m===0||!s){bg[0].textContent='0 €';bg[1].textContent='—';bg[2].textContent='—';bg[3].textContent='—'}
+        if(v.m===0||!s){var sr=v.m===0?stakeOne(b.p,b.prova,{m:.5},S.bud):0,uo=o>1?o:1/b.p;bg[0].textContent='0 €';if(sr>0){bg[1].textContent='+'+e2(sr*(uo-1))+' ('+e2(sr)+')';bg[2].textContent='-'+e2(sr);var xr=sr*(b.p*uo-1);bg[3].textContent=(xr>=0?'+':'-')+e2(Math.abs(xr))}else{bg[1].textContent='—';bg[2].textContent='—';bg[3].textContent='—'}}
         else{bg[0].textContent=e2(s);bg[1].textContent='+'+e2(s*(o-1))+(v.has?'':' *');bg[2].textContent='-'+e2(s);var x=s*(b.p*o-1);bg[3].textContent=(x>=0?'+':'-')+e2(Math.abs(x));
           tot+=s;wa+=s*(o-1);ev+=x}});
       var su=document.getElementById('skSum');
