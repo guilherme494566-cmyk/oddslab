@@ -19,7 +19,11 @@ module.exports = async (req, res) => {
     let out;
     if (modo === 'conta') {
       const { status, j } = await get('/account');
-      out = { status, conta: j };
+      // NUNCA devolver a resposta crua: traz a chave e o email da conta.
+      const sub = (j && j.subscriptions && j.subscriptions[0]) || {};
+      const slugs = Object.keys(sub.bookmakers || {});
+      out = { status, plano: j && j.plan, pedidosFeitos: j && j.request_count, limite: j && j.request_limit,
+        casasNoPlano: slugs.length, casasPT: slugs.filter((x) => /(\.pt|betclic|solverde|placard|betano$|bwin$)/i.test(x)) };
     } else if (modo === 'casas') {
       const { status, j } = await get('/bookmakers');
       const lista = Array.isArray(j) ? j : [];
@@ -33,7 +37,7 @@ module.exports = async (req, res) => {
     } else {
       return res.status(400).end(JSON.stringify({ erro: 'modo inválido' }));
     }
-    if (out.status === 200) res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=3600');
+    res.setHeader('Cache-Control', out.status === 200 ? 'public, s-maxage=3600' : 'no-store');
     res.status(200).end(JSON.stringify(out));
   } catch (e) {
     res.status(200).end(JSON.stringify({ erro: 'falha ao contactar a OddsPapi' }));
