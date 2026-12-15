@@ -2650,6 +2650,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pct = (p) => Math.round(p * 100) + '%';
 const odd = (o) => o.toFixed(2).replace('.', ',');
+window.oddEst = function (o, ap, n) { var f = /ou empate/i.test(String(ap || '')) ? 0.975 : 0.95; var v = o * Math.pow(f, n || 1); return v > 1.01 ? v : 1.01; };
+window.oddEstP = function (pernas, prob, n) { if (pernas && pernas.length && pernas.every(function (l) { return l && l.prob > 0; })) { var v = pernas.reduce(function (t, l) { return t * window.oddEst(1 / l.prob, l.aposta, 1); }, 1); return v > 1.01 ? v : 1.01; } return prob > 0 ? window.oddEst(1 / prob, '', n || 2) : 0; };
 const n1 = (x) => x.toFixed(1).replace('.', ',');
 const eur = (x) => x.toFixed(2).replace('.', ',') + ' €';
 const eur0 = (x) => (Number.isInteger(x) ? x + ' €' : eur(x));
@@ -4056,7 +4058,7 @@ function deckCard(x, k) {
     <div class="rc-p"><div><small>A nossa aposta</small><strong>${esc(a.aposta)}</strong></div><b class="m">${P}%</b></div>
     <div class="rc-bar" style="--p:${P}%"><i></i></div>
     <p class="rc-ex">Ganhas se ${esc(explainBet(a.aposta, g))}</p>
-    <dl class="rc-k"><div><dt>Odd mínima</dt><dd class="m">${odd(1 / a.prob)}</dd></div><div><dt>Começa em</dt><dd class="m" data-cd="${g.inicio}">${cdTxt(T(g.inicio) - Date.now())}</dd></div>${b ? `<div class="rc-alt"><dt>Outra opção</dt><dd>${esc(b.aposta)} <span class="m">${pct(b.prob)}</span></dd></div>` : ''}</dl>
+    <dl class="rc-k"><div><dt>Odd mínima</dt><dd class="m">${odd(1 / a.prob)}<small style="display:block;font:500 10px var(--sans);color:var(--faint)">casa ≈ ${odd(window.oddEst(1 / a.prob, a.aposta, 1))}</small></dd></div><div><dt>Começa em</dt><dd class="m" data-cd="${g.inicio}">${cdTxt(T(g.inicio) - Date.now())}</dd></div>${b ? `<div class="rc-alt"><dt>Outra opção</dt><dd>${esc(b.aposta)} <span class="m">${pct(b.prob)}</span></dd></div>` : ''}</dl>
     <footer class="rc-a">${bcLink(`data-bc="${g.id}|${esc(a.aposta)}"`)}<button type="button" class="btn ghost" data-open="${g.id}">Ver o jogo</button></footer>
   </article>`;
 }
@@ -5782,7 +5784,7 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
     const n = full ? m.pernas.length : (m.n || 3);
     const legs = full ? m.pernas.map((l, i) => `<button type="button" class="h4-leg" data-open="${esc(l.jogo)}"><i>${i + 1}</i><span><small>${esc(l.texto)} · ${hm(l.inicio)}</small><b>${esc(l.aposta)}</b></span><em>${Math.round(l.prob * 100)}%</em></button>`).join('')
       : Array.from({ length: n }, (_, i) => `<div class="h4-leg"><i>${i + 1}</i><span><small>Jogo de hoje · 00:00</small><b>Aposta escondida do plano PRO</b></span><em>8x%</em></div>`).join('');
-    const body = `<div class="h4-md-k"><div class="h4-k"><small>Odd mínima aceitável (não é a odd da casa)</small><b>${num(odd)}</b></div>${m.oddReal ? `<div class="h4-k"><small>Odd real estimada</small><b>${num(m.oddReal)}</b></div>` : ''}<div class="h4-k"><small>Probabilidade de sair</small><b class="w">${pr}%</b></div></div>`;
+    const body = `<div class="h4-md-k"><div class="h4-k"><small>Odd mínima aceitável (não é a odd da casa)</small><b>${num(odd)}</b></div>${m.oddReal ? `<div class="h4-k"><small>Odd real estimada</small><b>${num(m.oddReal)}</b></div>` : `<div class="h4-k"><small>Odd da casa (estimativa)</small><b>≈ ${num(window.oddEstP(m.pernas, m.prob, n))}</b></div>`}<div class="h4-k"><small>Probabilidade de sair</small><b class="w">${pr}%</b></div></div>`;
     const head = `<div class="h4-md-h"><span class="h4-tag">${full ? 'PRO' : 'Plano PRO'}</span><h3>Múltipla do dia</h3></div>`;
     const why = '';
     const note = '<p class="h4-note">Atenção: este número é calculado pelo modelo, não é a odd real da casa. Só apostar se a casa pagar igual ou mais que a odd mínima; senão não compensa. Estimativa, não certeza. 18+</p>';
@@ -6236,7 +6238,7 @@ async function procurar(nome, pais, fetchFn = fetch) {
     var t = e.tip;
     if (pro && t && !t._lock) {
       tip = '<div class="e2-pick"><small>' + esc(t.liga || '') + ' · ' + (t.inicio ? dayName(dayKey(new Date(t.inicio))) + ' ' + hm(t.inicio) : '') + '</small><b class="t">' + esc(t.jogo || '') + '</b><span class="a">' + esc(t.aposta || '') + '</span>' +
-        '<div class="e2-row"><span class="e2-chip">Odd mínima ' + fmt(t.oddMinima ? Number(t.oddMinima).toFixed(2) : '1.45') + '</span><span class="e2-chip">Aceita 1,30 – 2,00</span></div>' +
+        '<div class="e2-row"><span class="e2-chip">Odd mínima ' + fmt(t.oddMinima ? Number(t.oddMinima).toFixed(2) : '1.45') + '</span><span class="e2-chip">Casa ≈ ' + fmt(window.oddEst(Number(t.oddMinima || 1.45), t.aposta, 1).toFixed(2)) + '</span><span class="e2-chip">Aceita 1,30 – 2,00</span></div>' +
         (t.porque ? '<p>' + esc(t.porque) + '</p>' : '') + '<small>Estimativa, não certeza. 18+</small></div>';
     } else if (pro && !t) {
       tip = '<div class="e2-msg n">' + (e.semAposta ? esc(e.semAposta) : 'Hoje ainda não há tip na escada. Só publicamos quando encontramos uma com odd entre 1,30 e 2,00 e boa confiança.') + ' A escada não avança sem tip.</div>';
@@ -6446,7 +6448,7 @@ header{border-bottom:1px solid var(--bd)}
     return L.map(function (o) {
       var m = o.m, r = o.r, ph = !!m.ph, lock = !!m._lock, pl = m.plano || (r === 5 ? 'elite' : r >= 3 ? 'pro' : 'free'), pr = Number(m.prob) || 0, n = ph ? 0 : lock ? m.n : (m.pernas || []).length;
       var meter = '<span class="ml-m" aria-hidden="true">' + [1, 2, 3, 4, 5].map(function (k) { return '<i' + (k <= r ? ' class="on"' : '') + '></i>'; }).join('') + '</span>';
-      var big = pr ? '<div class="ml-big"><b>' + (1 / pr).toFixed(2).replace('.', ',') + '</b><span>odd mín.<small>' + Math.round(pr * 100) + '% · ' + n + ' jogos</small></span></div>' : '';
+      var big = pr ? '<div class="ml-big"><b>' + (1 / pr).toFixed(2).replace('.', ',') + '</b><span>odd mín.<small>' + Math.round(pr * 100) + '% · ' + n + ' jogos</small><small>casa ≈ ' + window.oddEstP(m.pernas, pr, n).toFixed(2).replace('.', ',') + '</small></span></div>' : '';
       var body;
       if (ph || lock) { body = sk + (pl === 'free' ? '<p class="ml-w">Atualiza todos os dias às 8h</p>' : '<button type="button" class="ml-u" data-p9open="' + (pl === 'elite' ? 'elite' : 'pro') + '">Desbloquear</button>'); }
       else body = '<ul class="ml-l">' + m.pernas.map(function (x) { return '<li><b>' + esc(x.texto || '') + '</b><span>' + esc(x.aposta || '') + '</span></li>'; }).join('') + '</ul>';
