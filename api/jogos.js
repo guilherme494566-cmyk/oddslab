@@ -12,13 +12,16 @@ const ymd = (d) => d.toISOString().slice(0, 10);
 // Fallback sem chave: resultados em direto do feed público da ESPN (cobre ligas que a football-data grátis não tem).
 const ESPN = ['por.1','por.2','ned.1','ned.2','gre.1','tur.1','sco.1','sco.2','bel.1','sui.1','aut.1','den.1','nor.1','swe.1','bra.1','bra.2','usa.1','arg.1','mex.1','ger.2','ita.2','fra.2','esp.2','pol.1','cro.1','srb.1','rou.1','cze.1','eng.2','eng.3','uefa.champions','uefa.europa','uefa.europa.conf','eng.1','esp.1','ita.1','ger.1','fra.1'];
 const ymd2 = (d) => d.toISOString().slice(0, 10).replace(/-/g, '');
+const DIAG = { n: 0, ok: 0, falhas: [] };
 async function espnJogos() {
+  DIAG.n = 0; DIAG.ok = 0; DIAG.falhas = [];
   const dr = ymd2(new Date(Date.now() - 864e5)) + '-' + ymd2(new Date(Date.now() + 864e5));
   const get = async (slug) => {
     const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 4500);
     try {
       const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${dr}`, { signal: ac.signal });
-      if (!r.ok) return [];
+      if (!r.ok) { DIAG.falhas.push(slug + ':' + r.status); return []; }
+      DIAG.ok++;
       const j = await r.json(); const lg = (j.leagues && j.leagues[0] && j.leagues[0].name) || slug;
       return (j.events || []).map((e) => {
         const c = e.competitions && e.competitions[0]; if (!c) return null;
@@ -32,10 +35,11 @@ async function espnJogos() {
           casa: (h.team && (h.team.shortDisplayName || h.team.displayName)) || '', fora: (a.team && (a.team.shortDisplayName || a.team.displayName)) || '',
           golos: Number.isFinite(gh) && Number.isFinite(ga) && state !== 'pre' ? [gh, ga] : null };
       }).filter(Boolean);
-    } catch (_) { return []; } finally { clearTimeout(t); }
+    } catch (e) { DIAG.falhas.push(slug + ':' + (e && e.name || 'erro')); return []; } finally { clearTimeout(t); }
   };
   const all = await Promise.all(ESPN.map(get));
-  return all.flat().filter((m) => m.estado !== 'SCHEDULED');
+  const todos = all.flat(); DIAG.n = todos.length;
+  return todos.filter((m) => m.estado !== 'SCHEDULED');
 }
 
 module.exports = async (req, res) => {
@@ -46,7 +50,7 @@ module.exports = async (req, res) => {
     if (!key) return { erro: 'Falta a chave FOOTBALL_DATA_KEY na Vercel.', jogos: [] };
     try {
       const r = await fetch(`https://api.football-data.org/v4/matches?dateFrom=${ymd(de)}&dateTo=${ymd(ate)}`, { headers: { 'X-Auth-Token': String(key).trim() } });
-      if (!r.ok) return { erro: 'football-data respondeu ' + r.status, jogos: [] };
+      if (!r.ok) { let d = ''; try { const e = await r.json(); d = e.message || e.error || ''; } catch (_) {} return { erro: 'football-data respondeu ' + r.status + (d ? ': ' + d : ''), jogos: [] }; }
       const j = await r.json();
       return { jogos: (j.matches || []).filter((m) => LIGAS[m.competition && m.competition.code]).map((m) => ({
         id: m.id,
@@ -61,8 +65,8 @@ module.exports = async (req, res) => {
   const [a, b] = await Promise.all([fd(), espnJogos().catch(() => [])]);
   // ESPN primeiro e football-data depois: no site, a football-data (mais certa) sobrepõe-se quando existe.
   const jogos = b.concat(a.jogos);
-  if (!jogos.length && a.erro) { res.statusCode = 502; return res.end(JSON.stringify({ erro: a.erro })); }
+  if (!jogos.length && !DIAG.ok && a.erro) { res.statusCode = 502; return res.end(JSON.stringify({ erro: a.erro, espn: DIAG })); }
   res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=120');
   res.statusCode = 200;
-  res.end(JSON.stringify({ atualizado: new Date().toISOString(), fonte: 'football-data.org + ESPN', jogos }));
+  res.end(JSON.stringify({ atualizado: new Date().toISOString(), fonte: 'football-data.org + ESPN', fd: a.erro || 'ok', espn: DIAG, jogos }));
 };
