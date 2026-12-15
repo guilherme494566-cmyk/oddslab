@@ -6221,7 +6221,7 @@ async function procurar(nome, pais, fetchFn = fetch) {
   window.esHomeHtml = function () {
     var e = E(), pro = pl() !== 'free';
     return '<button type="button" class="e2-home" data-pg="escada"><div class="h"><b class="t">Escada ODDSLAB</b><span class="e2-tag">PLANO PRO</span></div>' +
-      '<div class="e2-dots">' + dots(e) + '</div><small>' + (e.has ? 'Passo ' + e.passo + ' de ' + e.alvo + ' · tentativa ' + e.tentativa + '. ' : '') + 'Uma tip por dia, odds entre 1,40 e 1,60. Ganhas e sobes um degrau; perdes e voltas ao zero.</small>' +
+      '<div class="e2-dots">' + dots(e) + '</div><small>' + (e.has ? 'Passo ' + e.passo + ' de ' + e.alvo + ' · tentativa ' + e.tentativa + '. ' : '') + 'Uma tip por dia, odds entre 1,30 e 2,00. Ganhas e sobes um degrau; perdes e voltas ao zero.</small>' +
       '<small><b style="color:var(--acc2)">' + (pro ? 'Ver a tip de hoje →' : 'Incluída no plano PRO →') + '</b></small></button>';
   };
   function gameLine(t) { return esc(t.jogo || ((t.casa || '') + ' – ' + (t.fora || ''))); }
@@ -6239,7 +6239,7 @@ async function procurar(nome, pais, fetchFn = fetch) {
         '<div class="e2-row"><span class="e2-chip">Odd mínima ' + fmt(t.oddMinima ? Number(t.oddMinima).toFixed(2) : '1.45') + '</span><span class="e2-chip">Aceita 1,40 – 1,60</span></div>' +
         (t.porque ? '<p>' + esc(t.porque) + '</p>' : '') + '<small>Estimativa, não certeza. 18+</small></div>';
     } else if (pro && !t) {
-      tip = '<div class="e2-msg n">' + (e.semAposta ? esc(e.semAposta) : 'Hoje ainda não há tip na escada. Só publicamos quando encontramos uma com odd entre 1,40 e 1,60 e boa confiança.') + ' A escada não avança sem tip.</div>';
+      tip = '<div class="e2-msg n">' + (e.semAposta ? esc(e.semAposta) : 'Hoje ainda não há tip na escada. Só publicamos quando encontramos uma com odd entre 1,30 e 2,00 e boa confiança.') + ' A escada não avança sem tip.</div>';
     } else {
       tip = '<div class="e2-lock"><span class="e2-tag">PLANO PRO</span><div class="bl">Equipa A – Equipa B · Aposta · 1,45</div><p>A tip de hoje da escada é só para quem tem o plano PRO.</p><button type="button" class="e2-btn" data-p9open="pro">Desbloquear com PRO</button></div>';
     }
@@ -6251,11 +6251,11 @@ async function procurar(nome, pais, fetchFn = fetch) {
     var ex = [1, 3, 5, 7, 10].map(function (n) { return '<div><span>Passo ' + n + '</span><b>' + Math.round(10 * Math.pow(1.5, n)).toLocaleString('pt-PT') + ' €</b></div>'; }).join('');
     root.innerHTML = '<div class="e2-c"><div class="e2-top"><div><span class="e2-tag">PLANO PRO</span></div><div class="e2-big">' + e.passo + '<small> / ' + e.alvo + ' passos</small></div></div><div class="e2-steps">' + steps + '</div>' + msg + '<p>Tentativa <b>' + e.tentativa + '</b>' + (e.melhor ? ' · melhor: <b>' + e.melhor + ' passos</b>' : '') + '</p></div>' +
       '<div class="e2-c"><h3>A tip de hoje</h3>' + tip + '</div>' +
-      '<div class="e2-c"><h3>Como funciona</h3><p><b>1.</b> Publicamos uma tip por dia, sempre com odd entre <b>1,40 e 1,60</b>. Não precisas de escolher nada.</p><p><b>2.</b> Se ganha, <b>subimos um passo</b> e amanhã há nova tip.</p><p><b>3.</b> Se perde, mostramos que perdemos, <b>voltamos ao zero</b> e recomeçamos a escada.</p><p><b>4.</b> Chegar ao passo ' + e.alvo + ' completa a escada.</p></div>' +
+      '<div class="e2-c"><h3>Como funciona</h3><p><b>1.</b> Publicamos uma tip por dia, sempre com odd entre <b>1,30 e 2,00</b>. Não precisas de escolher nada.</p><p><b>2.</b> Se ganha, <b>subimos um passo</b> e amanhã há nova tip.</p><p><b>3.</b> Se perde, mostramos que perdemos, <b>voltamos ao zero</b> e recomeçamos a escada.</p><p><b>4.</b> Chegar ao passo ' + e.alvo + ' completa a escada.</p></div>' +
       '<div class="e2-c"><h3>Resultados da escada</h3><div class="e2-st"><div><b>' + w + '</b><small>ganhas</small></div><div><b>' + l + '</b><small>perdidas</small></div><div><b>' + (e.completas || 0) + '</b><small>completas</small></div></div>' + (hist ? '<div class="e2-h">' + hist + '</div>' : '<p>Ainda sem resultados.</p>') + '</div>' +
       '<div class="e2-c"><h3>Exemplo, só para perceber</h3><p>Começando com 10 € e reinvestindo tudo com odd 1,50 em cada passo:</p><div class="e2-ex">' + ex + '</div><p>Valores de ilustração, não são previsão. <b>Uma só derrota e voltas ao zero</b>: completar os ' + e.alvo + ' passos é raro. Aposta só o que podes perder. 18+ · Jogo responsável: Linha Vida 1414.</p></div>';
   }
-  var MODEL = '<div class="ph"><div><button type="button" class="lnk" data-pg="inicio">← Início</button><h1>Escada ODDSLAB</h1></div></div><p class="lead">Uma tip por dia, odds 1,40–1,60, dez passos. Ganhas e sobes; perdes e recomeças.</p><div class="e2" id="es2Body"></div>';
+  var MODEL = '<div class="ph"><div><button type="button" class="lnk" data-pg="inicio">← Início</button><h1>Escada ODDSLAB</h1></div></div><p class="lead">Uma tip por dia, odds 1,30–2,00, dez passos. Ganhas e sobes; perdes e recomeças.</p><div class="e2" id="es2Body"></div>';
   var m = document.querySelector('main'), ref = $('pg-mult') || $('pg-ajuda');
   if (m && ref && !$('pg-escada')) { var s = document.createElement('section'); s.id = 'pg-escada'; s.hidden = true; s.innerHTML = MODEL; ref.after(s); }
   if (typeof PAGES !== 'undefined' && PAGES.indexOf('escada') < 0) PAGES.push('escada');
