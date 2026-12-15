@@ -5952,7 +5952,7 @@ async function procurar(nome, pais, fetchFn = fetch) {
 (function () {
   let tm;
   function h4wChip() {
-    try { var n = jogos.length, t = jogos.filter(function (g) { return dayKey(new Date(g.inicio)) === dayKey(new Date()); }).length; return n ? n + (n > 1 ? ' jogos estudados' : ' jogo estudado') + (t && t < n ? ' (' + t + ' hoje)' : t ? ' hoje' : '') : 'Análises novas todos os dias às 8h'; } catch (e) { return 'Análises novas todos os dias'; }
+    try { var bl = (D.bloqueados || []).filter(function (s) { return new Date(s.inicio).getTime() > Date.now(); }), n = jogos.length + bl.length, t = jogos.concat(bl).filter(function (g) { return dayKey(new Date(g.inicio)) === dayKey(new Date()); }).length; return n ? n + (n > 1 ? ' jogos estudados' : ' jogo estudado') + (t && t < n ? ' (' + t + ' hoje)' : t ? ' hoje' : '') : 'Análises novas todos os dias às 8h'; } catch (e) { return 'Análises novas todos os dias'; }
   }
   window.h4Welcome = function () {
     return '<svg class="h4w-p" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="h4w-a" pathLength="1" d="M-20 480C50 480 95 370 146 346"/><rect x="24" y="60" width="342" height="724" rx="10" pathLength="1"/><path pathLength="1" d="M24 422H366"/><circle cx="195" cy="422" r="62" pathLength="1"/><rect x="95" y="60" width="200" height="90" pathLength="1"/><rect x="95" y="694" width="200" height="90" pathLength="1"/></svg>' + '<div class="h4w-s">' + (typeof I5L === 'function' ? I5L() : '') + '<div class="h4w-w">ODDS<b>LAB</b></div><div class="h4w-t">Palpites ficam para o café.<br>Aqui há números.</div><div class="h4w-k">' + h4wChip() + '</div></div>';
