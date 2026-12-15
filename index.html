@@ -4880,7 +4880,7 @@ function p9Card(k) {
     <li>As 3 apostas mais fortes de cada dia</li><li>Resultados completos, ganhas e perdidas</li><li>Guia para quem nunca apostou</li></ul></div>`;
   const P = P9[k], price = an ? P.a : P.m, per = an ? '/ano' : '/mês', save = Math.round((1 - P.a / (P.m * 12)) * 100);
   const trial = an && !p9ls('p9TrialUsed') && pl === 'free';
-  const feats = k === 'pro' ? ['Todas as apostas do dia (mais de 15 por dia)', 'Ficha completa de cada jogo: estatísticas e outras apostas', 'Ténis com Elo', '<b>Todas as ferramentas:</b> criador de múltiplas de futebol e ténis, comparar odds, Top 10, populares, dados e agenda', 'Múltiplas prontas todos os dias', 'Escada ODDSLAB: uma tip por dia (odd 1,40–1,60), em 10 passos']
+  const feats = k === 'pro' ? ['Todas as apostas do dia (mais de 15 por dia)', 'Ficha completa de cada jogo: estatísticas e outras apostas', 'Ténis com Elo', '<b>Todas as ferramentas:</b> criador de múltiplas de futebol e ténis, comparar odds, Top 10, populares, dados e agenda', 'Múltiplas prontas todos os dias', 'Escada ODDSLAB: uma tip por dia (odd 1,30–2,00), em 10 passos']
     : ['Tudo o que tem o PRO, ferramentas incluídas', 'Todos os jogos, incluindo os ELITE (o dobro dos jogos)', '★ Tip Master todos os dias (odd 5+)', 'Múltiplas de risco alto'];
   return `<div class="p9-c ${k}${cur ? ' cur' : ''}">${k === 'pro' ? '<span class="p9-rib">Mais escolhido</span>' : ''}<div class="p9-ch"><b>${P.n}</b>${cur ? '<span class="p9-now">O teu plano</span>' : ''}</div>
     <p class="p9-pr"><b class="m">${p9eur(price)}</b><small>${per}</small>${an ? `<em>${p9eur(P.a / 12)}/mês · poupas ${save}%</em>` : ''}</p>
@@ -6236,7 +6236,7 @@ async function procurar(nome, pais, fetchFn = fetch) {
     var t = e.tip;
     if (pro && t && !t._lock) {
       tip = '<div class="e2-pick"><small>' + esc(t.liga || '') + ' · ' + (t.inicio ? dayName(dayKey(new Date(t.inicio))) + ' ' + hm(t.inicio) : '') + '</small><b class="t">' + esc(t.jogo || '') + '</b><span class="a">' + esc(t.aposta || '') + '</span>' +
-        '<div class="e2-row"><span class="e2-chip">Odd mínima ' + fmt(t.oddMinima ? Number(t.oddMinima).toFixed(2) : '1.45') + '</span><span class="e2-chip">Aceita 1,40 – 1,60</span></div>' +
+        '<div class="e2-row"><span class="e2-chip">Odd mínima ' + fmt(t.oddMinima ? Number(t.oddMinima).toFixed(2) : '1.45') + '</span><span class="e2-chip">Aceita 1,30 – 2,00</span></div>' +
         (t.porque ? '<p>' + esc(t.porque) + '</p>' : '') + '<small>Estimativa, não certeza. 18+</small></div>';
     } else if (pro && !t) {
       tip = '<div class="e2-msg n">' + (e.semAposta ? esc(e.semAposta) : 'Hoje ainda não há tip na escada. Só publicamos quando encontramos uma com odd entre 1,30 e 2,00 e boa confiança.') + ' A escada não avança sem tip.</div>';
