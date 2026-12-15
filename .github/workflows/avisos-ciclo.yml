@@ -1,0 +1,15 @@
+name: Avisos push (ciclo)
+# De 15 em 15 minutos pede ao site para enviar os avisos que faltam (apostas, Múltipla do dia, Escada, lembretes 1 h antes, resultados).
+# O endpoint é idempotente (cada aviso só sai uma vez) e respeita o silêncio das 22:00 às 08:00 (Lisboa).
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+jobs:
+  ciclo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pedir o ciclo
+        run: |
+          R=$(curl -s --max-time 60 "https://oddslab-weld.vercel.app/api/push?acao=ciclo" || true)
+          echo "$R"

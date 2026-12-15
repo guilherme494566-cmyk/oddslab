@@ -61,42 +61,76 @@ module.exports = async (req, res) => {
       const b = await body(req); if (b.endpoint) await R.pipe([['HDEL', 'push:subs', id(String(b.endpoint))]]);
       return send(res, 200, { ok: true });
     }
-    if (q.acao === 'cron') {
+    if (q.acao === 'cron' || q.acao === 'ciclo') {
+      // Ciclo de avisos (corre de 15 em 15 min, idempotente). Eventos: apostas do dia, Múltipla do dia, Escada,
+      // lembrete ~1 h antes de cada jogo com escolha (máx. 5 por dia) e resumo de resultados ao fim do dia.
+      // Silêncio entre as 22:00 e as 08:00 (Lisboa).
       const cf = await CFG.load(); A._setPK(cf.pk);
       const full = A._dados(), hoje = R.dia(), agora = Date.now();
+      const hora = Number(new Date(agora).toLocaleString('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', hour12: false })) % 24;
+      const feito = {};
+      const lock = async (k, ttl) => { const [l] = await R.pipe([['SET', k, String(agora), 'NX', 'EX', String(ttl || 3 * 86400)]]); return l === 'OK'; };
       if (R.dia(new Date(full.atualizado).getTime()) !== hoje) return send(res, 200, { estado: 'dados-antigos' });
       const fut = (full.jogos || []).filter((g) => !g.aviso && g.apostas && new Date(g.inicio).getTime() > agora);
-      if (!fut.length) return send(res, 200, { estado: 'sem-jogos' });
-      const [lock] = await R.pipe([['SET', 'push:dia:' + hoje, String(agora), 'NX', 'EX', String(3 * 86400)]]);
-      if (lock !== 'OK') return send(res, 200, { estado: 'ja-enviado' });
-      const nFree = gratis(full, agora).size, nPro = fut.filter((g) => g.plano !== 'elite').length, nAll = fut.length;
-      const esc = full.escada, tip = esc && esc.tip && !esc.tip._lock, md = full.multiplaDia && Array.isArray(full.multiplaDia.pernas) && full.multiplaDia.pernas.length ? full.multiplaDia : null;
-      // resultados de ontem (so ganhas e perdidas, apostas simples reais)
-      const ont = new Date(agora - 864e5).toLocaleDateString('pt-PT', { timeZone: 'Europe/Lisbon', day: '2-digit', month: '2-digit' }).replace(/\s/g, '');
-      const hy = (full.historico || []).filter((h) => (h.tipo || 'escolha') === 'escolha' && !h.teste && h.data === ont && (h.resultado === 'won' || h.resultado === 'lost'));
-      const ganhas = hy.filter((h) => h.resultado === 'won').length, ontem = hy.length >= 3 ? `Ontem: ${ganhas} em ${hy.length} apostas certas. ` : '';
-      const dia = Math.floor(agora / 864e5);
-      const V = [
-        (n, free) => ({ title: 'Já saíram as apostas de hoje 🎯', body: ontem + (free ? `Vê as ${n} apostas grátis antes dos jogos começarem.` : `${n} apostas do dia à tua espera.`) }),
-        (n, free) => ({ title: 'As apostas de hoje já cá estão', body: ontem + (free ? `${n} escolhas grátis, com a análise completa.` : `${n} apostas analisadas, prontas a ver.`) }),
-        (n, free) => ({ title: 'Hoje há jogo, e há números 📊', body: ontem + (free ? `As ${n} apostas grátis de hoje já estão publicadas.` : `Já podes ver as ${n} apostas de hoje.`) }),
-        (n, free) => ({ title: 'Já temos o que apostar hoje 🔎', body: ontem + (free ? `${n} apostas grátis com análise completa.` : `${n} apostas escolhidas pelos números.`) }),
-        (n, free) => ({ title: 'ODDSLAB: apostas de hoje no ar ⚽', body: ontem + (free ? `As ${n} grátis do dia já podem ser vistas.` : `${n} apostas do dia já estão publicadas.`) }),
-        (n, free) => ({ title: 'Novas apostas na ODDSLAB', body: ontem + (free ? `Abre a app e vê as ${n} apostas grátis do dia.` : `${n} apostas novas. Abre e escolhe as tuas.`) }),
-      ];
-      const msgPor = (s) => { const p = efetivo(s), free = p === 'free', n = free ? nFree : p === 'elite' ? nAll : nPro, m = V[dia % V.length](n, free); return { ...m, url: '/?app=1', tag: 'apostas-' + hoje }; };
-      const r = await disparar(await todos(), msgPor);
-      // segundo aviso, só para planos pagos: Múltipla do dia e/ou Escada
-      let r2 = null;
-      if (md || tip) {
-        const partes = [];
-        if (md) partes.push(`Múltipla do dia (odd justa ${String(md.oddJusta).replace('.', ',')})`);
-        if (tip) partes.push(`tip da Escada (passo ${(esc.passo || 0) + 1} de ${esc.alvo || 10})`);
-        const tit = md && tip ? 'A Múltipla do dia e a Escada já saíram' : md ? 'A Múltipla do dia está pronta 🔥' : 'A tip da Escada já saiu 🪜';
-        r2 = await disparar((await todos()).filter((s) => efetivo(s) !== 'free'), () => ({ title: tit, body: partes.join(' e ') + '. Exclusivo PRO.', url: '/?app=1', tag: 'pro-' + hoje }));
+      const livre = hora >= 8 && hora < 22;
+      const livres = gratis(full, agora);
+      const pickOf = (g) => (g.apostas || []).find((a) => a.escolha);
+      const vê = (s, g) => { const p = efetivo(s); return p === 'elite' || livres.has(g.id) || (p === 'pro' && g.plano !== 'elite'); };
+      // 1) apostas do dia (só a partir das 08:00; o primeiro envio do dia trava os seguintes)
+      if (livre && fut.length && await lock('push:dia:' + hoje)) {
+        const nFree = livres.size, nPro = fut.filter((g) => g.plano !== 'elite').length, nAll = fut.length;
+        const ont = new Date(agora - 864e5).toLocaleDateString('pt-PT', { timeZone: 'Europe/Lisbon', day: '2-digit', month: '2-digit' }).replace(/\s/g, '');
+        const hy = (full.historico || []).filter((h) => (h.tipo || 'escolha') === 'escolha' && !h.teste && h.data === ont && (h.resultado === 'won' || h.resultado === 'lost'));
+        const ganhas = hy.filter((h) => h.resultado === 'won').length, ontem = hy.length >= 3 ? `Ontem: ${ganhas} em ${hy.length} apostas certas. ` : '';
+        const dia = Math.floor(agora / 864e5);
+        const V = [
+          (n, free) => ({ title: 'Já saíram as apostas de hoje 🎯', body: ontem + (free ? `Vê as ${n} apostas grátis antes dos jogos começarem.` : `${n} apostas do dia à tua espera.`) }),
+          (n, free) => ({ title: 'As apostas de hoje já cá estão', body: ontem + (free ? `${n} escolhas grátis, com a análise completa.` : `${n} apostas analisadas, prontas a ver.`) }),
+          (n, free) => ({ title: 'Hoje há jogo, e há números 📊', body: ontem + (free ? `As ${n} apostas grátis de hoje já estão publicadas.` : `Já podes ver as ${n} apostas de hoje.`) }),
+          (n, free) => ({ title: 'Já temos o que apostar hoje 🔎', body: ontem + (free ? `${n} apostas grátis com análise completa.` : `${n} apostas escolhidas pelos números.`) }),
+          (n, free) => ({ title: 'ODDSLAB: apostas de hoje no ar ⚽', body: ontem + (free ? `As ${n} grátis do dia já podem ser vistas.` : `${n} apostas do dia já estão publicadas.`) }),
+          (n, free) => ({ title: 'Novas apostas na ODDSLAB', body: ontem + (free ? `Abre a app e vê as ${n} apostas grátis do dia.` : `${n} apostas novas. Abre e escolhe as tuas.`) }),
+        ];
+        const msgPor = (s) => { const p = efetivo(s), free = p === 'free', n = free ? nFree : p === 'elite' ? nAll : nPro, m = V[dia % V.length](n, free); return { ...m, url: '/?app=1', tag: 'apostas-' + hoje }; };
+        feito.apostas = await disparar(await todos(), msgPor);
       }
-      await R.pipe([['HSET', 'cfg', 'pushUlt', JSON.stringify({ dia: hoje, ...r, pro: r2 })]]);
-      return send(res, 200, { estado: 'enviado', ...r, pro: r2 });
+      // 2) Múltipla do dia (PRO), assim que existir com as pernas completas
+      const md = full.multiplaDia && full.multiplaDia.data === hoje && Array.isArray(full.multiplaDia.pernas) && full.multiplaDia.pernas.length >= 3 ? full.multiplaDia : null;
+      if (livre && md && new Date(md.pernas[0].inicio).getTime() > agora && await lock('push:md:' + hoje)) {
+        feito.multipla = await disparar((await todos()).filter((s) => efetivo(s) !== 'free'), () => ({ title: 'A Múltipla do dia está pronta 🔥', body: `${md.pernas.length} jogos, probabilidade ${Math.round((md.prob || 0) * 100)}%. Exclusivo PRO.`, url: '/?app=1', tag: 'md-' + hoje }));
+      }
+      // 3) Escada (PRO)
+      const esc = full.escada, tip = esc && esc.atualizado === hoje && esc.tip && !esc.tip._lock && esc.tip.aposta ? esc.tip : null;
+      if (livre && tip && new Date(tip.inicio).getTime() > agora && await lock('push:esc:' + hoje)) {
+        feito.escada = await disparar((await todos()).filter((s) => efetivo(s) !== 'free'), () => ({ title: 'A tip da Escada já saiu 🪜', body: `Passo ${(esc.passo || 0) + 1} de ${esc.alvo || 10}. Exclusivo PRO.`, url: '/?app=1', tag: 'esc-' + hoje }));
+      }
+      // 4) Lembretes ~1 h antes (jogos com escolha; máx. 2 por ciclo e 5 por dia)
+      if (livre || hora >= 8) {
+        const prox = fut.filter((g) => { const m = (new Date(g.inicio).getTime() - agora) / 6e4; return m >= 35 && m <= 80 && pickOf(g); }).sort((a, b) => new Date(a.inicio) - new Date(b.inicio)).slice(0, 2);
+        const L = [];
+        for (const g of prox) {
+          if (hora >= 22 || hora < 8) break;
+          const [n] = await R.pipe([['GET', 'push:lemn:' + hoje]]);
+          if (Number(n || 0) >= 5) break;
+          const alvo = (await todos()).filter((s) => vê(s, g));
+          if (!alvo.length || !(await lock('push:lem:' + g.id, 2 * 86400))) continue;
+          await R.pipe([['INCR', 'push:lemn:' + hoje], ['EXPIRE', 'push:lemn:' + hoje, String(2 * 86400)]]);
+          const a = pickOf(g), mins = Math.max(5, Math.round((new Date(g.inicio).getTime() - agora) / 6e4 / 5) * 5);
+          L.push({ jogo: g.casa + ' – ' + g.fora, ...(await disparar(alvo, () => ({ title: `Daqui a ${mins} min: ${g.casa} – ${g.fora}`, body: `Escolha: ${a.aposta} (${Math.round(a.prob * 100)}%). Abre para ver a análise.`, url: '/?app=1', tag: 'lem-' + g.id }))) });
+        }
+        if (L.length) feito.lembretes = L;
+      }
+      // 5) Resumo de resultados (21:00–22:00), quando já há 2 ou mais apostas do dia liquidadas
+      if (hora === 21) {
+        const hj = new Date(agora).toLocaleDateString('pt-PT', { timeZone: 'Europe/Lisbon', day: '2-digit', month: '2-digit' }).replace(/\s/g, '');
+        const hs = (full.historico || []).filter((h) => (h.tipo || 'escolha') === 'escolha' && !h.teste && h.data === hj && (h.resultado === 'won' || h.resultado === 'lost'));
+        if (hs.length >= 2 && await lock('push:res:' + hoje)) {
+          const g = hs.filter((h) => h.resultado === 'won').length;
+          feito.resultados = await disparar(await todos(), () => ({ title: `Resultados de hoje: ${g} em ${hs.length} certas`, body: 'Vê o detalhe de cada aposta no histórico. Estimativas, não certezas.', url: '/?app=1', tag: 'res-' + hoje }));
+        }
+      }
+      if (Object.keys(feito).length) await R.pipe([['HSET', 'cfg', 'pushUlt', JSON.stringify({ dia: hoje, hora, ...feito })]]);
+      return send(res, 200, { estado: Object.keys(feito).length ? 'enviado' : 'nada', hora, ...feito });
     }
     if (q.acao === 'enviar') {
       if (req.method !== 'POST') return send(res, 405, { erro: 'Usa POST.' });
