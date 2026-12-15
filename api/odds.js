@@ -34,6 +34,37 @@ module.exports = async (req, res) => {
       const lista = Array.isArray(j) ? j : [];
       out = { status, total: lista.length, relevantes: lista.filter((t) => LIGAS.test(t.tournamentName + ' ' + t.categoryName)).map((t) => ({ id: t.tournamentId, nome: t.tournamentName, pais: t.categoryName, jogos: t.futureFixtures })) };
       if (!Array.isArray(j)) out.resposta = j;
+    } else if (modo === 'teste') {
+      // Teste: 1 fixture com odds da Betano PT e Bwin PT (3 pedidos no máximo).
+      const t = String((req.query && req.query.torneio) || '238').replace(/\D/g, '');
+      const d0 = new Date(), d1 = new Date(Date.now() + 3 * 864e5), ymd = (d) => d.toISOString().slice(0, 10);
+      const f = await get('/fixtures', `tournamentId=${t}&from=${ymd(d0)}&to=${ymd(d1)}`);
+      const fl = Array.isArray(f.j) ? f.j : [];
+      const fx = fl.find((x) => x.hasOdds) || fl[0];
+      out = { fixtures: { status: f.status, total: fl.length, exemplo: fx ? { id: fx.fixtureId, jogo: fx.participant1Name + ' - ' + fx.participant2Name, inicio: fx.startTime, hasOdds: fx.hasOdds } : null } };
+      if (!Array.isArray(f.j)) out.fixtures.resposta = f.j;
+      if (fx) {
+        await new Promise((r) => setTimeout(r, 600));
+        const o = await get('/odds', `fixtureId=${fx.fixtureId}&bookmakers=${encodeURIComponent('betano.pt,bwin.pt')}`);
+        out.odds = { status: o.status, casas: {} };
+        const bo = (o.j && o.j.bookmakerOdds) || {};
+        for (const slug of Object.keys(bo)) {
+          const mk = (bo[slug] && bo[slug].markets) || {}; const res = {};
+          for (const mid of Object.keys(mk)) {
+            const oc = mk[mid].outcomes || {}; const row = {};
+            for (const oid of Object.keys(oc)) { const pl = oc[oid].players && oc[oid].players['0']; if (pl && pl.active !== false) row[oid] = pl.price; }
+            if (Object.keys(row).length) res[mid] = row;
+          }
+          out.odds.casas[slug] = { mercados: Object.keys(res).length, amostra: Object.fromEntries(Object.entries(res).slice(0, 60)) };
+        }
+        if (!o.j || !o.j.bookmakerOdds) out.odds.resposta = o.j;
+      }
+    } else if (modo === 'mercados') {
+      const { status, j } = await get('/markets', 'sportId=10');
+      const lista = Array.isArray(j) ? j : [];
+      const txt = (m) => JSON.stringify(m).toLowerCase();
+      out = { status, total: lista.length, exemplo: lista[0] || j,
+        filtrados: lista.filter((m) => /doublechance|double chance/.test(txt(m)) || (/totals/.test(txt(m)) && /"(1\.5|2\.5)"|:(1\.5|2\.5)[,}]/.test(txt(m)))).slice(0, 40) };
     } else {
       return res.status(400).end(JSON.stringify({ erro: 'modo inválido' }));
     }
