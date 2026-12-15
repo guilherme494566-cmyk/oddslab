@@ -102,7 +102,14 @@ module.exports = async (req, res) => {
       // 3) Escada (PRO)
       const esc = full.escada, tip = esc && esc.atualizado === hoje && esc.tip && !esc.tip._lock && esc.tip.aposta ? esc.tip : null;
       if (livre && tip && new Date(tip.inicio).getTime() > agora && await lock('push:esc:' + hoje)) {
-        feito.escada = await disparar((await todos()).filter((s) => efetivo(s) !== 'free'), () => ({ title: 'A tip da Escada já saiu 🪜', body: `Passo ${(esc.passo || 0) + 1} de ${esc.alvo || 10}. Exclusivo PRO.`, url: '/?app=1', tag: 'esc-' + hoje }));
+        feito.escada = await disparar((await todos()).filter((s) => efetivo(s) !== 'free'), () => ({ title: 'A tip da Escada já saiu 🪜', body: `${tip.jogo}: ${tip.aposta}${tip.oddMinima ? ' (odd mínima ' + String(tip.oddMinima).replace('.', ',') + ')' : ''}. Passo ${(esc.passo || 0) + 1} de ${esc.alvo || 10}. Exclusivo PRO.`, url: '/?app=1', tag: 'esc-' + hoje }));
+      }
+      // 3b) Lembrete da Escada ~1 h antes do jogo (só PRO)
+      if (tip && hora >= 8 && hora < 22) {
+        const m = (new Date(tip.inicio).getTime() - agora) / 6e4;
+        if (m >= 35 && m <= 80 && await lock('push:escl:' + hoje, 2 * 86400)) {
+          feito.escadaLembrete = await disparar((await todos()).filter((s) => efetivo(s) !== 'free'), () => ({ title: `Escada: ${tip.jogo} daqui a ${Math.max(5, Math.round(m / 5) * 5)} min 🪜`, body: `${tip.aposta}. Exclusivo PRO.`, url: '/?app=1', tag: 'escl-' + hoje }));
+        }
       }
       // 4) Lembretes ~1 h antes (jogos com escolha; máx. 2 por ciclo e 5 por dia)
       if (livre || hora >= 8) {
