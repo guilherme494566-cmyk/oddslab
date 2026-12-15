@@ -6238,7 +6238,7 @@ async function procurar(nome, pais, fetchFn = fetch) {
     var t = e.tip;
     if (pro && t && !t._lock) {
       tip = '<div class="e2-pick"><small>' + esc(t.liga || '') + ' · ' + (t.inicio ? dayName(dayKey(new Date(t.inicio))) + ' ' + hm(t.inicio) : '') + '</small><b class="t">' + esc(t.jogo || '') + '</b><span class="a">' + esc(t.aposta || '') + '</span>' +
-        '<div class="e2-row"><span class="e2-chip">Odd mínima ' + fmt(t.oddMinima ? Number(t.oddMinima).toFixed(2) : '1.45') + '</span><span class="e2-chip">Casa ≈ ' + fmt(window.oddEst(Number(t.oddMinima || 1.45), t.aposta, 1).toFixed(2)) + '</span><span class="e2-chip">Aceita 1,30 – 2,00</span></div>' +
+        '<div class="e2-row"><span class="e2-chip">Odd mínima ' + fmt(t.oddMinima ? Number(t.oddMinima).toFixed(2) : '1.45') + '</span><span class="e2-chip">Casa ≈ ' + fmt(window.oddEst(Number(t.oddMinima || 1.45), t.aposta, 1).toFixed(2)) + '</span><span class="e2-chip">Aceita 1,40 – 1,60</span></div>' +
         (t.porque ? '<p>' + esc(t.porque) + '</p>' : '') + '<small>Estimativa, não certeza. 18+</small></div>';
     } else if (pro && !t) {
       tip = '<div class="e2-msg n">' + (e.semAposta ? esc(e.semAposta) : 'Hoje ainda não há tip na escada. Só publicamos quando encontramos uma com odd entre 1,30 e 2,00 e boa confiança.') + ' A escada não avança sem tip.</div>';
