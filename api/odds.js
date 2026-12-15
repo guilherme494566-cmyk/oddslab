@@ -38,7 +38,8 @@ module.exports = async (req, res) => {
       // Teste: 1 fixture com odds da Betano PT e Bwin PT (3 pedidos no máximo).
       const t = String((req.query && req.query.torneio) || '238').replace(/\D/g, '');
       const d0 = new Date(), d1 = new Date(Date.now() + 3 * 864e5), ymd = (d) => d.toISOString().slice(0, 10) + 'T00:00:00Z';
-      const f = await get('/fixtures', `tournamentId=${t}&from=${encodeURIComponent(ymd(d0))}&to=${encodeURIComponent(ymd(d1))}`);
+      let f = await get('/fixtures', `tournamentId=${t}`);
+      if (f.status === 404) { await new Promise((r) => setTimeout(r, 600)); f = await get('/fixtures', `tournamentId=${t}&from=${ymd(d0).slice(0, 10)}&to=${ymd(d1).slice(0, 10)}`); }
       const fl = Array.isArray(f.j) ? f.j : [];
       const fx = fl.find((x) => x.hasOdds) || fl[0];
       out = { fixtures: { status: f.status, total: fl.length, exemplo: fx ? { id: fx.fixtureId, jogo: fx.participant1Name + ' - ' + fx.participant2Name, inicio: fx.startTime, hasOdds: fx.hasOdds } : null } };
