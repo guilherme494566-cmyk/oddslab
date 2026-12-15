@@ -3947,7 +3947,7 @@ let ALLG = null;
 const nrm = (x) => String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\b(fc|cf|sc|cp|ac|afc|ssc|as|sv|vfb|vfl|tsg|rc|ud|cd|sd|ca|club|de|sl)\b/g, '').replace(/[^a-z0-9]/g, '');
 function findOurs(m) {
   const a = nrm(m.casa), b = nrm(m.fora);
-  return jogos.find((g) => { const c = nrm(g.casa), f = nrm(g.fora); return c && f && (a.includes(c) || c.includes(a)) && (b.includes(f) || f.includes(b)) && Math.abs(T(g.inicio) - T(m.inicio)) < 6 * 3600e3; });
+  return jogos.find((g) => { const c = nrm(g.casa), f = nrm(g.fora); const sm = (x, y) => x.includes(y) || y.includes(x) || (x.length >= 5 && y.length >= 5 && x.slice(0, 5) === y.slice(0, 5)); return c && f && sm(a, c) && sm(b, f) && Math.abs(T(g.inicio) - T(m.inicio)) < 6 * 3600e3; });
 }
 function loadAll() {
   if (location.protocol === 'file:') return;
