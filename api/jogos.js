@@ -15,11 +15,11 @@ const ymd2 = (d) => d.toISOString().slice(0, 10).replace(/-/g, '');
 const DIAG = { n: 0, ok: 0, falhas: [] };
 async function espnJogos() {
   DIAG.n = 0; DIAG.ok = 0; DIAG.falhas = [];
-  const dr = ymd2(new Date(Date.now() - 864e5)) + '-' + ymd2(new Date(Date.now() + 864e5));
-  const get = async (slug) => {
+  const h = new Date().getUTCHours(), ds = h < 5 ? ['', '?dates=' + ymd2(new Date(Date.now() - 864e5))] : [''];
+  const get1 = async (slug, q) => {
     const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 4500);
     try {
-      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${dr}`, { signal: ac.signal });
+      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard${q}`, { signal: ac.signal });
       if (!r.ok) { DIAG.falhas.push(slug + ':' + r.status); return []; }
       DIAG.ok++;
       const j = await r.json(); const lg = (j.leagues && j.leagues[0] && j.leagues[0].name) || slug;
@@ -37,6 +37,7 @@ async function espnJogos() {
       }).filter(Boolean);
     } catch (e) { DIAG.falhas.push(slug + ':' + (e && e.name || 'erro')); return []; } finally { clearTimeout(t); }
   };
+  const get = async (slug) => (await Promise.all(ds.map((q) => get1(slug, q)))).flat();
   const all = await Promise.all(ESPN.map(get));
   const todos = all.flat(); DIAG.n = todos.length;
   return todos.filter((m) => m.estado !== 'SCHEDULED');
