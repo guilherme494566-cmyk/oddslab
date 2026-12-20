@@ -95,7 +95,7 @@ module.exports = async (req, res) => {
         feito.apostas = await disparar(await todos(), msgPor);
       }
       // 2) Múltipla do dia (PRO), assim que existir com as pernas completas
-      const md = full.multiplaDia && full.multiplaDia.data === hoje && Array.isArray(full.multiplaDia.pernas) && full.multiplaDia.pernas.length >= 3 ? full.multiplaDia : null;
+      const md = null; // Múltipla do dia retirada (20/12): foco em jogos de maior certeza
       if (livre && md && new Date(md.pernas[0].inicio).getTime() > agora && await lock('push:md:' + hoje)) {
         feito.multipla = await disparar((await todos()).filter((s) => efetivo(s) !== 'free'), () => ({ title: 'A Múltipla do dia está pronta 🔥', body: `${md.pernas.length} jogos, probabilidade ${Math.round((md.prob || 0) * 100)}%. Exclusivo PRO.`, url: '/?app=1', tag: 'md-' + hoje }));
       }

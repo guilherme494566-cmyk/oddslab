@@ -5797,12 +5797,20 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
     return `<section id="h4planos"><div class="h4-sh"><h2>Planos</h2>${mine ? `<small>O teu plano: ${mine}</small>` : ''}</div>
       <div class="h4-pl2">
         <div class="h4-pc pro"><span class="h4-tag">Mais escolhido</span><div class="h4-pc-h"><b>PRO</b><em>${PRICE.pro}<span> /mês</span></em></div>
-          <ul><li>Todas as apostas do dia</li><li>Múltipla do dia</li><li>Escada ODDSLAB: uma tip por dia, em 10 passos</li><li>Ténis e ferramentas</li></ul>
+          <ul><li>Todas as apostas do dia</li><li>Os jogos de maior certeza</li><li>Escada ODDSLAB: uma tip por dia, em 10 passos</li><li>Ténis e ferramentas</li></ul>
           <button type="button" class="h4-btn" data-p9open="pro">${trial ? 'Começar 7 dias grátis' : 'Escolher PRO'}</button></div>
         <div class="h4-pc"><div class="h4-pc-h"><b>ELITE</b><em>${PRICE.elite}<span> /mês</span></em></div>
           <ul><li>Tudo do PRO</li><li>Todos os jogos</li><li>Tip Master todos os dias</li></ul>
           <button type="button" class="h4-btn o" data-p9open="elite">Escolher ELITE</button></div>
       </div>${p === 'elite' ? '<p class="h4-own">Estás com o acesso de dono, por isso vês tudo desbloqueado. Os visitantes veem esta secção igual.</p>' : ''}</section>`;
+  }
+  function sqHtml() { return `    <section class="sq card" id="sqBox" aria-label="Pesquisar jogo">      <div class="sq-h"><h2>Pesquisar jogo</h2><small>Escolhe um jogo e vê as estatísticas e a melhor aposta</small></div>      <div class="sq-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="sqIn" type="search" inputmode="search" autocomplete="off" placeholder="Equipa ou liga, por exemplo “Benfica”" aria-label="Pesquisar jogo"></div>      <div class="sq-l" id="sqList" role="listbox" aria-label="Jogos encontrados"></div>      <div class="sq-a" id="sqAna" aria-live="polite"></div>    </section>`; }
+  function top10() {
+    const L = jogos.filter(ok).filter((g) => new Date(g.inicio).getTime() - Date.now() < 72 * 3600e3).map((g) => ({ g, a: pickOf(g) })).filter((x) => x.a && x.a.prob >= 0.7).sort((x, y) => y.a.prob - x.a.prob).slice(0, 10);
+    const bl = ((D.bloqueados || []).filter((s) => new Date(s.inicio).getTime() > Date.now()).length);
+    return `<section id="h4top10"><div class="h4-sh"><h2>${L.length >= 2 ? L.length + ' jogos de maior certeza' : 'Jogos de maior certeza'}</h2><button type="button" data-pg="jogos">Ver todos</button></div>
+      <div class="h4-list">${L.length ? L.map((x) => card(x.g)).join('') : '<div class="h4-empty">Sem jogos com mais de 70% por começar. Volta amanhã às 8h.</div>'}</div>
+      ${bl ? `<p class="h4-own">Há mais ${bl} jogos estudados nos planos PRO e ELITE.</p>` : ''}</section>`;
   }
   window.h4Render = function () {
     const sec = document.getElementById('pg-inicio'); if (!sec) return;
@@ -5818,8 +5826,9 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
       <div class="h4-hero2"><span class="dot"></span><p><b>${R.acc == null ? '–' : R.acc}% de acerto real</b> · ${R.w} em ${R.n} apostas, contando as perdidas</p></div>
       <section><div class="h4-sh"><h2>${lbl}</h2><button type="button" data-pg="jogos">Ver todos</button></div>
         <div class="h4-list">${P.length ? P.map(card).join('') : '<div class="h4-empty">Sem jogos por começar. Volta amanhã às 8h.</div>'}</div></section>
+      ${sqHtml()}
+      ${top10()}
       ${window.avHomeHtml ? window.avHomeHtml() : ''}
-      ${multi()}
       ${window.esHomeHtml ? window.esHomeHtml() : ''}
       ${plans()}
       <section><div class="h4-sh"><h2>Resultados reais</h2><button type="button" data-pg="res">Ver tudo</button></div>
@@ -7416,5 +7425,89 @@ var OL_SPORTS=[
 })();
 </script>
 
-<style id="ml-nitido">.ml-row{perspective:none!important}.ml-c,.ml-c.on{transform:none!important;will-change:auto!important;filter:none!important;opacity:1!important;-webkit-font-smoothing:antialiased;backface-visibility:visible}.ml-c .ml-big{transform:none!important}.ml-c.on{box-shadow:0 0 0 1.5px rgb(246 216 76/.5)}</style></body></html>
+<style id="ml-nitido">.ml-row{perspective:none!important}.ml-c,.ml-c.on{transform:none!important;will-change:auto!important;filter:none!important;opacity:1!important;-webkit-font-smoothing:antialiased;backface-visibility:visible}.ml-c .ml-big{transform:none!important}.ml-c.on{box-shadow:0 0 0 1.5px rgb(246 216 76/.5)}</style><style id="sq-css">
+.sq { padding: 16px; margin: 4px 0 14px; }
+.sq-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 10px; }
+.sq-h h2 { margin: 0; font-size: 1.05rem; }
+.sq-h small { color: var(--mut, #8a93a6); font-size: .78rem; }
+.sq-in { display: flex; align-items: center; gap: 8px; border: 1px solid var(--bd, rgba(255,255,255,.14)); border-radius: 12px; padding: 0 12px; background: rgba(127,127,127,.08); }
+.sq-in svg { width: 18px; height: 18px; flex: none; opacity: .7; }
+.sq-in input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 16px; }
+.sq-in:focus-within { border-color: currentColor; }
+.sq-l { display: grid; gap: 6px; margin-top: 10px; }
+.sq-l button { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--bd, rgba(255,255,255,.12)); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.sq-l button[aria-selected="true"] { border-color: currentColor; background: rgba(127,127,127,.12); }
+.sq-l b { font-weight: 600; }
+.sq-l small { color: var(--mut, #8a93a6); white-space: nowrap; }
+.sq-a:not(:empty) { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--bd, rgba(255,255,255,.12)); }
+.sq-a h3 { margin: 0 0 4px; font-size: 1.02rem; }
+.sq-a .sq-s { color: var(--mut, #8a93a6); font-size: .8rem; margin-bottom: 10px; }
+.sq-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.sq-g div { padding: 8px; border-radius: 10px; background: rgba(127,127,127,.1); text-align: center; }
+.sq-g b { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.sq-g span { font-size: .72rem; color: var(--mut, #8a93a6); }
+.sq-best { padding: 10px 12px; border-radius: 12px; border: 1px solid currentColor; margin-bottom: 10px; }
+.sq-best b { font-size: 1rem; }
+.sq-best small { display: block; margin-top: 2px; color: var(--mut, #8a93a6); }
+.sq-t { display: grid; gap: 4px; margin: 0 0 10px; padding: 0; list-style: none; font-size: .88rem; }
+.sq-t li { display: flex; justify-content: space-between; gap: 10px; }
+.sq-note { font-size: .78rem; color: var(--mut, #8a93a6); margin: 6px 0 10px; }
+.sq-open { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.sq-lock { padding: 10px 12px; border-radius: 10px; background: rgba(127,127,127,.1); font-size: .85rem; }
+</style>
+<script id="sq-js">
+(function () {
+  var sel = null;
+  function E(i) { return document.getElementById(i); }
+  function all() {
+    var ok = (typeof jogos !== 'undefined' ? jogos : []).filter(function (g) { return g.apostas && !g.aviso; });
+    var bl = (D.bloqueados || []).filter(function (s) { return new Date(s.inicio).getTime() > Date.now(); });
+    return { ok: ok, bl: bl };
+  }
+  function when(iso) { try { return new Date(iso).toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+  function render() {
+    var inp = E('sqIn'), list = E('sqList'); if (!inp) return;
+    var q = norm(inp.value || ''), A = all(), now = Date.now();
+    var base = A.ok.filter(function (g) { return new Date(g.inicio).getTime() > now - 2 * 3600e3; }).map(function (g) { return { g: g, lock: false }; })
+      .concat(A.bl.map(function (s) { return { g: s, lock: true }; }));
+    var L = base.filter(function (x) { return !q || [x.g.casa, x.g.fora, x.g.liga, x.g.pais].some(function (t) { return norm(t || '').includes(q); }); })
+      .sort(function (a, b) { return a.g.inicio.localeCompare(b.g.inicio); }).slice(0, 8);
+    list.innerHTML = L.length ? L.map(function (x) { return '<button type="button" role="option" data-sq="' + esc(x.g.id) + '" aria-selected="' + (sel === x.g.id) + '"><span><b>' + esc(x.g.casa) + ' – ' + esc(x.g.fora) + '</b><br><small>' + esc(x.g.liga) + '</small></span><small>' + esc(when(x.g.inicio)) + (x.lock ? ' · PRO' : '') + '</small></button>'; }).join('')
+      : '<div class="sq-note">Nenhum jogo encontrado. Só aparecem os jogos que já estudámos (hoje e próximos dias).</div>';
+  }
+  function pc(p) { return Math.round(p * 100) + '%'; }
+  function show(id) {
+    var ana = E('sqAna'); sel = id; render();
+    var A = all(), g = A.ok.find(function (x) { return x.id === id; });
+    if (!g) {
+      var s = A.bl.find(function (x) { return x.id === id; });
+      ana.innerHTML = s ? '<h3>' + esc(s.casa) + ' – ' + esc(s.fora) + '</h3><div class="sq-s">' + esc(s.liga) + ' · ' + esc(when(s.inicio)) + '</div><div class="sq-lock">Este jogo faz parte do plano PRO. Com o PRO vês as estatísticas e a melhor aposta aqui.</div>' : '';
+      return;
+    }
+    var p = g.prob1x2 || [0, 0, 0], ge = g.golosEsperados || [0, 0], st = g.estatisticas || {}, c = st.casa || {}, f = st.fora || {};
+    var med = function (v, j) { return j ? (v / j).toFixed(1).replace('.', ',') : '–'; };
+    var ap = (g.apostas || []).filter(function (a) { return !/^Menos de|Ambas marcam: Não|Resultado exato/.test(a.aposta); }).slice().sort(function (a, b) { return b.prob - a.prob; });
+    var best = (g.apostas || []).find(function (a) { return a.escolha; }) || ap[0];
+    var rv = g.revisao || {}, bx = (rv.baixas || []).length ? 'Baixas: ' + rv.baixas.join(', ') + '.' : (rv.verificado ? 'Sem baixas importantes confirmadas.' : 'Baixas por confirmar.');
+    ana.innerHTML = '<h3>' + esc(g.casa) + ' – ' + esc(g.fora) + '</h3><div class="sq-s">' + esc(g.liga) + ' · ' + esc(when(g.inicio)) + '</div>'
+      + '<div class="sq-g"><div><b>' + pc(p[0]) + '</b><span>' + esc(g.casa) + '</span></div><div><b>' + pc(p[1]) + '</b><span>Empate</span></div><div><b>' + pc(p[2]) + '</b><span>' + esc(g.fora) + '</span></div></div>'
+      + '<ul class="sq-t"><li><span>Golos esperados</span><b>' + String(ge[0]).replace('.', ',') + ' – ' + String(ge[1]).replace('.', ',') + '</b></li>'
+      + '<li><span>' + esc(g.casa) + ' (marca / sofre por jogo)</span><b>' + med(c.gf, c.j) + ' / ' + med(c.ga, c.j) + '</b></li>'
+      + '<li><span>' + esc(g.fora) + ' (marca / sofre por jogo)</span><b>' + med(f.gf, f.j) + ' / ' + med(f.ga, f.j) + '</b></li></ul>'
+      + (best ? '<div class="sq-best"><small>Melhor aposta neste jogo</small><b>' + esc(best.aposta) + ' · ' + pc(best.prob) + '</b><small>Odd mínima do modelo ' + (1 / best.prob).toFixed(2).replace('.', ',') + ' (não é a odd da casa)</small></div>' : '')
+      + (ap.length > 1 ? '<ul class="sq-t">' + ap.slice(0, 4).map(function (a) { return '<li><span>' + esc(a.aposta) + '</span><b>' + pc(a.prob) + '</b></li>'; }).join('') + '</ul>' : '')
+      + '<div class="sq-note">' + esc(bx) + ' Estimativas do nosso modelo, não certezas. 18+</div>'
+      + '<button type="button" class="sq-open" data-sqopen="' + esc(g.id) + '">Abrir análise completa</button>';
+  }
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'sqIn') render(); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-sq]'); if (b && E('sqList') && E('sqList').contains(b)) { show(b.getAttribute('data-sq')); return; }
+    var o = e.target.closest && e.target.closest('[data-sqopen]'); if (o) openGame(o.getAttribute('data-sqopen'));
+  });
+  var pg = E('pg-inicio'); if (pg) new MutationObserver(function () { if (E('sqIn') && !E('sqList').children.length) render(); }).observe(pg, { childList: true, subtree: true });
+  render();
+})();
+</script>
+
+</body></html>
 </html>
