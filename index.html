@@ -5805,11 +5805,13 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
       </div>${p === 'elite' ? '<p class="h4-own">Estás com o acesso de dono, por isso vês tudo desbloqueado. Os visitantes veem esta secção igual.</p>' : ''}</section>`;
   }
   function sqHtml() { return `    <section class="sq card" id="sqBox" aria-label="Pesquisar jogo">      <div class="sq-h"><h2>Pesquisar jogo</h2><small>Escolhe um jogo e vê as estatísticas e a melhor aposta</small></div>      <div class="sq-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="sqIn" type="search" inputmode="search" autocomplete="off" placeholder="Equipa ou liga, por exemplo “Benfica”" aria-label="Pesquisar jogo"></div>      <div class="sq-l" id="sqList" role="listbox" aria-label="Jogos encontrados"></div>      <div class="sq-a" id="sqAna" aria-live="polite"></div>    </section>`; }
+  const valorOf = (g) => (g.apostas || []).filter((b) => b.prob >= 0.5 && b.prob <= 0.77 && !/^Menos de|Resultado exato|Ambas marcam: Não/.test(b.aposta)).sort((x, y) => y.prob - x.prob)[0] || null;
+  window.valorOf = valorOf;
   function top10() {
-    const L = jogos.filter(ok).filter((g) => new Date(g.inicio).getTime() - Date.now() < 72 * 3600e3).map((g) => ({ g, a: pickOf(g) })).filter((x) => x.a && x.a.prob >= 0.7).sort((x, y) => y.a.prob - x.a.prob).slice(0, 10);
+    const L = jogos.filter(ok).filter((g) => new Date(g.inicio).getTime() - Date.now() < 72 * 3600e3).map((g) => { const a = valorOf(g); return a ? { g: Object.assign({}, g, { apostas: g.apostas.map((b) => Object.assign({}, b, { escolha: b === a })) }), a } : null; }).filter(Boolean).sort((x, y) => y.a.prob - x.a.prob).slice(0, 10);
     const bl = ((D.bloqueados || []).filter((s) => new Date(s.inicio).getTime() > Date.now()).length);
     return `<section id="h4top10"><div class="h4-sh"><h2>${L.length >= 2 ? L.length + ' jogos de maior certeza' : 'Jogos de maior certeza'}</h2><button type="button" data-pg="jogos">Ver todos</button></div>
-      <div class="h4-list">${L.length ? L.map((x) => card(x.g)).join('') : '<div class="h4-empty">Sem jogos com mais de 70% por começar. Volta amanhã às 8h.</div>'}</div>
+      <div class="h4-list">${L.length ? L.map((x) => card(x.g)).join('') : '<div class="h4-empty">Sem jogos com odd mínima acima de 1,30 por começar. Volta amanhã às 8h.</div>'}</div>
       ${bl ? `<p class="h4-own">Há mais ${bl} jogos estudados nos planos PRO e ELITE.</p>` : ''}</section>`;
   }
   window.h4Render = function () {
@@ -7487,7 +7489,7 @@ var OL_SPORTS=[
     var p = g.prob1x2 || [0, 0, 0], ge = g.golosEsperados || [0, 0], st = g.estatisticas || {}, c = st.casa || {}, f = st.fora || {};
     var med = function (v, j) { return j ? (v / j).toFixed(1).replace('.', ',') : '–'; };
     var ap = (g.apostas || []).filter(function (a) { return !/^Menos de|Ambas marcam: Não|Resultado exato/.test(a.aposta); }).slice().sort(function (a, b) { return b.prob - a.prob; });
-    var best = (g.apostas || []).find(function (a) { return a.escolha; }) || ap[0];
+    var best = window.valorOf(g) || (g.apostas || []).find(function (a) { return a.escolha; }) || ap[0];
     var rv = g.revisao || {}, bx = (rv.baixas || []).length ? 'Baixas: ' + rv.baixas.join(', ') + '.' : (rv.verificado ? 'Sem baixas importantes confirmadas.' : 'Baixas por confirmar.');
     ana.innerHTML = '<h3>' + esc(g.casa) + ' – ' + esc(g.fora) + '</h3><div class="sq-s">' + esc(g.liga) + ' · ' + esc(when(g.inicio)) + '</div>'
       + '<div class="sq-g"><div><b>' + pc(p[0]) + '</b><span>' + esc(g.casa) + '</span></div><div><b>' + pc(p[1]) + '</b><span>Empate</span></div><div><b>' + pc(p[2]) + '</b><span>' + esc(g.fora) + '</span></div></div>'
