@@ -5782,10 +5782,10 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
     const n = full ? m.pernas.length : (m.n || 3);
     const legs = full ? m.pernas.map((l, i) => `<button type="button" class="h4-leg" data-open="${esc(l.jogo)}"><i>${i + 1}</i><span><small>${esc(l.texto)} · ${hm(l.inicio)}</small><b>${esc(l.aposta)}</b></span><em>${Math.round(l.prob * 100)}%</em></button>`).join('')
       : Array.from({ length: n }, (_, i) => `<div class="h4-leg"><i>${i + 1}</i><span><small>Jogo de hoje · 00:00</small><b>Aposta escondida do plano PRO</b></span><em>8x%</em></div>`).join('');
-    const body = `<div class="h4-md-k"><div class="h4-k"><small>Odd mínima aceitável (não é a odd da casa)</small><b>${num(odd)}</b></div>${m.oddReal ? `<div class="h4-k"><small>Odd real estimada</small><b>${num(m.oddReal)}</b></div>` : `<div class="h4-k"><small>Odd da casa (estimativa)</small><b>≈ ${num(window.oddEstP(m.pernas, m.prob, n))}</b></div>`}<div class="h4-k"><small>Probabilidade de sair</small><b class="w">${pr}%</b></div></div>`;
+    const body = `<div class="h4-md-k"><div class="h4-k"><small>Odd mínima aceitável (não é a odd da casa)</small><b>${num(odd)}</b></div>${m.oddReal ? `<div class="h4-k"><small>Odd real (Betano PT)</small><b>${num(m.oddReal)}</b></div>` : ''}<div class="h4-k"><small>Probabilidade de sair</small><b class="w">${pr}%</b></div></div>`;
     const head = `<div class="h4-md-h"><span class="h4-tag">${full ? 'PRO' : 'Plano PRO'}</span><h3>${lab || 'Múltipla do dia'}</h3></div>`;
     const why = '';
-    const note = '<p class="h4-note">Atenção: este número é calculado pelo modelo, não é a odd real da casa. Só apostar se a casa pagar igual ou mais que a odd mínima; senão não compensa. Estimativa, não certeza. 18+</p>';
+    const note = m.oddReal ? '<p class="h4-note">Odd real vista na Betano PT à hora da publicação; pode mudar. Só vale a pena se a tua casa pagar igual ou mais. Estimativa, não certeza. 18+</p>' : '<p class="h4-note">Ainda sem odd real da casa. A odd mínima é a que a tua casa tem de pagar, no mínimo, para compensar. Estimativa, não certeza. 18+</p>';
     if (full && p !== 'free') return `<section class="h4-md">${head}${body}<div class="h4-legs">${legs}</div>${why}${cmpCasa(m, odd)}${note}</section>`;
     return `<section class="h4-md h4-lock">${head}${body}<div class="h4-lockw"><div class="h4-legs">${legs}</div><div class="h4-cta"><b>${n} seleções escolhidas por nós</b><button type="button" class="h4-btn" data-p9open="pro">${ico} Desbloquear com PRO</button></div></div>${note}</section>`;
   }
@@ -7559,7 +7559,7 @@ var OL_SPORTS=[
 .h4-md{background:var(--s1,#12151c)!important;background-image:none!important;border:1px solid var(--bd,rgb(255 255 255/.09))!important;box-shadow:none!important;border-radius:18px}
 .h4-md-h{align-items:center}.h4-md-h h3{font-size:17px;font-weight:700}
 .h4-tag{font-size:10px;letter-spacing:.04em;padding:3px 8px;border-radius:999px;background:rgb(245 190 60/.14);color:var(--acc,#f5be3c);border:1px solid rgb(245 190 60/.3)}
-.h4-md-k{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.h4-md-k{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
 .h4-k{padding:10px!important;border-radius:12px;background:rgb(255 255 255/.04)!important;border:0!important}
 .h4-k small{font-size:10.5px;line-height:1.25;color:var(--faint,#8a93a6)}
 .h4-k b{font-size:20px;font-variant-numeric:tabular-nums}
