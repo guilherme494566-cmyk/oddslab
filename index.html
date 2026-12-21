@@ -7554,16 +7554,62 @@ var OL_SPORTS=[
 /* Ferramentas: cartões compactos e legíveis */
 @media(max-width:640px){.mx-big{grid-template-columns:1fr;gap:8px}.mx-b{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px 14px;min-height:72px}.mx-b .mx-lk{position:absolute;top:10px;right:10px}.mx-b b{font-size:15px;padding-right:44px}.mx-b small{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mx-hero{padding:16px 14px;background:var(--s1)}.mx-hero b{font-size:16px}.mx-hero .mx-i{width:44px;height:44px;border-radius:13px}.mx-b .mx-i{width:40px;height:40px;border-radius:12px}.mx-up{padding:14px}.mx-up b{font-size:15px}}
 .mx-b:hover,.mx-t:hover{transform:none;background:rgb(255 255 255/.03)}
+
+/* ===== Início: linguagem única, menos ruído ===== */
+.h4-md{background:var(--s1,#12151c)!important;background-image:none!important;border:1px solid var(--bd,rgb(255 255 255/.09))!important;box-shadow:none!important;border-radius:18px}
+.h4-md-h{align-items:center}.h4-md-h h3{font-size:17px;font-weight:700}
+.h4-tag{font-size:10px;letter-spacing:.04em;padding:3px 8px;border-radius:999px;background:rgb(245 190 60/.14);color:var(--acc,#f5be3c);border:1px solid rgb(245 190 60/.3)}
+.h4-md-k{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.h4-k{padding:10px!important;border-radius:12px;background:rgb(255 255 255/.04)!important;border:0!important}
+.h4-k small{font-size:10.5px;line-height:1.25;color:var(--faint,#8a93a6)}
+.h4-k b{font-size:20px;font-variant-numeric:tabular-nums}
+.h4-lock .h4-legs{display:none!important}
+.h4-lock .h4-lockw{margin-top:12px}
+.h4-lock .h4-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:rgb(255 255 255/.04)}
+.h4-lock .h4-cta b{font-size:13.5px;font-weight:600}
+.h4-lock .h4-btn{white-space:nowrap;padding:10px 14px;font-size:13.5px}
+.h4-sh h2{font-size:16px;letter-spacing:0}
+.e2-home{background:var(--s1,#12151c)!important;background-image:none!important;border:1px solid var(--bd,rgb(255 255 255/.09))!important;box-shadow:none!important}
+.pm-hero{padding:16px!important}
+.pm-hero .hn b{font-size:52px}
+.pv-fold{padding:0;overflow:hidden}
+.pv-fold>summary{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:14px 16px;cursor:pointer;list-style:none;min-height:48px}
+.pv-fold>summary::-webkit-details-marker{display:none}
+.pv-fold>summary b{font-size:15px}.pv-fold>summary small{color:var(--faint,#8a93a6);font-size:12px;margin-right:auto;margin-left:4px}
+.pv-fold>summary::after{content:"+";font-size:20px;line-height:1;color:var(--acc,#f5be3c);transition:transform .2s ease}
+.pv-fold[open]>summary::after{transform:rotate(45deg)}
+.pv-fold>.h4-res2,.pv-how-b{padding:0 16px 16px;border:0!important;background:none!important}
+.pv-how-b>section{margin:0 0 14px}
+#h4qual,#pvhow{margin-top:4px}
+.h4-lock .h4-lockw{position:static!important;min-height:0!important;height:auto!important}
+.h4-lock .h4-cta{position:static!important;inset:auto!important;transform:none!important;width:auto!important}
+.h4-lock .h4-cta b{flex:1;text-align:left}
 </style>
 <script id="pv-home">
 (function () {
   /* Início: primeiro as apostas e a qualidade; planos e explicações depois (só ordem, mesmo conteúdo). */
+  function dobrar() {
+    var el = document.getElementById('h4'); if (!el) return;
+    var q = document.getElementById('h4qual');
+    if (q && q.tagName === 'SECTION' && !q.querySelector('details.pv-fold')) {
+      var sh = q.querySelector('.h4-sh'), corpo = q.querySelector('.h4-res2');
+      if (sh && corpo) { var d = document.createElement('details'); d.className = 'pv-fold card'; var s = document.createElement('summary'); s.innerHTML = '<b>Qualidade do modelo</b><small>' + ((sh.querySelector('small') || {}).textContent || '') + '</small>'; d.appendChild(s); d.appendChild(corpo); sh.remove(); q.appendChild(d); }
+    }
+    var up = function (n) { while (n && n.parentElement !== el) n = n.parentElement; return n; };
+    var tr = up(el.querySelector('.pm-trust')), st = up(el.querySelector('.pm-steps'));
+    if (tr && st && !el.querySelector('details.pv-how')) {
+      var d2 = document.createElement('details'); d2.className = 'pv-fold pv-how card'; d2.innerHTML = '<summary><b>Como funciona</b><small>e porque podes confiar</small></summary>';
+      var w = document.createElement('div'); w.className = 'pv-how-b'; [st, tr].forEach(function (n) { var hh = n.querySelector('.h4-sh'); if (hh) hh.remove(); w.appendChild(n); });
+      d2.appendChild(w); var wr = document.createElement('section'); wr.id = 'pvhow'; wr.appendChild(d2); el.appendChild(wr);
+    }
+  }
   function ordem() {
     var el = document.getElementById('h4'); if (!el) return;
     var pl = document.getElementById('h4planos'), q = document.getElementById('h4qual'); if (!pl || !q) return;
     var up = function (n) { while (n && n.parentElement !== el) n = n.parentElement; return n; };
-    var tr = up(el.querySelector('.pm-trust')), st = up(el.querySelector('.pm-steps'));
+    var tr = document.getElementById('pvhow'), st = null;
     var fim = el.lastElementChild; if (fim === q || fim === pl) fim = null;
+    dobrar();
     [q, pl, tr, st].forEach(function (n) { if (n && n.parentElement === el) { if (fim && fim !== n) el.insertBefore(n, fim); else el.appendChild(n); } });
   }
   var _h = window.h4Render;
