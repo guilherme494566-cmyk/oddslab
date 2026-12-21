@@ -76,7 +76,7 @@ module.exports = async (req, res) => {
       const casa = /^[a-z0-9.]{3,20}$/.test(String(req.query.casa || '')) ? String(req.query.casa) : 'betano.pt';
       const ids = String(req.query.torneios || '238,239,17,18,8,23,35,34,37,52,185,202,215,45,44,53,182,329,328,679,34480,217,373').replace(/[^0-9,]/g, '').split(',').filter(Boolean).slice(0, 40).join(',');
       const { status, j } = await get('/odds-by-tournaments', `bookmaker=${encodeURIComponent(casa)}&tournamentIds=${ids}`);
-      const MK = { '101': ['1', 'X', '2'], '108': ['Mais 1,5', 'Menos 1,5'], '1010': ['Mais 2,5', 'Menos 2,5'] };
+      const MK = { '101': 1, '104': 1, '108': 1, '1010': 1, '101902': 1 };
       const extra = String(req.query.mk || '').replace(/[^0-9,:|A-Za-z ]/g, '');
       const lim = Date.now() + 36 * 3600e3, lista = Array.isArray(j) ? j : [];
       const jogos = [];
@@ -87,7 +87,7 @@ module.exports = async (req, res) => {
         for (const mid of Object.keys(mk)) { if (mid in MK || (extra && extra.split(',').includes(mid))) { const r = pick(mid); if (Object.keys(r).length) odds[mid] = r; } }
         if (Object.keys(odds).length) jogos.push({ id: f.fixtureId, jogo: f.participant1Name + ' - ' + f.participant2Name, inicio: new Date(t).toISOString(), torneio: f.tournamentName, odds });
       }
-      out = { status, casa, total: lista.length, mercados: { '101-103': '1 / X / 2', '108-109': 'Mais / Menos 1,5', '1010-1011': 'Mais / Menos 2,5' }, jogos };
+      out = { status, casa, total: lista.length, mercados: { '101': '1=101 X=102 2=103', '104': 'Ambas marcam: Sim=104 Não=105', '108': 'Mais 1,5=108 Menos 1,5=109', '1010': 'Mais 2,5=1010 Menos 2,5=1011', '101902': '1X=101902 12=101903 2X=101904' }, jogos };
       if (!Array.isArray(j)) out.resposta = j;
     } else {
       return res.status(400).end(JSON.stringify({ erro: 'modo inválido' }));
