@@ -66,6 +66,10 @@ module.exports = async (req, res) => {
       const txt = (m) => JSON.stringify(m).toLowerCase();
       out = { status, total: lista.length, exemplo: lista[0] || j,
         filtrados: lista.filter((m) => /doublechance|double chance/.test(txt(m)) || (/totals/.test(txt(m)) && /"(1\.5|2\.5)"|:(1\.5|2\.5)[,}]/.test(txt(m)))).slice(0, 40) };
+    } else if (modo === 'equipas') {
+      const { status, j } = await get('/participants', 'sportId=10');
+      const l = Array.isArray(j) ? j : [];
+      out = { status, total: l.length, amostra: l.slice(0, 2), tipo: Array.isArray(j) ? 'lista' : typeof j, resposta: Array.isArray(j) ? undefined : j };
     } else if (modo === 'procurar') {
       const q = String((req.query && req.query.q) || '').toLowerCase().slice(0, 40);
       const { status, j } = await get('/markets', 'sportId=10');
