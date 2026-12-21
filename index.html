@@ -5776,7 +5776,8 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
   }
   function multi(mm, lab) {
     const m = mm || D.multiplaDia;
-    if (!m || (m.data && m.data < dayKey(new Date(Date.now() - 864e5)))) return '';
+    const hoje = dayKey(new Date());
+    if (!m || (m.data && m.data < hoje)) return mm || lab ? '' : `<section class="h4-md h4-wait"><div class="h4-md-h"><span class="h4-tag">Hoje</span><h3>Múltipla do dia</h3></div><p class="h4-note">Ainda não publicada para hoje. Só sai quando houver pelo menos 2 apostas aprovadas, com odd real da casa. Se hoje não houver, não publicamos para não forçar.</p></section>`;
     const p = plan(), full = Array.isArray(m.pernas) && m.pernas.length;
     const odd = m.oddJusta || (m.prob ? 1 / m.prob : 0), pr = Math.round((m.prob || 0) * 100);
     const n = full ? m.pernas.length : (m.n || 3);
@@ -5809,7 +5810,7 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
       c = { data: dayKey(new Date()), nota: 'Pré-visualização do aspeto, com as apostas do nosso modelo para os jogos grátis de hoje. Ainda sem odds reais: as verdadeiras chegam amanhã às 07:35.', apostas: jogos.filter(ok).slice(0, 5).map((g) => { const a = pickOf(g); return { jogo: g.id, texto: g.casa + ' – ' + g.fora, inicio: g.inicio, aposta: a.aposta, prob: a.prob }; }) };
     }
     if (demo) p = 'pro';
-    if (!c || (c.data && c.data < dayKey(new Date(Date.now() - 864e5)))) return '';
+    if (!c || (c.data && c.data < dayKey(new Date()))) return `<section class="h4-md h4-wait"><div class="h4-md-h"><span class="h4-tag">Hoje</span><h3>As apostas do dia</h3></div><p class="h4-note">Ainda não publicadas para hoje. Saem quando passarem a verificação de 5 pesquisas por jogo e tiverem odd real da casa. Se nenhuma passar, não publicamos.</p></section>`;
     const full = Array.isArray(c.apostas) && c.apostas.length;
     const L = full ? c.apostas.filter((x) => new Date(x.inicio).getTime() > Date.now() - 3 * 3600e3) : [];
     const n = full ? c.apostas.length : (c.n || 5);
