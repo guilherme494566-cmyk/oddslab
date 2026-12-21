@@ -4882,7 +4882,7 @@ function p9Card(k) {
     <li>As 3 apostas mais fortes de cada dia</li><li>Resultados completos, ganhas e perdidas</li><li>Guia para quem nunca apostou</li></ul></div>`;
   const P = P9[k], price = an ? P.a : P.m, per = an ? '/ano' : '/mês', save = Math.round((1 - P.a / (P.m * 12)) * 100);
   const trial = an && !p9ls('p9TrialUsed') && pl === 'free';
-  const feats = k === 'pro' ? ['Todas as apostas do dia (mais de 15 por dia)', 'Ficha completa de cada jogo: estatísticas e outras apostas', 'Ténis com Elo', '<b>Todas as ferramentas:</b> criador de múltiplas de futebol e ténis, comparar odds, Top 10, populares, dados e agenda', 'Múltiplas prontas todos os dias', 'Escada ODDSLAB: uma tip por dia (odd 1,40–1,60), em 10 passos']
+  const feats = k === 'pro' ? ['As 5 melhores apostas do dia, com odds reais e probabilidade nossa', 'Ficha completa de cada jogo: estatísticas e outras apostas', 'Ténis com Elo', '<b>Todas as ferramentas:</b> criador de múltiplas de futebol e ténis, comparar odds, populares, análise da banca e agenda', 'Múltiplas prontas todos os dias', 'Escada ODDSLAB: uma tip por dia (odd 1,40–1,60), em 10 passos']
     : ['Tudo o que tem o PRO, ferramentas incluídas', 'Todos os jogos, incluindo os ELITE (o dobro dos jogos)', '★ Tip Master todos os dias (odd 5+)', 'Múltiplas de risco alto'];
   return `<div class="p9-c ${k}${cur ? ' cur' : ''}">${k === 'pro' ? '<span class="p9-rib">Mais escolhido</span>' : ''}<div class="p9-ch"><b>${P.n}</b>${cur ? '<span class="p9-now">O teu plano</span>' : ''}</div>
     <p class="p9-pr"><b class="m">${p9eur(price)}</b><small>${per}</small>${an ? `<em>${p9eur(P.a / 12)}/mês · poupas ${save}%</em>` : ''}</p>
@@ -7539,5 +7539,18 @@ var OL_SPORTS=[
 })();
 </script>
 <style id="h4-pe-css">.h4-pe{display:grid;text-align:right;font-style:normal}.h4-pe b{font-size:18px}.h4-pe small{font-size:11px;color:var(--faint,#8a93a6)}</style>
+<style id="pv-css">
+/* ODDSLAB Premium Visual Engine: camada final de polimento (só apresentação) */
+.h4w-p{opacity:.28!important}
+.m,.mono,[class*="odd"],.rn-c b,.h4-pe b,.rn-row em,.r4-row em{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+:where(button,a,summary,[role=button],input,select):focus-visible{outline:2px solid var(--acc,#f5be3c);outline-offset:2px;border-radius:10px}
+.dock button{font-size:10.5px;letter-spacing:0;line-height:1.15}
+.dock button span,.dock button small{white-space:nowrap}
+.card{border-color:rgb(255 255 255/.07)}
+.rn-row,.rn-day summary,.h4-leg{transition:background-color .16s ease,transform .16s ease}
+@media(hover:hover){.rn-row:hover,.h4-leg:hover{background:rgb(255 255 255/.04)}}
+.rn-row:active,.h4-leg:active{transform:scale(.995)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
 </body></html>
 </html>
