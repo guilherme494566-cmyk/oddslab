@@ -7589,6 +7589,26 @@ header{background:rgb(10 11 13/.98)!important}
 .h4-card .h4-pick{white-space:normal!important;max-width:none!important;line-height:1.25}
 :root[data-tema="escuro"] header{background:rgb(7 8 18/.97)!important;backdrop-filter:none!important}
 :root[data-tema="claro"] header{background:rgb(246 248 252/.97)!important;backdrop-filter:none!important}
+
+/* ===== Início em tablet e computador: grelha de 12 colunas ===== */
+@media(min-width:720px){
+  #pg-inicio.h4on #h4{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start;max-width:1120px;margin-inline:auto}
+  #h4>*{grid-column:1/-1;margin-top:0!important;margin-bottom:0!important;min-width:0}
+  #h4>.h4-md,#h4>.e2-home,#h4>#h4qual,#h4>#pvhow,#h4>.bt-pbn{grid-column:span 6}
+  #h4 .h4-top h1{font-size:30px!important}
+  .h4w-p{opacity:.16!important}
+  .h4-list{display:grid;grid-template-columns:1fr;gap:10px}
+  #h4>.e2-home{align-self:stretch}
+}
+@media(min-width:1024px){
+  #h4>.pm-hero{grid-column:span 7}
+  #h4>section:not([id]):not(.pm-hero):not(.h4-md){grid-column:span 5}
+  #h4>.h4-md:first-of-type{grid-column:span 6}
+}
+@media(min-width:720px){
+  .pm-hero .cvw{min-height:96px}
+}
+#btBg{opacity:.3!important}
 </style>
 <script id="pv-home">
 (function () {
