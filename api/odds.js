@@ -87,7 +87,7 @@ module.exports = async (req, res) => {
         for (const mid of Object.keys(mk)) { if (mid in MK || (extra && extra.split(',').includes(mid))) { const r = pick(mid); if (Object.keys(r).length) odds[mid] = r; } }
         if (Object.keys(odds).length) jogos.push({ id: f.fixtureId, jogo: f.participant1Name + ' - ' + f.participant2Name, inicio: new Date(t).toISOString(), torneio: f.tournamentName, odds });
       }
-      out = { status, casa, total: lista.length, mercados: { '101': '1=101 X=102 2=103', '104': 'Ambas marcam: Sim=104 Não=105', '108': 'Mais 1,5=108 Menos 1,5=109', '1010': 'Mais 2,5=1010 Menos 2,5=1011', '101902': '1X=101902 12=101903 2X=101904' }, jogos };
+      out = { status, casa, total: lista.length, chaves: lista[0] ? Object.keys(lista[0]).filter((k) => k !== 'bookmakerOdds') : [], amostra: lista[0] ? Object.fromEntries(Object.entries(lista[0]).filter(([k]) => k !== 'bookmakerOdds')) : null, mercados: { '101': '1=101 X=102 2=103', '104': 'Ambas marcam: Sim=104 Não=105', '108': 'Mais 1,5=108 Menos 1,5=109', '1010': 'Mais 2,5=1010 Menos 2,5=1011', '101902': '1X=101902 12=101903 2X=101904' }, jogos };
       if (!Array.isArray(j)) out.resposta = j;
     } else {
       return res.status(400).end(JSON.stringify({ erro: 'modo inválido' }));
