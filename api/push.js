@@ -104,6 +104,19 @@ module.exports = async (req, res) => {
       if (livre && cd && cd.apostas.some((x) => new Date(x.inicio).getTime() > agora) && await lock('push:cinco:' + hoje)) {
         feito.cinco = await disparar((await todos()).filter((s) => efetivo(s) !== 'free'), () => ({ title: 'As ' + cd.apostas.length + ' apostas do dia estão prontas', body: 'Odds reais entre 1,30 e 1,70, escolhidas depois de várias verificações. Exclusivo PRO.', url: '/?app=1', tag: 'cinco-' + hoje }));
       }
+      // 2c) Lembrete ~1 h antes de cada uma das apostas do dia (só PRO): jogo e aposta
+      const cincoIds = new Set(cd ? cd.apostas.map((x) => String(x.jogo)) : []);
+      if (cd && livre) {
+        const L5 = [];
+        for (const x of cd.apostas) {
+          const m = (new Date(x.inicio).getTime() - agora) / 6e4;
+          if (!(m >= 35 && m <= 80)) continue;
+          if (!(await lock('push:cl:' + hoje + ':' + x.jogo, 2 * 86400))) continue;
+          const mins = Math.max(5, Math.round(m / 5) * 5), od = x.oddReal ? ' · odd ' + String(x.oddReal).replace('.', ',') : '';
+          L5.push({ jogo: x.texto, ...(await disparar((await todos()).filter((s) => efetivo(s) !== 'free'), () => ({ title: `Daqui a ${mins} min: ${x.texto}`, body: `${x.aposta}${od}. Hora de a colocar. Exclusivo PRO.`, url: '/?app=1', tag: 'cl-' + x.jogo }))) });
+        }
+        if (L5.length) feito.lembretesCinco = L5;
+      }
       // 3) Escada (PRO)
       const esc = full.escada, tip = esc && esc.atualizado === hoje && esc.tip && !esc.tip._lock && esc.tip.aposta ? esc.tip : null;
       if (livre && tip && new Date(tip.inicio).getTime() > agora && await lock('push:esc:' + hoje)) {
@@ -124,7 +137,7 @@ module.exports = async (req, res) => {
           if (hora >= 22 || hora < 8) break;
           const [n] = await R.pipe([['GET', 'push:lemn:' + hoje]]);
           if (Number(n || 0) >= 5) break;
-          const alvo = (await todos()).filter((s) => vê(s, g));
+          const alvo = (await todos()).filter((s) => vê(s, g) && (!cincoIds.has(String(g.id)) || efetivo(s) === 'free'));
           if (!alvo.length || !(await lock('push:lem:' + g.id, 2 * 86400))) continue;
           await R.pipe([['INCR', 'push:lemn:' + hoje], ['EXPIRE', 'push:lemn:' + hoje, String(2 * 86400)]]);
           const a = pickOf(g), mins = Math.max(5, Math.round((new Date(g.inicio).getTime() - agora) / 6e4 / 5) * 5);
