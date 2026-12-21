@@ -7477,9 +7477,32 @@ var OL_SPORTS=[
   var _old = window.renderRes;
   function wkd(k) { try { return new Date(k + 'T12:00:00Z').toLocaleDateString('pt-PT', { weekday: 'long', timeZone: 'UTC' }); } catch (e) { return ''; } }
   function oddTxt(x) { var o = Number(x.oddReal || x.oddPaga); return o > 1 ? 'odd ' + odd(o) : 'odd mín. ' + odd(x.oddMinima || (x.prob ? 1 / x.prob : 0)); }
+  function multRes() {
+    var all = (D.historico || []).map(function (x, i) { var y = Object.assign({}, x); y._i = i; y.pernas = x.pernas || []; y.nivel = x.nivel || ((x.aposta || '').match(/^Múltipla (.+?):/) || [0, 'Múltipla do dia'])[1]; return y; })
+      .filter(function (x) { return x.tipo === 'multipla' && (rMode === 'tudo' || (rMode === 'teste' ? x.teste : !x.teste)); });
+    var nT = (D.historico || []).filter(function (x) { return x.tipo === 'multipla' && x.teste; }).length, nA = (D.historico || []).filter(function (x) { return x.tipo === 'multipla'; }).length;
+    var rt = $('resCnt'); if (rt) rt.textContent = all.length + ' múltiplas';
+    var seg = '<div class="seg rn-f">' + [['reais', 'Reais ' + (nA - nT)], ['teste', 'Teste ' + nT], ['tudo', 'Tudo ' + nA]].map(function (p) { return '<button type="button" data-rmode="' + p[0] + '" aria-pressed="' + (rMode === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>';
+    if (!all.length) { $('rHero').innerHTML = viewSeg() + seg + '<div class="empty card">Ainda não há múltiplas liquidadas neste filtro. As reais entram aqui a partir de amanhã.</div>'; $('rBody').innerHTML = ''; return; }
+    var chrono = all.slice().sort(function (a, b) { return String(a.inicio || a.periodo || '').localeCompare(String(b.inicio || b.periodo || '')) || a._i - b._i; });
+    var W = all.filter(function (m) { return m.resultado === 'won'; }).length, d = all.filter(function (m) { return m.resultado !== 'void'; }).length, r = d ? W / d : 0;
+    var legs = all.reduce(function (t, m) { return t.concat(m.pernas); }, []), lw = legs.filter(function (p) { return p.resultado === 'won'; }).length, ld = legs.filter(function (p) { return p.resultado === 'won' || p.resultado === 'lost'; }).length;
+    var form = chrono.filter(function (x) { return x.resultado !== 'void'; }).slice(-20);
+    $('rHero').innerHTML = viewSeg() + seg + '<section class="rn-hero card"><div class="rn-big"><b class="m">' + Math.round(r * 100) + '%</b><span>das múltiplas certas<br><small class="m">' + W + ' em ' + d + ' · cada jogo acerta ' + (ld ? Math.round(lw / ld * 100) : 0) + '%</small></span></div>'
+      + '<div class="rn-bar" aria-hidden="true"><i style="width:' + Math.round(r * 100) + '%"></i></div>'
+      + '<div class="rn-dots">' + form.map(function (x) { return '<i class="' + x.resultado + '">' + (x.resultado === 'won' ? '✓' : '✕') + '</i>'; }).join('') + '</div></section>';
+    var days = [], list = all.slice().sort(function (a, b) { return String(b.inicio || b.periodo || '').localeCompare(String(a.inicio || a.periodo || '')) || b._i - a._i; });
+    list.forEach(function (x) { var k = x.periodo || x.data || '?', g = days[days.length - 1]; if (!g || g.k !== k) { g = { k: k, L: [] }; days.push(g); } g.L.push(x); });
+    var nd = Math.max(7, Math.ceil(rMore / 4)), RT = { won: '✓', lost: '✕', void: '↺' };
+    $('rBody').innerHTML = days.slice(0, nd).map(function (g, i) {
+      var w = g.L.filter(function (m) { return m.resultado === 'won'; }).length;
+      return '<details class="rn-day card"' + (i === 0 ? ' open' : '') + '><summary><b>' + esc(g.k) + '</b><span class="m">' + w + ' de ' + g.L.length + '</span><em>' + g.L.map(function (m) { return '<i class="' + m.resultado + '"></i>'; }).join('') + '</em></summary>'
+        + g.L.map(function (m) { return '<button type="button" class="rn-row ' + m.resultado + '" data-rrow="' + m._i + '"><i class="rn-r">' + (RT[m.resultado] || '') + '</i><span><b>' + esc(m.nivel) + '</b><small>' + m.pernas.length + ' jogos · ' + m.pernas.map(function (q) { return q.resultado === 'won' ? '✓' : q.resultado === 'lost' ? '✕' : '·'; }).join(' ') + '</small></span><em class="m">' + (Number(m.oddReal || m.oddPaga) > 1 ? 'odd ' + odd(m.oddReal || m.oddPaga) : 'odd mín. ' + odd(m.oddMinima)) + '</em></button>'; }).join('') + '</details>';
+    }).join('') + (days.length > nd ? '<button type="button" class="more" data-rmore="1">Mostrar mais dias <span class="m">(' + nd + ' de ' + days.length + ')</span></button>' : '') + '<p class="foot">Uma múltipla só ganha se todos os jogos entrarem. Resultados passados não garantem os futuros. 18+</p>';
+  }
   window.renderRes = function () {
     try {
-      if (rView === 'mult') return renderResMult();
+      if (rView === 'mult') { try { return multRes(); } catch (e) { return renderResMult(); } }
       var H = (D.historico || []).map(function (x, i) { var y = Object.assign({}, x); y._i = i; y.prob = x.prob || (x.oddMinima ? 1 / x.oddMinima : 0); return y; })
         .filter(function (x) { return x.tipo !== 'multipla' && x.tipo !== 'teste' && !x.teste && x.tipo !== 'tipmaster' && !/^(Tip Master|Valor|Múltipla)/.test(x.aposta || ''); });
       var rt = $('resCnt'); if (rt) rt.textContent = H.length + ' apostas liquidadas';
