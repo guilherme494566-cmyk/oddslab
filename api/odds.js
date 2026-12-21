@@ -72,9 +72,9 @@ module.exports = async (req, res) => {
       const lista = Array.isArray(j) ? j : [];
       out = { status, q, mercados: lista.filter((m) => !m.playerProp && m.period === 'fulltime' && (String(m.marketName) + ' ' + m.marketType).toLowerCase().includes(q)).slice(0, 15).map((m) => ({ id: m.marketId, nome: m.marketName, tipo: m.marketType, linha: m.handicap, saidas: (m.outcomes || []).map((o) => o.outcomeId + '=' + o.outcomeName) })) };
     } else if (modo === 'dia') {
-      // Odds reais para os jogos das próximas 36h. 1 pedido por casa (cache 3h). casa = betano.pt (PT) ou pinnacle (referência do mercado).
+      // Odds reais para os jogos das próximas 36h. Máx. 5 torneios por pedido (limite da OddsPapi); 1 pedido por chamada (cache 3h). casa = betano.pt (PT) ou pinnacle (referência do mercado).
       const casa = /^[a-z0-9.]{3,20}$/.test(String(req.query.casa || '')) ? String(req.query.casa) : 'betano.pt';
-      const ids = String(req.query.torneios || '238,239,17,18,8,23,35,34,37,52,185,202,215,45,44,53,182,329,328,679,34480,217,373').replace(/[^0-9,]/g, '').split(',').filter(Boolean).slice(0, 40).join(',');
+      const ids = String(req.query.torneios || '238,17,8,23,35').replace(/[^0-9,]/g, '').split(',').filter(Boolean).slice(0, 5).join(',');
       const { status, j } = await get('/odds-by-tournaments', `bookmaker=${encodeURIComponent(casa)}&tournamentIds=${ids}`);
       const MK = { '101': 1, '104': 1, '108': 1, '1010': 1, '101902': 1 };
       const extra = String(req.query.mk || '').replace(/[^0-9,:|A-Za-z ]/g, '');
