@@ -2846,8 +2846,8 @@ function gameHtml(g) {
     <dl class="sumk"><div><dt>Resultado provável</dt><dd>${g.placares ? esc(g.placares[0].r) : '–'}</dd></div><div><dt>Golos esperados</dt><dd>${n1(g.golosEsperados[0] + g.golosEsperados[1])}</dd></div><div><dt>Mais de 2,5</dt><dd>${pct(pOf(g, 'Mais de 2,5 golos'))}</dd></div><div><dt>Ambas marcam</dt><dd>${pct(pOf(g, 'Ambas marcam: Sim'))}</dd></div></dl>
   </div>
   ${g.aviso ? `<div class="warn">⚠ ${esc(g.aviso)}</div>` : ''}
-  ${g.revisao ? (() => { const r = g.revisao, mk2 = r.mercado; return `<div class="rev card"><div class="rh"><span class="ic">✓</span><b>Verificámos este jogo</b><span class="m">${esc(r.verificado.split('-').reverse().slice(0, 2).join('/'))}</span></div>
-    <p><b>Baixas:</b> ${esc(r.baixas)}</p>${(r.notas || []).map((n) => `<p>${esc(n)}</p>`).join('')}
+  ${g.revisao ? (() => { const r = g.revisao, mk2 = r.mercado; return `<div class="rev card"><div class="rh"><span class="ic">✓</span><b>${r.verificado ? 'Verificámos este jogo' : 'Notas do jogo'}</b><span class="m">${esc(typeof r.verificado === 'string' ? r.verificado.split('-').reverse().slice(0, 2).join('/') : '')}</span></div>
+    <p><b>Baixas:</b> ${esc(r.baixas)}</p>${(Array.isArray(r.notas) ? r.notas : r.notas ? [r.notas] : []).map((n) => `<p>${esc(n)}</p>`).join('')}
     ${mk2 ? `<div class="mkt"><span>Mercado</span>${['1', 'X', '2'].map((l, i) => `<div><small>${l}</small><b>${odd(mk2.odds[i])}</b><em>${pct(mk2.prob[i])}</em></div>`).join('')}</div><span class="src">As nossas probabilidades já misturam o modelo com o mercado.</span>` : ''}
     <a class="src" href="${esc(r.fonte)}" target="_blank" rel="noopener">Ver fonte ↗</a></div>`; })() : ''}
   <div class="gtabs" role="group" aria-label="Secções do jogo"><span class="gt-ind" id="gtInd" aria-hidden="true"></span><button type="button" data-gtab="res" aria-pressed="true">A aposta</button><button type="button" data-gtab="mk" aria-pressed="false">Outras apostas</button><button type="button" data-gtab="dd" aria-pressed="false">Estatísticas</button></div>
