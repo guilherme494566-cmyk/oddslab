@@ -7552,5 +7552,20 @@ var OL_SPORTS=[
 .rn-row:active,.h4-leg:active{transform:scale(.995)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
+<script id="pv-home">
+(function () {
+  /* Início: primeiro as apostas e a qualidade; planos e explicações depois (só ordem, mesmo conteúdo). */
+  function ordem() {
+    var el = document.getElementById('h4'); if (!el) return;
+    var pl = document.getElementById('h4planos'), q = document.getElementById('h4qual'); if (!pl || !q) return;
+    var up = function (n) { while (n && n.parentElement !== el) n = n.parentElement; return n; };
+    var tr = up(el.querySelector('.pm-trust')), st = up(el.querySelector('.pm-steps'));
+    var fim = el.lastElementChild; if (fim === q || fim === pl) fim = null;
+    [q, pl, tr, st].forEach(function (n) { if (n && n.parentElement === el) { if (fim && fim !== n) el.insertBefore(n, fim); else el.appendChild(n); } });
+  }
+  var _h = window.h4Render;
+  if (typeof _h === 'function') { window.h4Render = function () { var r = _h.apply(this, arguments); try { ordem(); } catch (e) { console.error(e); } return r; }; try { window.h4Render(); } catch (e) {} }
+})();
+</script>
 </body></html>
 </html>
