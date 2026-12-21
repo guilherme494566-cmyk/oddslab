@@ -5776,8 +5776,8 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
     if (o + 0.005 < j) { out.className = 'h4-cv no'; out.textContent = `Abaixo da odd justa (${f(j)}): pela nossa estimativa de ${Math.round(p * 100)}%, esta odd não compensa (valor estimado ${ev}%). A casa já desconta a sua margem.`; }
     else { out.className = 'h4-cv ok'; out.textContent = `Igual ou acima da odd justa (${f(j)}): valor estimado +${ev}% se a nossa probabilidade estiver certa. É uma estimativa, não uma certeza.`; }
   }
-  function multi() {
-    const m = D.multiplaDia;
+  function multi(mm, lab) {
+    const m = mm || D.multiplaDia;
     if (!m || (m.data && m.data < dayKey(new Date(Date.now() - 864e5)))) return '';
     const p = plan(), full = Array.isArray(m.pernas) && m.pernas.length;
     const odd = m.oddJusta || (m.prob ? 1 / m.prob : 0), pr = Math.round((m.prob || 0) * 100);
@@ -5785,7 +5785,7 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
     const legs = full ? m.pernas.map((l, i) => `<button type="button" class="h4-leg" data-open="${esc(l.jogo)}"><i>${i + 1}</i><span><small>${esc(l.texto)} · ${hm(l.inicio)}</small><b>${esc(l.aposta)}</b></span><em>${Math.round(l.prob * 100)}%</em></button>`).join('')
       : Array.from({ length: n }, (_, i) => `<div class="h4-leg"><i>${i + 1}</i><span><small>Jogo de hoje · 00:00</small><b>Aposta escondida do plano PRO</b></span><em>8x%</em></div>`).join('');
     const body = `<div class="h4-md-k"><div class="h4-k"><small>Odd mínima aceitável (não é a odd da casa)</small><b>${num(odd)}</b></div>${m.oddReal ? `<div class="h4-k"><small>Odd real estimada</small><b>${num(m.oddReal)}</b></div>` : `<div class="h4-k"><small>Odd da casa (estimativa)</small><b>≈ ${num(window.oddEstP(m.pernas, m.prob, n))}</b></div>`}<div class="h4-k"><small>Probabilidade de sair</small><b class="w">${pr}%</b></div></div>`;
-    const head = `<div class="h4-md-h"><span class="h4-tag">${full ? 'PRO' : 'Plano PRO'}</span><h3>Múltipla do dia</h3></div>`;
+    const head = `<div class="h4-md-h"><span class="h4-tag">${full ? 'PRO' : 'Plano PRO'}</span><h3>${lab || 'Múltipla do dia'}</h3></div>`;
     const why = '';
     const note = '<p class="h4-note">Atenção: este número é calculado pelo modelo, não é a odd real da casa. Só apostar se a casa pagar igual ou mais que a odd mínima; senão não compensa. Estimativa, não certeza. 18+</p>';
     if (full && p !== 'free') return `<section class="h4-md">${head}${body}<div class="h4-legs">${legs}</div>${why}${cmpCasa(m, odd)}${note}</section>`;
@@ -5832,6 +5832,7 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
         <div class="h4-list">${P.length ? P.map(card).join('') : '<div class="h4-empty">Sem jogos por começar. Volta amanhã às 8h.</div>'}</div></section>
       ${cincoHtml()}
       ${multi()}
+      ${D.multiplaDia2 ? multi(D.multiplaDia2, '2.ª múltipla do dia') : ''}
       ${window.avHomeHtml ? window.avHomeHtml() : ''}
       ${window.esHomeHtml ? window.esHomeHtml() : ''}
       ${plans()}

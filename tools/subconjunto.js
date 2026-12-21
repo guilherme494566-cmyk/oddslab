@@ -46,7 +46,7 @@ function publico(full, now) {
     basquete: { atualizado: (full.basquete || {}).atualizado, jogos: [], historico: (full.basquete || {}).historico || [] },
     basqueteN: ((full.basquete || {}).jogos || []).filter((m) => T(m.inicio) > now - 3 * 3600e3).length,
     tenisN: (ten.jogos || []).filter((m) => T(m.inicio) > now - 3 * 3600e3).length,
-    tipMaster: tmTeaser(full.tipMaster), multiplaDia: mdTeaser(full.multiplaDia), cincoDia: cincoTeaser(full.cincoDia), multiplasApp: multsPara(full, 0), escada: escadaPublica(full.escada),
+    tipMaster: tmTeaser(full.tipMaster), multiplaDia: mdTeaser(full.multiplaDia), cincoDia: cincoTeaser(full.cincoDia), multiplaDia2: mdTeaser(full.multiplaDia2), multiplasApp: multsPara(full, 0), escada: escadaPublica(full.escada),
     consenso: consensoVisivel(full, new Set(jogos.map((g) => g.id))),
   };
 }
@@ -57,10 +57,10 @@ function paraPlano(full, plano, now) {
   const { jogos, bloqueados } = base(full, now, (g) => g.plano !== 'elite');
   const ok = new Set(jogos.map((g) => g.id));
   const mApp = multsPara(full, 1);
-  const { valor, multiplas, multiplasPendentes, tipMaster, multiplaDia, ...rest } = full;
+  const { valor, multiplas, multiplasPendentes, tipMaster, multiplaDia, multiplaDia2, ...rest } = full;
   const mDia = multiplaDia && (multiplaDia.pernas || []).every((p) => ok.has(p.jogo)) ? multiplaDia : mdTeaser(multiplaDia);
   const vOk = valor && { ...valor, itens: (valor.itens || []).filter((v) => ok.has(v.jogo) || !full.jogos.some((g) => g.id === v.jogo)) };
   const { consenso, ...rest2 } = rest;
-  return { ...rest2, acesso: 'pro', jogos, bloqueados, multiplasApp: mApp, valor: vOk, tipMaster: tmTeaser(tipMaster), multiplaDia: mDia, consenso: consensoVisivel(full, ok) };
+  return { ...rest2, acesso: 'pro', jogos, bloqueados, multiplasApp: mApp, valor: vOk, tipMaster: tmTeaser(tipMaster), multiplaDia: mDia, multiplaDia2: multiplaDia2 ? (((multiplaDia2.pernas || []).every((p) => ok.has(p.jogo))) ? multiplaDia2 : mdTeaser(multiplaDia2)) : undefined, consenso: consensoVisivel(full, ok) };
 }
 module.exports = { publico, paraPlano, gratis };
