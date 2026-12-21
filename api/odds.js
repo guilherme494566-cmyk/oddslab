@@ -70,7 +70,8 @@ module.exports = async (req, res) => {
       const q = String((req.query && req.query.q) || '').toLowerCase().slice(0, 40);
       const { status, j } = await get('/markets', 'sportId=10');
       const lista = Array.isArray(j) ? j : [];
-      out = { status, q, mercados: lista.filter((m) => !m.playerProp && m.period === 'fulltime' && (String(m.marketName) + ' ' + m.marketType).toLowerCase().includes(q)).slice(0, 15).map((m) => ({ id: m.marketId, nome: m.marketName, tipo: m.marketType, linha: m.handicap, saidas: (m.outcomes || []).map((o) => o.outcomeId + '=' + o.outcomeName) })) };
+      const lin = String((req.query && req.query.linha) || '').replace(/[^0-9.,]/g, '').split(',').filter(Boolean).map(Number);
+      out = { status, q, mercados: lista.filter((m) => !m.playerProp && m.period === 'fulltime' && (String(m.marketName) + ' ' + m.marketType).toLowerCase().includes(q) && (!lin.length || lin.includes(Number(m.handicap)))).slice(0, 15).map((m) => ({ id: m.marketId, nome: m.marketName, tipo: m.marketType, linha: m.handicap, saidas: (m.outcomes || []).map((o) => o.outcomeId + '=' + o.outcomeName) })) };
     } else if (modo === 'dia') {
       // Odds reais para os jogos das próximas 36h. Máx. 5 torneios por pedido (limite da OddsPapi); 1 pedido por chamada (cache 3h). casa = betano.pt (PT) ou pinnacle (referência do mercado).
       const casa = /^[a-z0-9.]{3,20}$/.test(String(req.query.casa || '')) ? String(req.query.casa) : 'betano.pt';
