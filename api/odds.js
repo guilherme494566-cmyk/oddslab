@@ -66,10 +66,6 @@ module.exports = async (req, res) => {
       const txt = (m) => JSON.stringify(m).toLowerCase();
       out = { status, total: lista.length, exemplo: lista[0] || j,
         filtrados: lista.filter((m) => /doublechance|double chance/.test(txt(m)) || (/totals/.test(txt(m)) && /"(1\.5|2\.5)"|:(1\.5|2\.5)[,}]/.test(txt(m)))).slice(0, 40) };
-    } else if (modo === 'equipas') {
-      const { status, j } = await get('/participants', 'sportId=10');
-      const l = Array.isArray(j) ? j : [];
-      out = { status, total: l.length, amostra: l.slice(0, 2), tipo: Array.isArray(j) ? 'lista' : typeof j, resposta: Array.isArray(j) ? undefined : j };
     } else if (modo === 'procurar') {
       const q = String((req.query && req.query.q) || '').toLowerCase().slice(0, 40);
       const { status, j } = await get('/markets', 'sportId=10');
@@ -84,14 +80,30 @@ module.exports = async (req, res) => {
       const extra = String(req.query.mk || '').replace(/[^0-9,:|A-Za-z ]/g, '');
       const lim = Date.now() + 36 * 3600e3, lista = Array.isArray(j) ? j : [];
       const jogos = [];
+      const R = require('../tools/redis.js'); const nomes = {};
+      const cand = lista.filter((f) => { const t = Date.parse(f.startTime || ''); return t > Date.now() - 600e3 && t < lim; });
+      const pids = [...new Set(cand.flatMap((f) => [f.participant1Id, f.participant2Id]))].filter(Boolean);
+      try {
+        if (R.ok() && pids.length) {
+          const got = (await R.pipe([['HMGET', 'odds:eq'].concat(pids.map(String))]))[0] || [];
+          pids.forEach((id, i) => { if (got[i]) nomes[id] = got[i]; });
+          const falta = pids.filter((id) => !nomes[id]);
+          if (falta.length) {
+            const pj = await get('/participants', 'sportId=10');
+            const m = pj.j && !Array.isArray(pj.j) ? pj.j : {};
+            const cmd = ['HSET', 'odds:eq']; falta.forEach((id) => { if (m[id]) { nomes[id] = m[id]; cmd.push(String(id), m[id]); } });
+            if (cmd.length > 2) await R.pipe([cmd]);
+          }
+        }
+      } catch (_) {}
       for (const f of lista) {
         const t = Date.parse(f.startTime || f.trueStartTime || ''); if (!(t > Date.now() - 600e3 && t < lim)) continue;
         const bo = (f.bookmakerOdds || {})[casa] || {}; const mk = bo.markets || {}; const odds = {};
         const pick = (mid, ids3) => { const oc = (mk[mid] || {}).outcomes || {}; const r = {}; Object.keys(oc).forEach((oid) => { const p = oc[oid].players && oc[oid].players['0']; if (p && p.active !== false) r[oid] = p.price; }); return r; };
         for (const mid of Object.keys(mk)) { if (mid in MK || (extra && extra.split(',').includes(mid))) { const r = pick(mid); if (Object.keys(r).length) odds[mid] = r; } }
-        if (Object.keys(odds).length) jogos.push({ id: f.fixtureId, jogo: f.participant1Name + ' - ' + f.participant2Name, inicio: new Date(t).toISOString(), torneio: f.tournamentName, odds });
+        if (Object.keys(odds).length) jogos.push({ id: f.fixtureId, jogo: (nomes[f.participant1Id] || '#' + f.participant1Id) + ' - ' + (nomes[f.participant2Id] || '#' + f.participant2Id), inicio: new Date(t).toISOString(), torneio: f.tournamentId, odds });
       }
-      out = { status, casa, total: lista.length, chaves: lista[0] ? Object.keys(lista[0]).filter((k) => k !== 'bookmakerOdds') : [], amostra: lista[0] ? Object.fromEntries(Object.entries(lista[0]).filter(([k]) => k !== 'bookmakerOdds')) : null, mercados: { '101': '1=101 X=102 2=103', '104': 'Ambas marcam: Sim=104 Não=105', '108': 'Mais 1,5=108 Menos 1,5=109', '1010': 'Mais 2,5=1010 Menos 2,5=1011', '101902': '1X=101902 12=101903 2X=101904' }, jogos };
+      out = { status, casa, total: lista.length, mercados: { '101': '1=101 X=102 2=103', '104': 'Ambas marcam: Sim=104 Não=105', '108': 'Mais 1,5=108 Menos 1,5=109', '1010': 'Mais 2,5=1010 Menos 2,5=1011', '101902': '1X=101902 12=101903 2X=101904' }, jogos };
       if (!Array.isArray(j)) out.resposta = j;
     } else {
       return res.status(400).end(JSON.stringify({ erro: 'modo inválido' }));
