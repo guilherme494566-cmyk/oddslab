@@ -5,6 +5,7 @@ const T = (iso) => new Date(iso).getTime();
 const pickOf = (g) => (g.apostas || []).find((a) => a.escolha) || (g.apostas || [])[0] || { prob: 0 };
 const score = (g) => pickOf(g).prob * (g.qualidade === 'alta' ? 1 : 0.95) * (g.pais === 'Bolívia' ? 0.9 : 1);
 const stub = (g) => ({ id: g.id, plano: g.plano, pais: g.pais, liga: g.liga, inicio: g.inicio, casa: g.casa, fora: g.fora, p: Math.round(pickOf(g).prob * 100) / 100, _lock: true });
+const cincoTeaser = (c) => (c ? { data: c.data, n: (c.apostas || []).length || 5 } : null);
 const mdTeaser = (m) => (m ? { data: m.data, prob: m.prob, oddJusta: m.oddJusta, n: (m.pernas || []).length || 3, inicio: (m.pernas || [])[0] && m.pernas[0].inicio } : null);
 // Multiplas da app: 2 gratis (risco muito baixo e baixo), 2 PRO (medio e alto) e 1 ELITE (muito alto).
 const planoMult = (m) => { const t = String((m && m.titulo) || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return t.includes('muito alto') ? 'elite' : t.includes('baixo') ? 'free' : 'pro'; };
@@ -45,7 +46,7 @@ function publico(full, now) {
     basquete: { atualizado: (full.basquete || {}).atualizado, jogos: [], historico: (full.basquete || {}).historico || [] },
     basqueteN: ((full.basquete || {}).jogos || []).filter((m) => T(m.inicio) > now - 3 * 3600e3).length,
     tenisN: (ten.jogos || []).filter((m) => T(m.inicio) > now - 3 * 3600e3).length,
-    tipMaster: tmTeaser(full.tipMaster), multiplaDia: mdTeaser(full.multiplaDia), multiplasApp: multsPara(full, 0), escada: escadaPublica(full.escada),
+    tipMaster: tmTeaser(full.tipMaster), multiplaDia: mdTeaser(full.multiplaDia), cincoDia: cincoTeaser(full.cincoDia), multiplasApp: multsPara(full, 0), escada: escadaPublica(full.escada),
     consenso: consensoVisivel(full, new Set(jogos.map((g) => g.id))),
   };
 }

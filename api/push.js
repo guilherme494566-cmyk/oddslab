@@ -95,9 +95,14 @@ module.exports = async (req, res) => {
         feito.apostas = await disparar(await todos(), msgPor);
       }
       // 2) Múltipla do dia (PRO), assim que existir com as pernas completas
-      const md = null; // Múltipla do dia retirada (20/12): foco em jogos de maior certeza
+      const md = full.multiplaDia && full.multiplaDia.data === hoje && Array.isArray(full.multiplaDia.pernas) && full.multiplaDia.pernas.length >= 2 ? full.multiplaDia : null;
       if (livre && md && new Date(md.pernas[0].inicio).getTime() > agora && await lock('push:md:' + hoje)) {
         feito.multipla = await disparar((await todos()).filter((s) => efetivo(s) !== 'free'), () => ({ title: 'A Múltipla do dia está pronta 🔥', body: `${md.pernas.length} jogos, probabilidade ${Math.round((md.prob || 0) * 100)}%. Exclusivo PRO.`, url: '/?app=1', tag: 'md-' + hoje }));
+      }
+      // 2b) As 5 apostas do dia (PRO)
+      const cd = full.cincoDia && full.cincoDia.data === hoje && Array.isArray(full.cincoDia.apostas) && full.cincoDia.apostas.length >= 3 ? full.cincoDia : null;
+      if (livre && cd && cd.apostas.some((x) => new Date(x.inicio).getTime() > agora) && await lock('push:cinco:' + hoje)) {
+        feito.cinco = await disparar((await todos()).filter((s) => efetivo(s) !== 'free'), () => ({ title: 'As ' + cd.apostas.length + ' apostas do dia estão prontas', body: 'Odds reais entre 1,30 e 1,70, escolhidas depois de várias verificações. Exclusivo PRO.', url: '/?app=1', tag: 'cinco-' + hoje }));
       }
       // 3) Escada (PRO)
       const esc = full.escada, tip = esc && esc.atualizado === hoje && esc.tip && !esc.tip._lock && esc.tip.aposta ? esc.tip : null;
