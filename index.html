@@ -5803,7 +5803,7 @@ header, .dock, .sbar, .gtabs, .msbar, .finder, .toast { -webkit-backdrop-filter:
           <button type="button" class="h4-btn o" data-p9open="elite">Escolher ELITE</button></div>
       </div>${p === 'elite' ? '<p class="h4-own">Estás com o acesso de dono, por isso vês tudo desbloqueado. Os visitantes veem esta secção igual.</p>' : ''}</section>`;
   }
-  const e5=()=>{try{const e=window.__e5;return e&&e.data===dayKey(new Date())&&e.publicou===false&&e.motivo?String(e.motivo).slice(0,220):''}catch(_){return ''}};
+  const e5=()=>{try{const e=window.__e5;return e&&String(e.data||'').slice(0,10)===dayKey(new Date())&&e.publicou===false&&e.motivo?String(e.motivo).slice(0,220):''}catch(_){return ''}};
     function cincoHtml() {
     const demo = /[?&]demo=5\b/.test(location.search);
     let c = D.cincoDia, p = plan();
