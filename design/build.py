@@ -29,5 +29,12 @@ h=re.sub(r'<style id="rd-css">.*?</style>','<style id="rd-css">'+css+'</style>',
 js=open('design/rd.motion.js',encoding='utf-8').read()+'\n'+open('design/rd.intro.js',encoding='utf-8').read()
 h=re.sub(r'<script id="rd-motion">.*?</script>','',h,flags=re.S)
 h=h.replace('</body>','<script id="rd-motion">'+js+'</script>\n</body>',1) if False else re.sub(r'(</body>)(?![\s\S]*</body>)',lambda m:'<script id="rd-motion">'+js+'</script>\n</body>',h,count=1)
+sec=open('design/feat/meu.html',encoding='utf-8').read()
+h=re.sub(r'  <section id="pg-meu" hidden>.*?</section>\n\n','',h,flags=re.S)
+h=h.replace('  <section id="pg-tools" hidden>',sec+'  <section id="pg-tools" hidden>',1)
+h=re.sub(r'<style id="meu-css">.*?</style>\n?','',h,flags=re.S)
+h=re.sub(r'<script id="meu-js">.*?</script>\n?','',h,flags=re.S)
+add='<style id="meu-css">'+open('design/feat/meu.css',encoding='utf-8').read()+'</style>\n<script id="meu-js">'+open('design/feat/meu.js',encoding='utf-8').read()+'</script>\n'
+h=h.replace('<style id="rd-css">',add+'<style id="rd-css">',1)
 open('index.html','w',encoding='utf-8').write(h)
 print('ok',len(css))
