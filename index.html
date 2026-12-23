@@ -2595,6 +2595,12 @@ body.i7-on .lg-bar { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
     <div id="spHub"></div>
   </section>
 
+  <section id="pg-odd" hidden>
+    <div class="ph"><h1>Analisar uma odd</h1></div>
+    <p class="lead">Vês um jogo na Betclic ou noutra casa? Escolhe-o aqui, escreve a odd que a casa paga e dizemos-te se compensa.</p>
+    <div id="odBody"></div>
+  </section>
+
   <section id="pg-tools" hidden>
     <div class="ph"><h1>Agenda</h1><span id="agNow" class="m"></span></div>
     <p class="lead">O teu plano de apostas, hora a hora. Sabes sempre o que vem a seguir e quando apostar.</p>
@@ -7644,5 +7650,69 @@ header{background:rgb(10 11 13/.98)!important}
 })();
 </script>
 <script id="e5-js">(function(){try{fetch('data/estado-cinco.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;window.__e5=j;if(window.h4Render)try{window.h4Render()}catch(_){}}).catch(function(){})}catch(_){}})();</script>
+<script id="od-js">(function(){
+var odG=null,odQ='',odC='todos',odV={};
+function T2(s){return new Date(s).getTime()}
+function jogosOd(){var lim=Date.now()+72*36e5;return (typeof openList==='function'?openList():[]).filter(function(g){return !g.aviso&&T2(g.inicio)>Date.now()+3*60e3&&T2(g.inicio)<lim}).sort(function(a,b){return T2(a.inicio)-T2(b.inicio)})}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function quando(g){var h=dayKey(new Date(g.inicio))===today;return (h?'Hoje':cap(dayLabel(g.inicio).split(',')[0]))+' às '+hm(g.inicio)}
+function lista(){
+  var q=norm(odQ),L=jogosOd().filter(function(g){return !q||norm(g.casa+' '+g.fora+' '+g.liga).indexOf(q)>=0});
+  return '<label class="od-s"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="odQ" type="search" placeholder="Procurar equipa ou liga" value="'+esc(odQ)+'" autocomplete="off"></label>'+
+  '<div class="od-l">'+(L.map(function(g){return '<button type="button" class="od-g card" data-odg="'+esc(g.id)+'"><small>'+flag(g.pais)+esc(g.liga)+' · '+quando(g)+'</small><b>'+esc(g.casa)+' – '+esc(g.fora)+'</b></button>'}).join('')||'<div class="empty card">Não encontrámos esse jogo nas próximas 72 horas. Só analisamos jogos que estudámos; se o jogo da Betclic não está aqui, não temos dados para ele e não inventamos.</div>')+'</div>'+
+  '<p class="foot">Só aparecem os jogos que a ODDSLAB estudou. Estimativas, não certezas. 18+</p>';
+}
+function veredito(p,o){var v=vbVerdict(p,o);return v}
+function jogo(g){
+  var M=markets(g),cats=[['todos','Todos']].concat(MCAT.filter(function(c){return M.G.some(function(x){return x.cat===c[0]})}));
+  var rows=[];M.G.forEach(function(gr){if(odC!=='todos'&&gr.cat!==odC)return;gr.sel.forEach(function(s){rows.push({gr:gr,s:s})})});
+  var k=function(s){return g.id+'|'+s.t};
+  var feitos=M.all.map(function(s){var o=odV[k(s)];return o>1?{s:s,o:o,v:vbVerdict(s.p,o)}:null}).filter(Boolean).sort(function(a,b){return b.v.e-a.v.e});
+  var melhor=feitos[0];
+  var resumo=melhor?'<div class="od-sum card od-'+melhor.v.k+'"><small>Melhor das odds que escreveste</small><b>'+esc(melhor.s.t)+'</b><span class="m">'+melhor.o.toFixed(2).replace('.',',')+' → '+melhor.v.t+' '+(melhor.v.e>=0?'+':'')+Math.round(melhor.v.e*100)+'%</span><small>'+melhor.v.d+'</small></div>':'<div class="od-sum card"><small>Escreve a odd da tua casa nos mercados que te interessam. Mostramos logo se compensa e qual é a melhor.</small></div>';
+  var out='<button type="button" class="back od-back" data-odback="1">← Outro jogo</button>'+
+  '<div class="od-h card"><small>'+flag(g.pais)+esc(g.liga)+' · '+quando(g)+'</small><h2>'+esc(g.casa)+' – '+esc(g.fora)+'</h2><button type="button" class="lnk" data-open="'+esc(g.id)+'">Ver a análise do jogo →</button></div>'+resumo+
+  '<div class="seg od-c">'+cats.map(function(c){return '<button type="button" data-odc="'+c[0]+'" aria-pressed="'+(odC===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>';
+  var last='';
+  rows.forEach(function(r){
+    if(r.gr.nome!==last){out+='<h3 class="od-gh">'+esc(r.gr.nome)+'</h3>';last=r.gr.nome}
+    var s=r.s,o=odV[k(s)],v=o>1?vbVerdict(s.p,o):null;
+    out+='<div class="od-r card '+(v?'od-'+v.k:'')+'"><div class="od-t"><b>'+esc(s.t)+'</b><small>A nossa probabilidade <span class="m">'+Math.round(s.p*100)+'%</span> · só compensa a partir de <span class="m">'+odd(1/s.p)+'</span></small></div>'+
+    '<label class="od-i"><small>Odd da casa</small><input inputmode="decimal" placeholder="—" value="'+(o>1?odd(o):'')+'" data-odin="'+esc(k(s))+'" aria-label="Odd da casa para '+esc(s.t)+'"></label>'+
+    '<div class="od-v">'+(v?'<span class="od-c2">'+v.t+' '+(v.e>=0?'+':'')+Math.round(v.e*100)+'%</span><small>'+v.d+'</small>':'<small>Escreve a odd para comparar.</small>')+'</div></div>';
+  });
+  return out+'<p class="foot">Valor = a nossa probabilidade × odd da casa − 1. Diferenças muito grandes quase sempre querem dizer que nos falta informação (baixas, onzes). Confirma sempre antes de apostar. 18+</p>';
+}
+window.renderOdd=function(){var el=document.getElementById('odBody');if(!el)return;var g=odG&&byId(odG);el.innerHTML=g?jogo(g):lista();if(!g){var q=document.getElementById('odQ');if(q&&odQ){q.focus();q.setSelectionRange(odQ.length,odQ.length)}}};
+document.addEventListener('click',function(e){
+  var a=e.target.closest('[data-odg]');if(a){odG=a.dataset.odg;odC='todos';window.renderOdd();window.scrollTo({top:0});return}
+  if(e.target.closest('[data-odback]')){odG=null;window.renderOdd();return}
+  var c=e.target.closest('[data-odc]');if(c){odC=c.dataset.odc;var y=scrollY;window.renderOdd();scrollTo({top:y});return}
+});
+document.addEventListener('input',function(e){if(e.target.id==='odQ'){odQ=e.target.value;window.renderOdd()}});
+document.addEventListener('change',function(e){var t=e.target;if(!t.matches||!t.matches('[data-odin]'))return;var n=num(t.value);if(n>1)odV[t.dataset.odin]=n;else delete odV[t.dataset.odin];var y=scrollY;window.renderOdd();scrollTo({top:y})});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-odin]'))e.target.blur()});
+PAGES.push('odd');
+var _g=go;go=function(pg){var r=_g(pg);if(pg==='odd')window.renderOdd();return r};
+MXT.unshift(['odd','Analisar uma odd','Vês uma odd na Betclic? Escolhe o jogo e vê se compensa.','<path d="M4 17l5-5 3 3 7-8"/><path d="M15 7h4v4"/>']);
+})();</script>
+<style id="od-css">
+#pg-odd .od-s{display:flex;align-items:center;gap:10px;padding:0 14px;height:48px;border-radius:14px;border:1px solid var(--line,rgba(255,255,255,.12));background:var(--card,rgba(255,255,255,.04));margin:4px 0 14px}
+#pg-odd .od-s input{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font:500 16px var(--sans)}
+#pg-odd .od-l{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+#pg-odd .od-g{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;cursor:pointer;color:inherit;font:inherit}
+#pg-odd .od-g b{font:650 16px var(--sans)}#pg-odd .od-g small,#pg-odd .od-h small,#pg-odd .od-r small,#pg-odd .od-sum small{color:var(--faint,#9aa3b2);font-size:12px}
+#pg-odd .od-back{margin:0 0 10px}
+#pg-odd .od-h{padding:16px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}#pg-odd .od-h h2{margin:0;font:700 20px var(--sans)}
+#pg-odd .od-sum{padding:14px 16px;margin-bottom:12px;display:flex;flex-direction:column;gap:4px}#pg-odd .od-sum b{font:650 16px var(--sans)}
+#pg-odd .od-sum.od-ok,#pg-odd .od-sum.od-hi,#pg-odd .od-r.od-ok,#pg-odd .od-r.od-hi{border-color:rgba(60,200,120,.55)}#pg-odd .od-sum.od-wr,#pg-odd .od-r.od-wr{border-color:rgba(245,190,60,.6)}
+#pg-odd .od-c{margin:4px 0 6px;overflow-x:auto;flex-wrap:nowrap}#pg-odd .od-c button{white-space:nowrap}
+#pg-odd .od-gh{margin:16px 2px 8px;font:650 13px var(--sans);color:var(--faint,#9aa3b2)}
+#pg-odd .od-r{display:grid;grid-template-columns:1fr 104px;gap:8px 12px;padding:12px 14px;margin-bottom:8px;align-items:center}
+#pg-odd .od-t{display:flex;flex-direction:column;gap:3px}#pg-odd .od-t b{font:600 15px var(--sans)}
+#pg-odd .od-i{display:flex;flex-direction:column;gap:3px}#pg-odd .od-i input{height:44px;border-radius:10px;border:1px solid var(--line,rgba(255,255,255,.16));background:rgba(255,255,255,.05);color:inherit;text-align:center;font:650 17px var(--mono,monospace);width:100%}
+#pg-odd .od-v{grid-column:1/-1;display:flex;flex-direction:column;gap:2px}#pg-odd .od-c2{font:700 14px var(--sans)}
+#pg-odd .od-r.od-ok .od-c2,#pg-odd .od-r.od-hi .od-c2{color:#4fd48a}#pg-odd .od-r.od-wr .od-c2{color:#f5be3c}#pg-odd .od-r.od-no .od-c2{color:#ff7b7b}
+</style>
 </body></html>
 </html>
