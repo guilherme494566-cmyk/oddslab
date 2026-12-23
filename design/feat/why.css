@@ -1,0 +1,10 @@
+.why .why-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 12px}
+.why .why-k div{padding:10px 12px;border-radius:12px;background:rgb(255 255 255/.045);display:grid;gap:2px}
+.why .why-k dt{font-size:12px;color:var(--faint,#9aa3b2)}
+.why .why-k dd{margin:0;font-family:var(--num,inherit);font-weight:700;font-size:26px;line-height:1.05}
+.why .why-l{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
+.why .why-l li{display:grid;gap:2px;padding:10px 12px 10px 14px;border-radius:12px;background:rgb(255 255 255/.035);box-shadow:inset 3px 0 0 var(--bd2,rgba(255,255,255,.2));font-size:14px;line-height:1.45}
+.why .why-l li b{font-size:13px;font-weight:700}
+.why .why-l li span{color:var(--muted,#b8c1ba)}
+.why .why-l li.pos{box-shadow:inset 3px 0 0 #39d98a}.why .why-l li.pos b{color:#39d98a}
+.why .why-l li.warn{box-shadow:inset 3px 0 0 #f5be3c}.why .why-l li.warn b{color:#f5be3c}

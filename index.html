@@ -2845,6 +2845,54 @@ function renderHome() {
 
 // ===== JOGO =====
 let cur = null;
+function whyBox(g, a) {
+  try {
+    const [h, w] = g.golosEsperados, T = h + w, e = g.estatisticas, r = g.revisao || {}, t = a.aposta, P = g.prob1x2 || [0, 0, 0];
+    const L = D.ligas && D.ligas[g.pais + '|' + g.liga];
+    let m = 0, A1 = null, B1 = null;
+    if (L && L.tabela && L.tabela.length) { const R = rat(L.tabela); m = R.m; A1 = R.T.find((x) => x.t === g.casa) || null; B1 = R.T.find((x) => x.t === g.fora) || null; }
+    const per = (v, j) => (j ? v / j : 0), pc = (v) => Math.round(v * 100);
+    const dif = (v, full) => { if (!m) return ''; const d = Math.round((v / m - 1) * 100), z = full ? ' da média da liga' : ' da média'; return Math.abs(d) < 4 ? ` (em linha com a média${full ? ' da liga' : ''})` : d > 0 ? ` (${d}% acima${z})` : ` (${-d}% abaixo${z})`; };
+    const L1 = [], add = (k, title, txt) => L1.push(`<li class="${k}"><b>${title}</b><span>${txt}</span></li>`);
+    const own = (x) => (x === g.casa ? 0 : x === g.fora ? 1 : -1);
+    /* 1. o argumento da própria aposta */
+    let mm;
+    if ((mm = /^(.+) ou empate$/.exec(t)) && own(mm[1]) >= 0) { const i = own(mm[1]), o = 1 - i; add('pos', 'Margem de segurança', `Cobre a vitória e o empate de ${esc(mm[1])}: ${pct(a.prob)} de probabilidade. Só perde se ${esc(o === 0 ? g.casa : g.fora)} ganhar (${pct(1 - a.prob)}).`); }
+    else if ((mm = /^(.+) ou (.+)$/.exec(t)) && !/empate/.test(t)) add('pos', 'Margem de segurança', `Só perde se houver empate (${pct(P[1])}).`);
+    else if (t.indexOf('Vitória ') === 0 && own(t.slice(8)) >= 0) { const i = own(t.slice(8)); add('pos', 'Favorito', `${esc(t.slice(8))} ganha em ${pct(P[i === 0 ? 0 : 2])} dos cenários, contra ${pct(P[1])} de empate e ${pct(P[i === 0 ? 2 : 0])} para o adversário.`); }
+    else if ((mm = /^(.+) \(empate anula\)$/.exec(t)) && own(mm[1]) >= 0) { const i = own(mm[1]); add('pos', 'Dinheiro de volta no empate', `Se empatar, recebes o valor de volta (${pct(P[1])} de empate). Só perdes se ${esc(i === 0 ? g.fora : g.casa)} ganhar (${pct(P[i === 0 ? 2 : 0])}).`); }
+    else if (/ marca$/.test(t) && own(t.replace(/ marca$/, '')) >= 0) { const i = own(t.replace(/ marca$/, '')), ex = [h, w][i], opp = e ? (i === 0 ? e.fora : e.casa) : null; add('pos', 'Vai marcar', `${esc(t.replace(/ marca$/, ''))} marca em ${pct(g.marca ? g.marca[i] : a.prob)} dos cenários, com ${n1(ex)} golos esperados${opp ? `. O adversário sofre ${n1(per(opp.ga, opp.j))} por jogo` : ''}.`); }
+    else if ((mm = /^Mais de ([\d,]+) golos/.exec(t))) { const lim = parseFloat(mm[1].replace(',', '.')), need = Math.ceil(lim), dist = g.golosDist || []; const pOver = dist.length ? Math.min(1, dist.slice(need).reduce((s, x) => s + x, 0)) : a.prob; add('pos', `Golos: ${need} ou mais`, `Em ${pct(pOver)} dos cenários saem ${need} ou mais golos. O modelo espera ${n1(T)} golos no total.`); }
+    else if (/^Ambas marcam: Sim/.test(t)) add('pos', 'As duas marcam', `${esc(g.casa)} marca em ${pct(g.marca ? g.marca[0] : 0)} dos cenários e ${esc(g.fora)} em ${pct(g.marca ? g.marca[1] : 0)}. Juntas, a probabilidade é ${pct(a.prob)}.`);
+    else if (/canto/i.test(t) && g.cantos) add('pos', 'Cantos', `Cantos ganhos por jogo: ${esc(g.casa)} ${n1(g.cantos.casa)} e ${esc(g.fora)} ${n1(g.cantos.fora)}.`);
+    else add('pos', 'Probabilidade', `O modelo dá ${pct(a.prob)} a esta aposta.`);
+    /* 2. golos esperados */
+    add('neu', 'Golos esperados', `${esc(g.casa)} ${n1(h)} e ${esc(g.fora)} ${n1(w)} (${n1(T)} no total${m ? `; a média da liga é ${n1(m * 2)} por jogo` : ''}).`);
+    /* 3. ataque e defesa esta época */
+    if (e && e.casa && e.fora) {
+      [['casa', g.casa], ['fora', g.fora]].forEach(([k, nm]) => { const s = e[k], gf = per(s.gf, s.j), ga = per(s.ga, s.j); add(gf >= (m || 1.2) ? 'pos' : 'neu', esc(nm), `${s.j} jogos esta época: marca ${n1(gf)} golos por jogo${dif(gf, true)} e sofre ${n1(ga)}${dif(ga)}.${s.j < 8 ? ' Poucos jogos, a estimativa é menos firme.' : ''}`); });
+      const tc = per(e.casa.gf + e.casa.ga, e.casa.j), tf = per(e.fora.gf + e.fora.ga, e.fora.j);
+      add('neu', 'Média de golos nos jogos', `Nos jogos do ${esc(g.casa)} saem ${n1(tc)} golos em média, nos do ${esc(g.fora)} ${n1(tf)}.`);
+    }
+    if (A1 && B1) add('neu', 'Tabela', `${esc(g.casa)} está em ${A1.pos}.º e ${esc(g.fora)} em ${B1.pos}.º (${L.tabela.length} equipas). Ataque ${Math.round(A1.at * 100)} e ${Math.round(B1.at * 100)}, defesa ${Math.round(A1.df * 100)} e ${Math.round(B1.df * 100)} (100 é a média, e na defesa menos é melhor).`);
+    /* 4. placares */
+    if (g.placares && g.placares.length) add('neu', 'Resultados mais prováveis', g.placares.slice(0, 3).map((x) => `${esc(x.r)} (${pct(x.p)})`).join(', ') + '.');
+    /* 5. odd da casa */
+    if (a.oddReal && a.oddReal.v) { const ev = a.prob * a.oddReal.v - 1; add(ev >= 0 ? 'pos' : 'warn', 'Preço', ev >= 0 ? `A casa paga ${cu(a.oddReal.v)}, acima da odd justa de ${cu(1 / a.prob)}. Valor esperado de ${ev >= 0 ? '+' : ''}${pc(ev)}%.` : `A casa paga ${cu(a.oddReal.v)}, abaixo da odd justa de ${cu(1 / a.prob)}. Aqui o preço não compensa.`); }
+    else add('neu', 'Preço', `Para compensar, a odd tem de ser ${cu(1 / a.prob)} ou mais.`);
+    /* 6. forma recente, baixas e confiança (só o que está verificado) */
+    if (r.forma) add('pos', 'Forma recente', esc(r.forma));
+    else add('warn', 'Forma recente', 'Ainda não temos os últimos 5 jogos verificados. Os números acima são da época toda.');
+    const bx = typeof r.baixas === 'string' ? r.baixas : Array.isArray(r.baixas) ? r.baixas.join('; ') : '';
+    if (bx) add('neu', 'Baixas', esc(bx)); else if (!r.verificado) add('warn', 'Baixas', 'Por confirmar. Vê as notícias da equipa antes de apostar.');
+    const notas = Array.isArray(r.notas) ? r.notas : r.notas ? [r.notas] : []; notas.slice(0, 2).forEach((n) => { if (!/Sem notícias/.test(n)) add('neu', 'Nota', esc(n)); });
+    add(g.qualidade === 'alta' ? 'pos' : 'warn', 'Qualidade dos dados', g.qualidade === 'alta' ? 'Alta: tabela e estatísticas completas.' : 'Média: há menos informação do que num jogo de uma liga grande.');
+    return `<div class="box card why"><h3>Porque é uma boa aposta</h3>
+      <dl class="why-k"><div><dt>Probabilidade</dt><dd>${pct(a.prob)}</dd></div><div><dt>Odd mínima</dt><dd>${cu(1 / a.prob)}</dd></div><div><dt>Golos esperados</dt><dd>${n1(T)}</dd></div></dl>
+      <ul class="why-l">${L1.join('')}</ul>
+      <span class="src">Números da época e do nosso modelo. Estimativas, não certezas.</span></div>`;
+  } catch (err) { return ''; }
+}
 function gameHtml(g) {
   const a = pickOf(g), [h, d, w] = g.prob1x2;
   const dist = g.golosDist || [], mx = Math.max(...dist, 0.01), e = g.estatisticas;
@@ -2873,6 +2921,7 @@ function gameHtml(g) {
     <p class="winif"><b>Ganhas se</b> ${esc(explainBet(a.aposta, g))}</p>
     <div class="acts">${bcLink(`data-bc="${g.id}|${esc(a.aposta)}"`)}</div>
   </div>
+  ${whyBox(g, a)}
   ${howBox(g.casa + ' – ' + g.fora, mk(a), a.aposta, a.prob)}
   ${(() => { const b = altBet(g); return b ? `<div class="box card altb"><div class="altb-h"><span>Outro tipo de aposta</span><small>${esc(b.mercado)}</small></div><div class="altb-r"><b>${esc(b.aposta)}</b><span class="m">${pct(b.prob)}<small>odd mín. ${odd(1 / b.prob)}</small></span></div><button type="button" class="btn bc" data-xbc="${g.id}|${esc(b.aposta)}">${ICO_BC}<span>Copiar aposta</span></button><span class="src">Mercado onde o modelo tem acertado bem nos testes (golos da equipa, sem empate ou handicap +1,5).</span></div>` : ''; })()}
   </div>
@@ -7957,6 +8006,17 @@ function hd(){if(el){el.remove();el=null}}
 addEventListener('offline',sh);addEventListener('online',hd);if(navigator.onLine===false)sh()})();
 })();
 </script>
+<style id="why-css">.why .why-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 12px}
+.why .why-k div{padding:10px 12px;border-radius:12px;background:rgb(255 255 255/.045);display:grid;gap:2px}
+.why .why-k dt{font-size:12px;color:var(--faint,#9aa3b2)}
+.why .why-k dd{margin:0;font-family:var(--num,inherit);font-weight:700;font-size:26px;line-height:1.05}
+.why .why-l{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
+.why .why-l li{display:grid;gap:2px;padding:10px 12px 10px 14px;border-radius:12px;background:rgb(255 255 255/.035);box-shadow:inset 3px 0 0 var(--bd2,rgba(255,255,255,.2));font-size:14px;line-height:1.45}
+.why .why-l li b{font-size:13px;font-weight:700}
+.why .why-l li span{color:var(--muted,#b8c1ba)}
+.why .why-l li.pos{box-shadow:inset 3px 0 0 #39d98a}.why .why-l li.pos b{color:#39d98a}
+.why .why-l li.warn{box-shadow:inset 3px 0 0 #f5be3c}.why .why-l li.warn b{color:#f5be3c}
+</style>
 <style id="rd-css">:root[data-tema="escuro"]{
   --bg:#060807;--s1:#0d1210;--s2:#121915;--s3:#19221d;
   --bd:rgb(255 255 255/.08);--bd2:rgb(255 255 255/.15);
@@ -8194,6 +8254,9 @@ html.rd-mo .btn.acc::after,html.rd-mo .btn.pri::after{animation:rd-sweep 4.5s 1.
 @media(prefers-reduced-motion:reduce){.rdw *{animation:none!important;transition:none!important}.rdw .rdw-pl{opacity:1;transform:perspective(520px) rotateX(60deg) scale(1.22)}.rdw .rdw-pl svg *{stroke-dashoffset:0}.rdw .rdw-w span,.rdw .rdw-w b,.rdw .rdw-k,.rdw .rdw-h,.rdw .rdw-tw,.rdw .rdw-beam{opacity:1;transform:none}.rdw .rdw-t span>i{transform:none}.rdw .rdw-ul{transform:none}.rdw .rdw-lg rect,.rdw .rdw-lg path{stroke-dashoffset:0}}
 </style>
 <script id="rd-js">(function(){if(!document.querySelector(".rd-pitch")){var d=document.createElement("div");d.className="rd-pitch";d.setAttribute("aria-hidden","true");d.innerHTML="<i></i><b></b>";document.body.insertBefore(d,document.body.firstChild)}document.body.dataset.rdpg="inicio";var g=window.go;if(typeof g==="function")window.go=go=function(pg){try{document.body.dataset.rdpg=pg}catch(e){}return g.apply(this,arguments)}})();</script>
+
+
+
 
 
 

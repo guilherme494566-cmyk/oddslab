@@ -35,6 +35,8 @@ h=h.replace('  <section id="pg-tools" hidden>',sec+'  <section id="pg-tools" hid
 h=re.sub(r'<style id="meu-css">.*?</style>\n?','',h,flags=re.S)
 h=re.sub(r'<script id="meu-js">.*?</script>\n?','',h,flags=re.S)
 add='<style id="meu-css">'+open('design/feat/meu.css',encoding='utf-8').read()+'</style>\n<script id="meu-js">'+open('design/feat/meu.js',encoding='utf-8').read()+'</script>\n'
+h=re.sub(r'<style id="why-css">.*?</style>\n?','',h,flags=re.S)
+add+='<style id="why-css">'+open('design/feat/why.css',encoding='utf-8').read()+'</style>\n'
 h=h.replace('<style id="rd-css">',add+'<style id="rd-css">',1)
 open('index.html','w',encoding='utf-8').write(h)
 print('ok',len(css))
