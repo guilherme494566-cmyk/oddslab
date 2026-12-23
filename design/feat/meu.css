@@ -47,3 +47,20 @@
 .mb-ov p{margin:0;color:#b8c1ba;font-size:13px;text-align:center}
 #pg-meu .btn.off{opacity:.45}
 .mx-t[data-pg="meu"] .mx-lk,.mx-b[data-pg="meu"] .mx-lk{display:none!important}
+
+#pg-meu .mb-t{font:700 14px var(--sans,inherit);color:var(--text)}
+#pg-meu .mb-sel{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid rgb(245 190 60/.45);background:rgb(245 190 60/.07)}
+#pg-meu .mb-sel div{display:grid;gap:2px}#pg-meu .mb-sel b{font-size:15px}#pg-meu .mb-sel small{color:var(--faint,#9aa3b2);font-size:12px}
+#pg-meu .mb-s{display:flex;align-items:center;gap:10px;padding:0 14px;height:48px;border-radius:14px;border:1px solid var(--bd2,rgba(255,255,255,.16));background:rgb(255 255 255/.05)}
+#pg-meu .mb-s input{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font:500 16px var(--sans,inherit);height:100%}
+#pg-meu .mb-gl{display:grid;gap:8px;max-height:56vh;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+#pg-meu .mb-g{display:grid;gap:3px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--bd,rgba(255,255,255,.1));background:rgb(255 255 255/.04);color:inherit;font:inherit;min-height:56px}
+#pg-meu .mb-g b{font-size:15px;line-height:1.25}#pg-meu .mb-g small{color:var(--faint,#9aa3b2);font-size:12px}
+#pg-meu .mb-g:active{transform:scale(.985)}#pg-meu .mb-g.used{opacity:.5}
+#pg-meu .mb-free{border-style:dashed;border-color:rgb(245 190 60/.5)}
+#pg-meu .mb-gh{font:700 12px var(--sans,inherit);color:var(--faint,#9aa3b2);margin:6px 2px 0}
+#pg-meu .mb-cats{overflow-x:auto;flex-wrap:nowrap}
+#pg-meu .mb-ml{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:44vh;overflow-y:auto;overscroll-behavior:contain}
+#pg-meu .mb-mk{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--bd,rgba(255,255,255,.1));background:rgb(255 255 255/.04);color:inherit;font:600 14px var(--sans,inherit);min-height:46px}
+#pg-meu .mb-mk.on{border-color:#f5be3c;background:rgb(245 190 60/.14)}
+#pg-meu .mb-mk b{font-size:17px;color:var(--muted)}

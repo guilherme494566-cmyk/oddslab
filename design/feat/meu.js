@@ -1,12 +1,12 @@
 (function(){
-var KEY='olMeu1',tab='ap',form=false,legs=[],legStake='',draft={gid:'',m:'',o:'',s:'',free:'',freeM:''},lg={g:'',m:'',o:''},confirmDel='',okOver=false;
+var KEY='olMeu1',tab='ap',form=false,legs=[],legStake='',draft={gid:'',m:'',o:'',s:'',free:'',q:'',cat:'todos'},lg={gid:'',m:'',o:'',q:'',cat:'todos'},confirmDel='',okOver=false;
 function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||'{}');d.bets=d.bets||[];d.lim=d.lim||{};d.pend=d.pend||{};return d}catch(e){return {bets:[],lim:{},pend:{}}}}
 function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
 function buz(n){try{navigator.vibrate&&navigator.vibrate(n||10)}catch(e){}}
 function eur(v,s){var a=Math.abs(v),t=a.toFixed(2).replace('.',',').replace(/,00$/,'');return (s&&v>0?'+':v<0?'−':'')+t+' €'}
 function f2(n){return n.toFixed(2).replace('.',',')}
 function T2(s){return new Date(s).getTime()}
-function lst(){var lim=Date.now()+72*36e5;try{return openList().filter(function(g){return !g.aviso&&T2(g.inicio)>Date.now()-2*36e5&&T2(g.inicio)<lim}).sort(function(a,b){return T2(a.inicio)-T2(b.inicio)})}catch(e){return []}}
+function lst(){var a=Date.now()-72*36e5,b=Date.now()+10*864e5;try{return openList().filter(function(g){return T2(g.inicio)>a&&T2(g.inicio)<b}).sort(function(x,y){var ax=T2(x.inicio)>=Date.now()-3*36e5,ay=T2(y.inicio)>=Date.now()-3*36e5;if(ax!==ay)return ax?-1:1;return ax?T2(x.inicio)-T2(y.inicio):T2(y.inicio)-T2(x.inicio)})}catch(e){return []}}
 function when(g){return (dayKey(new Date(g.inicio))===today?'Hoje':cap(dayLabel(g.inicio).split(',')[0]))+' '+hm(g.inicio)}
 function sels(g){try{return markets(g).all}catch(e){return []}}
 function pOf(gid,t){var g=byId(gid);if(!g)return 0;var s=sels(g).filter(function(x){return x.t===t})[0];return s?s.p:0}
@@ -26,6 +26,27 @@ function stats(d){var L=d.bets.filter(function(b){return b.r==='w'||b.r==='l'}),
  return {n:L.length,w:w,st:st,lu:lu,roi:st?lu/st*100:0,acc:L.length?w/L.length*100:0,pend:d.bets.filter(function(b){return b.r==='p'}).length,ult:ult}}
 function badge(d){try{var n=d.bets.filter(function(b){return b.r==='p'}).length;if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}}
 /* ---------- vistas ---------- */
+
+function norm2(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function gamePick(st,pre,freeOk){
+ var g=st.gid&&st.gid!=='__livre'&&byId(st.gid);
+ if(g)return '<div class="mb-sel"><div><small>'+flag(g.pais)+esc(g.liga)+' · '+when(g)+'</small><b>'+esc(g.casa)+' – '+esc(g.fora)+'</b></div><button type="button" class="mb-x" data-mbsw="'+pre+'">Trocar</button></div>';
+ if(st.gid==='__livre')return '<div class="mb-sel"><div><small>Jogo que não estudámos</small><b>Outro jogo</b></div><button type="button" class="mb-x" data-mbsw="'+pre+'">Trocar</button></div>';
+ var q=norm2(st.q),L=lst().filter(function(x){return !q||norm2(x.casa+' '+x.fora+' '+x.liga).indexOf(q)>=0}),used={};
+ (pre==='l'?legs:[]).forEach(function(l){used[l.gid]=1});
+ var h='<label class="mb-s"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" data-mbq="'+pre+'" placeholder="Procurar equipa ou liga" value="'+esc(st.q||'')+'" autocomplete="off"></label><div class="mb-gl">';
+ if(freeOk)h+='<button type="button" class="mb-g mb-free" data-mbg="'+pre+'" data-id="__livre"><b>Outro jogo (escrever)</b><small>Para um jogo da tua casa que não está aqui</small></button>';
+ var last='';
+ L.forEach(function(x){var d=T2(x.inicio)<Date.now()-3*36e5?'Já jogados':(dayKey(new Date(x.inicio))===today?'Hoje':cap(dayLabel(x.inicio).split(',')[0]));if(d!==last){h+='<div class="mb-gh">'+d+'</div>';last=d}
+  h+='<button type="button" class="mb-g'+(used[x.id]?' used':'')+'" data-mbg="'+pre+'" data-id="'+esc(x.id)+'"><small>'+flag(x.pais)+esc(x.liga)+' · '+hm(x.inicio)+'</small><b>'+esc(x.casa)+' – '+esc(x.fora)+'</b>'+(used[x.id]?'<small>Já está na múltipla</small>':'')+'</button>'});
+ if(!L.length)h+='<div class="mb-empty">'+(q?'Nenhum jogo com «'+esc(st.q)+'».':'De momento não há jogos na lista.')+(freeOk?' Usa «Outro jogo» para registares a tua aposta na mesma.':' ')+'</div>';
+ return h+'</div>'}
+function mkPick(st,pre){
+ var g=byId(st.gid);if(!g)return '';var M;try{M=markets(g)}catch(e){return ''}
+ var cats=[['todos','Todos']].concat((typeof MCAT!=='undefined'?MCAT:[]).filter(function(c){return M.G.some(function(x){return x.cat===c[0]})})),c=st.cat||'todos';
+ var h='<div class="mb-gh">Escolhe a aposta</div><div class="seg mb-cats" role="group">'+cats.map(function(k){return '<button type="button" data-mbcat="'+pre+'" data-c="'+k[0]+'" aria-pressed="'+(k[0]===c)+'">'+esc(k[1])+'</button>'}).join('')+'</div><div class="mb-ml">';
+ M.G.forEach(function(gr){if(c!=='todos'&&gr.cat!==c)return;gr.sel.forEach(function(x){h+='<button type="button" class="mb-mk'+(x.t===st.m?' on':'')+'" data-mbm="'+pre+'" data-t="'+esc(x.t)+'"><span>'+esc(x.t)+'</span><b class="m">'+Math.round(x.p*100)+'%</b></button>'})});
+ return h+'</div>'}
 function vApostas(d){
  var S=stats(d),h='';
  h+='<section class="mb-hero card"><div class="mb-big"><b class="'+(S.lu>=0?'mb-pos':'mb-neg')+'">'+(S.n?eur(S.lu,1):'0 €')+'</b><span>lucro nas apostas liquidadas</span></div>'
@@ -37,16 +58,17 @@ function vApostas(d){
  d.bets.forEach(function(b){h+=vBet(b)});
  return h}
 function vForm(d){
- var G=lst(),g=draft.gid&&byId(draft.gid),M=g?sels(g):[],p=g&&draft.m?pOf(draft.gid,draft.m):0,o=num(draft.o),s=num(draft.s),v=(p&&o>1)?vbVerdict(p,o):null;
- var h='<div class="mb-f card"><label>Jogo<select data-mbf="gid"><option value="">Escolhe um jogo que estudámos</option>'+G.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===draft.gid?' selected':'')+'>'+esc(x.casa+' – '+x.fora)+' · '+when(x)+'</option>'}).join('')+'<option value="__livre"'+(draft.gid==='__livre'?' selected':'')+'>Outro jogo (escrever)</option></select></label>';
+ var g=draft.gid&&draft.gid!=='__livre'&&byId(draft.gid),p=g&&draft.m?pOf(draft.gid,draft.m):0,o=num(draft.o),s=num(draft.s),v=(p&&o>1)?vbVerdict(p,o):null;
+ var h='<div class="mb-f card"><b class="mb-t">1. Jogo</b>'+gamePick(draft,'f',true);
  if(draft.gid==='__livre')h+='<label>Jogo e aposta<input data-mbf="free" type="text" placeholder="Ex.: Porto – Benfica, mais de 1,5 golos" value="'+esc(draft.free)+'"></label>';
- else if(g)h+='<label>Mercado<select data-mbf="m"><option value="">Escolhe a aposta</option>'+M.map(function(x){return '<option value="'+esc(x.t)+'"'+(x.t===draft.m?' selected':'')+'>'+esc(x.t)+' · '+Math.round(x.p*100)+'%</option>'}).join('')+'</select></label>';
- h+='<div class="mb-r2"><label>Odd da casa<input data-mbf="o" inputmode="decimal" placeholder="1,65" value="'+esc(draft.o)+'"></label><label>Apostei (€)<input data-mbf="s" inputmode="decimal" placeholder="10" value="'+esc(draft.s)+'"></label></div>';
- if(v)h+='<div class="mb-vd '+v.k+'"><b>'+v.t+' '+(v.e>=0?'+':'')+Math.round(v.e*100)+'%</b><span>'+v.d+'</span></div>';
- var okAdd=(draft.gid==='__livre'?draft.free.trim().length>2:(g&&draft.m))&&o>1&&s>0;
- if(okAdd){var ov=overBy(d,s);if(ov.length)h+='<div class="mb-warn red">Esta aposta passa o teu limite '+ov.join(' e ')+'. Pensa se queres mesmo apostar isto.</div>'}
- h+='<button type="button" class="btn acc'+(okAdd?'':' off')+'" data-mb="add">'+(okAdd&&overBy(d,s).length&&!okOver?'Registar mesmo assim':'Registar aposta')+'</button></div>';
- return h}
+ else if(g)h+=mkPick(draft,'f');
+ if(draft.gid&&(draft.gid==='__livre'||draft.m)){
+  h+='<b class="mb-t">2. Odd e valor</b><div class="mb-r2"><label>Odd da casa<input data-mbf="o" inputmode="decimal" placeholder="1,65" value="'+esc(draft.o)+'"></label><label>Apostei (€)<input data-mbf="s" inputmode="decimal" placeholder="10" value="'+esc(draft.s)+'"></label></div>';
+  if(v)h+='<div class="mb-vd '+v.k+'"><b>'+v.t+' '+(v.e>=0?'+':'')+Math.round(v.e*100)+'%</b><span>'+v.d+'</span></div>';
+  var okAdd=(draft.gid==='__livre'?draft.free.trim().length>2:(g&&draft.m))&&o>1&&s>0;
+  if(okAdd){var ov=overBy(d,s);if(ov.length)h+='<div class="mb-warn red">Esta aposta passa o teu limite '+ov.join(' e ')+'. Pensa se queres mesmo apostar isto.</div>'}
+  h+='<button type="button" class="btn acc'+(okAdd?'':' off')+'" data-mb="add">'+(okAdd&&overBy(d,s).length&&!okOver?'Registar mesmo assim':'Guardar aposta')+'</button>'}
+ return h+'</div>'}
 function vBet(b){
  var au='',cl=b.r==='w'?'w':b.r==='l'?'l':'',tx=b.r==='w'?'Ganha':b.r==='l'?'Perdida':b.r==='v'?'Anulada':'Em aberto';
  if(b.r==='p'&&b.gid){var hh=(D.historico||[]).filter(function(x){return x.tipo==='escolha'&&x.id===b.gid&&x.aposta===b.m&&(x.resultado==='won'||x.resultado==='lost')})[0];if(hh)au='<div class="mb-vd"><b>O nosso registo diz: '+(hh.resultado==='won'?'ganha':'perdida')+(hh.placar?' ('+esc(hh.placar)+')':'')+'</b><button type="button" class="mb-x" data-mb="set" data-id="'+b.id+'" data-r="'+(hh.resultado==='won'?'w':'l')+'">Aplicar a esta aposta</button></div>'}
@@ -56,11 +78,11 @@ function vBet(b){
  +(b.r==='p'?'<div class="mb-ba"><button type="button" class="g" data-mb="set" data-id="'+b.id+'" data-r="w">Ganhei</button><button type="button" class="p" data-mb="set" data-id="'+b.id+'" data-r="l">Perdi</button><button type="button" data-mb="set" data-id="'+b.id+'" data-r="v">Anulada</button></div>':'<div class="mb-ba"><button type="button" data-mb="set" data-id="'+b.id+'" data-r="p">Reabrir</button></div>')
  +'<button type="button" class="mb-x" data-mb="del" data-id="'+b.id+'">'+(confirmDel===b.id?'Toca outra vez para apagar':'Apagar')+'</button></article>'}
 function vMulti(d){
- var G=lst(),used={};legs.forEach(function(l){used[l.gid]=1});
- var g=lg.g&&byId(lg.g),M=g?sels(g):[],p=g&&lg.m?pOf(lg.g,lg.m):0,o=num(lg.o);
- var h='<div class="mb-f card"><label>Jogo<select data-mbl="g"><option value="">Escolhe um jogo que estudámos</option>'+G.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===lg.g?' selected':'')+(used[x.id]?' disabled':'')+'>'+esc(x.casa+' – '+x.fora)+(used[x.id]?' (já escolhido)':'')+'</option>'}).join('')+'</select></label>';
- if(g)h+='<label>Mercado<select data-mbl="m"><option value="">Escolhe a aposta</option>'+M.map(function(x){return '<option value="'+esc(x.t)+'"'+(x.t===lg.m?' selected':'')+'>'+esc(x.t)+' · '+Math.round(x.p*100)+'%</option>'}).join('')+'</select></label>';
- h+='<label>Odd da casa<input data-mbl="o" inputmode="decimal" placeholder="1,65" value="'+esc(lg.o)+'"></label><button type="button" class="btn acc'+(g&&lg.m&&o>1?'':' off')+'" data-mb="addleg">Juntar à múltipla</button></div>';
+ var g=lg.gid&&byId(lg.gid),o=num(lg.o);
+ var h='<div class="mb-f card"><b class="mb-t">Juntar um jogo</b>'+gamePick(lg,'l',false);
+ if(g)h+=mkPick(lg,'l');
+ if(g&&lg.m)h+='<label>Odd da casa<input data-mbl="o" inputmode="decimal" placeholder="1,65" value="'+esc(lg.o)+'"></label><button type="button" class="btn acc'+(o>1?'':' off')+'" data-mb="addleg">Juntar à múltipla</button>';
+ h+='</div>';
  if(!legs.length)return h+'<div class="mb-empty card">Junta aqui os jogos da tua múltipla com a odd que a casa paga em cada um. Dizemos-te a probabilidade de sair, a odd justa e se compensa. Só um mercado por jogo, porque no mesmo jogo os resultados dependem uns dos outros.</div>';
  var P=1,O=1;legs.forEach(function(l,i){P*=l.p;O*=l.o;var v=vbVerdict(l.p,l.o);
   h+='<div class="mb-lg card"><div><b>'+esc(l.n)+'</b><button type="button" class="mb-x" data-mb="rmleg" data-i="'+i+'">Tirar</button></div><small>'+esc(l.m)+' · nós '+Math.round(l.p*100)+'% · casa '+f2(l.o)+'</small>'
@@ -104,31 +126,40 @@ function share(){var d=load(),S=stats(d);if(!S.n)return;var W=1080,H=1350,c=docu
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'O meu boletim ODDSLAB'}).catch(function(){})}
   else{var u=URL.createObjectURL(bl),o=document.createElement('div');o.className='mb-ov';o.innerHTML='<img alt="Resumo do boletim" src="'+u+'"><p>Mantém o dedo na imagem para guardar ou partilhar.</p><button type="button" class="btn acc" id="mbOvX">Fechar</button>';document.body.appendChild(o);o.addEventListener('click',function(e){if(e.target.id==='mbOvX'||e.target===o){o.remove();URL.revokeObjectURL(u)}})}},'image/png')}
 /* ---------- eventos ---------- */
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-mbt],[data-mb]');if(!t||!document.getElementById('pg-meu')||document.getElementById('pg-meu').hidden)return;
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-mbt],[data-mb],[data-mbg],[data-mbm],[data-mbsw],[data-mbcat]');if(!t||!document.getElementById('pg-meu')||document.getElementById('pg-meu').hidden)return;
  if(t.dataset.mbt){tab=t.dataset.mbt;render();return}
+ var st=function(k){return k==='f'?draft:lg};
+ if(t.dataset.mbg){var S1=st(t.dataset.mbg);S1.gid=t.dataset.id;S1.m='';S1.cat='todos';S1.q='';okOver=false;buz(6);render();return}
+ if(t.dataset.mbm){st(t.dataset.mbm).m=t.dataset.t;okOver=false;buz(6);render();return}
+ if(t.dataset.mbsw){var S2=st(t.dataset.mbsw);S2.gid='';S2.m='';S2.q='';render();return}
+ if(t.dataset.mbcat){st(t.dataset.mbcat).cat=t.dataset.c;render();return}
  var a=t.dataset.mb,d=load();
- if(a==='novo'){form=!form;render();return}
+ if(a==='novo'){form=!form;render();if(form)setTimeout(function(){var f=document.querySelector('#pg-meu .mb-f');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
  if(a==='share'){share();return}
  if(a==='add'){var g=draft.gid==='__livre'?null:byId(draft.gid),o=num(draft.o),s=num(draft.s);if(!((draft.gid==='__livre'?draft.free.trim().length>2:(g&&draft.m))&&o>1&&s>0))return;var ov=overBy(d,s);if(ov.length&&!okOver){okOver=true;render();return}
-  d.bets.unshift({id:'b'+Date.now().toString(36),ts:Date.now(),g:g?g.casa+' – '+g.fora:draft.free.trim(),gid:g?g.id:'',m:g?draft.m:'Aposta livre',o:o,s:s,r:'p'});save(d);draft={gid:'',m:'',o:'',s:'',free:''};okOver=false;form=false;buz(14);render();return}
+  d.bets.unshift({id:'b'+Date.now().toString(36),ts:Date.now(),g:g?g.casa+' – '+g.fora:draft.free.trim(),gid:g?g.id:'',m:g?draft.m:'Aposta livre',o:o,s:s,r:'p'});save(d);draft={gid:'',m:'',o:'',s:'',free:'',q:'',cat:'todos'};okOver=false;form=false;buz(14);render();return}
  if(a==='set'){d.bets.forEach(function(b){if(b.id===t.dataset.id)b.r=t.dataset.r});save(d);buz(10);render();return}
  if(a==='del'){if(confirmDel===t.dataset.id){d.bets=d.bets.filter(function(b){return b.id!==t.dataset.id});save(d);confirmDel=''}else confirmDel=t.dataset.id;render();return}
- if(a==='addleg'){var g2=byId(lg.g);if(!(g2&&lg.m&&num(lg.o)>1))return;legs.push({gid:g2.id,n:g2.casa+' – '+g2.fora,m:lg.m,p:pOf(g2.id,lg.m),o:num(lg.o)});lg={g:'',m:'',o:''};buz(8);render();return}
+ if(a==='addleg'){var g2=byId(lg.gid);if(!(g2&&lg.m&&num(lg.o)>1))return;legs.push({gid:g2.id,n:g2.casa+' – '+g2.fora,m:lg.m,p:pOf(g2.id,lg.m),o:num(lg.o)});lg={gid:'',m:'',o:'',q:'',cat:'todos'};buz(8);render();return}
  if(a==='rmleg'){legs.splice(+t.dataset.i,1);render();return}
  if(a==='clrmu'){legs=[];legStake='';render();return}
  if(a==='savemu'){if(!(num(legStake)>0)||!legs.length)return;var P=1,O=1;legs.forEach(function(l){P*=l.p;O*=l.o});d.bets.unshift({id:'b'+Date.now().toString(36),ts:Date.now(),g:'Múltipla de '+legs.length+' jogos',gid:'',m:legs.map(function(l){return l.n+': '+l.m}).join(' · '),o:O,s:num(legStake),r:'p'});save(d);legs=[];legStake='';tab='ap';buz(14);render();return}
 });
 document.addEventListener('change',function(e){var t=e.target;if(!t.matches)return;
- if(t.matches('[data-mbf]')){var k=t.dataset.mbf;draft[k]=t.value;if(k==='gid')draft.m='';okOver=false;if(t.tagName==='SELECT')render();else setTimeout(render,260);return}
- if(t.matches('[data-mbl]')){var k2=t.dataset.mbl;if(k2==='s')legStake=t.value;else{lg[k2]=t.value;if(k2==='g')lg.m=''}if(t.tagName==='SELECT')render();else setTimeout(render,260);return}
+ if(t.matches('[data-mbf]')){draft[t.dataset.mbf]=t.value;setTimeout(render,260);return}
+ if(t.matches('[data-mbl]')){var k2=t.dataset.mbl;if(k2==='s')legStake=t.value;else lg[k2]=t.value;setTimeout(render,260);return}
  if(t.matches('[data-mbc]')){var d=load(),v=num(t.value);setLim(d,t.dataset.mbc,v>0?v:null);render()}});
-document.addEventListener('input',function(e){var t=e.target;if(!t.matches)return;if(t.matches('input[data-mbf]'))draft[t.dataset.mbf]=t.value;else if(t.matches('input[data-mbl]')){if(t.dataset.mbl==='s')legStake=t.value;else lg[t.dataset.mbl]=t.value}});
+document.addEventListener('input',function(e){var t=e.target;if(!t.matches)return;if(t.matches('[data-mbq]')){var S3=t.dataset.mbq==='f'?draft:lg;S3.q=t.value;var pos=t.selectionStart;render();var n=document.querySelector('[data-mbq="'+t.dataset.mbq+'"]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}return}if(t.matches('input[data-mbf]'))draft[t.dataset.mbf]=t.value;else if(t.matches('input[data-mbl]')){if(t.dataset.mbl==='s')legStake=t.value;else lg[t.dataset.mbl]=t.value}});
 PAGES.push('meu');
 var _g2=go;go=function(pg){var r=_g2(pg);if(pg==='meu')render();return r};
 MXT.unshift(['meu','O meu boletim','As tuas apostas, a tua múltipla e os teus limites. Fica só no teu telemóvel.','<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>']);
 try{badge(load())}catch(e){}
 /* atalhos do ícone da app: /?ir=odd|meu|res|jogos */
 try{var ir=new URLSearchParams(location.search).get('ir');if(ir&&PAGES.indexOf(ir)>=0){var tries=0,iv=setInterval(function(){tries++;try{go(ir);}catch(e){}if(tries>3)clearInterval(iv)},1800)}}catch(e){}
+/* dados novos: verifica sozinho e avisa (jogos e análises atualizados) */
+(function(){var last=0,shown=false;function pill(){if(shown)return;shown=true;var el=document.createElement('div');el.setAttribute('role','status');el.style.cssText='position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:96;display:flex;gap:10px;align-items:center;padding:8px 8px 8px 14px;border-radius:99px;background:#0d1210;border:1px solid rgba(57,217,138,.55);color:#f3f5f1;font:600 13px system-ui,sans-serif;max-width:94vw';el.innerHTML='<span>Há jogos e análises novas</span><button type="button" style="min-height:36px;padding:0 14px;border-radius:99px;border:0;background:#f5be3c;color:#1a1305;font:700 13px system-ui,sans-serif">Atualizar</button>';el.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(el)}
+function chk(){if(document.hidden||navigator.onLine===false||Date.now()-last<8*60e3)return;last=Date.now();try{fetch(location.pathname+location.search,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t&&t.match(/id="app-data">([\s\S]*?)<\/script>/);if(!m)return;var n=JSON.parse(m[1]);if(n&&n.atualizado&&D&&String(n.atualizado)!==String(D.atualizado))pill()}).catch(function(){})}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(chk,1200)});setInterval(chk,10*60e3);setTimeout(chk,25000)})();
 /* aviso sem ligação */
 (function(){var el;function sh(){if(el)return;el=document.createElement('div');el.setAttribute('role','status');el.style.cssText='position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:96;padding:9px 14px;border-radius:99px;background:#1a1305;border:1px solid rgba(245,190,60,.6);color:#ffd774;font:600 13px system-ui,sans-serif;max-width:92vw;text-align:center';el.textContent='Sem ligação. A mostrar os dados da última vez.';document.body.appendChild(el)}
 function hd(){if(el){el.remove();el=null}}
