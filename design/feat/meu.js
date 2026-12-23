@@ -106,9 +106,9 @@ function vLimites(d){
  h+='<div class="mb-help card"><b>Se o jogo te está a afetar</b><br>Fala com o ICAD ou pede a autoexclusão ao SRIJ, que vale para todas as casas licenciadas em Portugal. Podes também fazer uma pausa nas tuas casas de apostas. Apostar é para quem tem 18 anos ou mais e nunca é uma forma de ganhar dinheiro garantido.</div>';
  return h}
 function render(){var el=document.getElementById('mbBody');if(!el)return;var d=load();applyPend(d);badge(d);
- var y=scrollY;el.innerHTML=tab==='ap'?vApostas(d):tab==='mu'?vMulti(d):vLimites(d);
+ var y=window.scrollY||0,h0=el.offsetHeight;el.style.minHeight=h0+'px';el.innerHTML=tab==='ap'?vApostas(d):tab==='mu'?vMulti(d):vLimites(d);window.scrollTo(0,y);
  document.querySelectorAll('[data-mbt]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.mbt===tab?'true':'false')});
- var n=document.getElementById('mbNow');if(n){var S=stats(d);n.textContent=S.pend?S.pend+(S.pend>1?' em aberto':' em aberto'):''}}
+ requestAnimationFrame(function(){window.scrollTo(0,y);setTimeout(function(){el.style.minHeight=''},350)});var n=document.getElementById('mbNow');if(n){var S=stats(d);n.textContent=S.pend?S.pend+(S.pend>1?' em aberto':' em aberto'):''}}
 /* ---------- partilha ---------- */
 function share(){var d=load(),S=stats(d);if(!S.n)return;var W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
  var f='700 "Barlow Condensed","Roboto Condensed","Liberation Sans Narrow",Arial Narrow,sans-serif',sn='600 34px system-ui,sans-serif';
