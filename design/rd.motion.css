@@ -1,0 +1,64 @@
+@property --rd-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes rd-stripes{to{background-position:0 210px}}
+@keyframes rd-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rd-clip{from{clip-path:inset(-10px 100% -10px 0)}to{clip-path:inset(-10px 0 -10px 0)}}
+@keyframes rd-pop{0%{opacity:0;transform:scale(.2)}70%{transform:scale(1.5)}100%{opacity:1;transform:scale(1)}}
+@keyframes rd-fade{from{opacity:0}to{opacity:1}}
+@keyframes rd-live{0%{box-shadow:0 0 0 0 rgb(34 229 132/.5)}100%{box-shadow:0 0 0 9px rgb(34 229 132/0)}}
+@keyframes rd-spin{to{--rd-a:360deg}}
+@keyframes rd-sweep{0%,55%{transform:translateX(-130%) skewX(-18deg)}100%{transform:translateX(330%) skewX(-18deg)}}
+@keyframes rd-rp{from{transform:translate(-50%,-50%) scale(0);opacity:.35}to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@keyframes rd-tick{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes rd-brk{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+html.rd-mo .rd-pre{opacity:0;transform:translateY(22px) scale(.985)}
+html.rd-mo .rd-in{transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+html.rd-mo .rd-pre.rd-in,html.rd-mo .rd-in{opacity:1;transform:none}
+html.rd-mo .rd-in.rd-ns{transition:none}
+html.rd-mo .rd-pitch i{animation:rd-stripes 16s linear infinite}
+html.rd-mo .rd-pitch{transform:translateY(calc(var(--rd-sy,0)*-.12px))}
+html.rd-mo .rd-in:not(.rd-ns) .h4-bar::after{transform-origin:0 50%;animation:rd-bar 1.1s .3s cubic-bezier(.2,.8,.2,1) both}
+html.rd-mo .rd-in:not(.rd-ns) .cvl{animation:rd-clip 1.9s .35s cubic-bezier(.3,.7,.2,1) both;clip-path:inset(-10px 100% -10px 0)}
+html.rd-mo .rd-in:not(.rd-ns) .cvd{transform-box:fill-box;transform-origin:center;animation:rd-pop .5s 2.1s cubic-bezier(.3,1.5,.4,1) both}
+html.rd-mo .rd-in:not(.rd-ns) .cvm,html.rd-mo .rd-in:not(.rd-ns) .cvt{animation:rd-fade .8s 1.2s both}
+html.rd-mo .pm-live{animation:rd-live 2s ease-out infinite}
+html.rd-mo .rd-in:not(.rd-ns) .hp{animation:rd-fade 1.6s .2s both}
+/* cabeçalhos de secção: marca dourada que cresce */
+.h4-sh{position:relative}
+.h4-sh h2,.h4-sh h3{position:relative}
+html.rd-mo .rd-in:not(.rd-ns).h4-sh::before{animation:rd-tick .6s .15s cubic-bezier(.2,.8,.2,1) both}
+html.rd-mo .rd-in:not(.rd-ns) .rn-bar i{transform-origin:0 50%;animation:rd-bar 1.3s .3s cubic-bezier(.2,.8,.2,1) both}
+html.rd-mo .rd-in:not(.rd-ns) .rn-dots i,html.rd-mo .rd-in:not(.rd-ns) summary em i{animation:rd-pop .45s calc(.5s + var(--k,0)*38ms) cubic-bezier(.3,1.5,.4,1) both}
+html.rd-mo .rd-in:not(.rd-ns) .kpi b,html.rd-mo .rd-in:not(.rd-ns).kpi b{animation:rd-fade .8s .3s both}
+html.rd-mo .ph.rd-in:not(.rd-ns) h1::after{animation:rd-bar .8s .25s cubic-bezier(.2,.8,.2,1) both}
+html.rd-mo .rd-in:not(.rd-ns) .spc::before,html.rd-mo .spc.rd-in:not(.rd-ns)::before{transform-origin:0 0;animation:rd-tick .7s .2s cubic-bezier(.2,.8,.2,1) both}
+/* dock: indicador deslizante */
+.dock .in{position:relative}
+.rd-ind{position:absolute;top:7px;bottom:7px;left:0;width:60px;border-radius:18px;background:var(--accbg);box-shadow:inset 0 1px 0 rgb(245 190 60/.35),inset 0 0 0 1px rgb(245 190 60/.18);transition:transform .5s cubic-bezier(.3,1.25,.4,1),width .5s cubic-bezier(.3,1.25,.4,1),opacity .25s;pointer-events:none;z-index:0}
+.dock .in>button{position:relative;z-index:1}
+:root[data-tema="escuro"] .dock .in button:not(.ctr)[aria-current="page"]{background:transparent!important}
+.dock .in button svg{transition:transform .35s cubic-bezier(.3,1.5,.4,1)}
+.dock .in button[aria-current="page"] svg{transform:translateY(-1px) scale(1.12)}
+.dock .in button:not(.ctr):active svg{transform:scale(.85)}
+html.rd-mo .dock .in button.ctr[aria-current="page"]{animation:rd-brk 3s ease-in-out infinite}
+/* cabeçalho ao rolar */
+header{transition:box-shadow .3s,border-color .3s,background .3s}
+html.rd-sc header{box-shadow:0 12px 24px -18px #000;border-bottom-color:var(--bd2)!important}
+/* ondulação ao tocar */
+.rd-rp{position:absolute;width:260px;height:260px;border-radius:50%;background:rgb(255 255 255/.55);pointer-events:none;animation:rd-rp .7s ease-out forwards;z-index:3;mix-blend-mode:soft-light}
+/* hover/press (rato) */
+@media(hover:hover){
+ html.rd-mo .h4-card,html.rd-mo .rn-day,html.rd-mo .od-g{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .25s,opacity .7s cubic-bezier(.2,.8,.2,1)}
+ html.rd-mo .h4-card:hover{transform:translateY(-3px)}
+ html.rd-mo .pm-hero{transform-style:preserve-3d;will-change:transform}
+}
+.h4-card:active,.btn:active,.bt-chip:active{transform:scale(.97)!important}
+/* feixe de luz no botão principal e contorno rotativo no herói */
+.pm-hero,.bt-pbn{position:relative}
+.pm-hero::before,.bt-pbn::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:conic-gradient(from var(--rd-a),transparent 0 70%,rgb(245 190 60/.9) 85%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.85}
+html.rd-mo .pm-hero::before,html.rd-mo .bt-pbn::before{animation:rd-spin 7s linear infinite}
+.btn.acc,.btn.pri{position:relative;overflow:hidden}
+.btn.acc::after,.btn.pri::after{content:"";position:absolute;top:0;bottom:0;left:0;width:36%;background:linear-gradient(90deg,transparent,rgb(255 255 255/.45),transparent);transform:translateX(-130%) skewX(-18deg);pointer-events:none}
+html.rd-mo .btn.acc::after,html.rd-mo .btn.pri::after{animation:rd-sweep 4.5s 1.2s ease-in-out infinite}
+/* cartões de palpite: faixa lateral da cor da probabilidade */
+.h4-card{box-shadow:inset 3px 0 0 var(--c),var(--lift)!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
